@@ -1,0 +1,81 @@
+{
+  "row": {
+    "timestamp": "20261112-170307",
+    "label": "test",
+    "challenge": "none",
+    "run": 1,
+    "warehouses": 10,
+    "vu": 8,
+    "rampup_min": 2,
+    "duration_min": 1,
+    "keyandthink": "off",
+    "nopm_driver": 96987,
+    "tpm_driver": 180839,
+    "nopm": 85584,
+    "tpm": 182229,
+    "rollbacks_per_min": 895,
+    "hard_parses_per_s": 8.0,
+    "logical_reads_per_s": 293527,
+    "redo_kb_per_s": 20487.7,
+    "top_wait": "resmgr:cpu quantum",
+    "awr_begin": 3,
+    "awr_end": 4,
+    "log": "20261112-170307_test_oltp_run1.log"
+  },
+  "measured": {
+    "seconds": 69.0,
+    "nopm": 85584,
+    "tpm": 182229,
+    "rollbacks_per_min": 895,
+    "hard_parses_per_s": 8.0,
+    "logical_reads_per_s": 293527,
+    "redo_kb_per_s": 20487.7,
+    "top_waits_s": [
+      ["resmgr:cpu quantum", 352.1],
+      ["enq: HW - contention", 6.2],
+      ["db file sequential read", 5.0],
+      ["log file sync", 2.5],
+      ["SQL*Net message to client", 1.8],
+      ["library cache: mutex X", 1.6],
+      ["enq: TX - contention", 1.5],
+      ["enq: TX - row lock contention", 1.4]
+    ]
+  },
+  "timeprofile": {
+    "NEWORD": {
+      "calls": 297521,
+      "avg_ms": 2.488,
+      "p99_ms": 4.408,
+      "p95_ms": 2.616,
+      "p50_ms": 0.849
+    },
+    "PAYMENT": {
+      "calls": 299146,
+      "avg_ms": 1.748,
+      "p99_ms": 3.287,
+      "p95_ms": 2.061,
+      "p50_ms": 0.579
+    },
+    "DELIVERY": {
+      "calls": 29746,
+      "avg_ms": 4.14,
+      "p99_ms": 6.155,
+      "p95_ms": 3.9,
+      "p50_ms": 1.63
+    },
+    "SLEV": {
+      "calls": 30012,
+      "avg_ms": 3.386,
+      "p99_ms": 4.448,
+      "p95_ms": 3.015,
+      "p50_ms": 1.421
+    },
+    "OSTAT": {
+      "calls": 29803,
+      "avg_ms": 1.894,
+      "p99_ms": 3.929,
+      "p95_ms": 2.43,
+      "p50_ms": 0.624
+    }
+  }
+}

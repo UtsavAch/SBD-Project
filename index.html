@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SBD · Track B: Performance diagnosis on Oracle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#EEF2F5; --sheet:#FFFFFF; --ink:#17222D; --muted:#5B6B7A; --rule:#CBD5DF;
+  --cobalt:#2747C9; --cobalt-soft:#E1E7FB; --amber:#9A6412; --amber-soft:#F6E8D0; --ok:#1F7A4D;
+  --mono:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --sans:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#15202B; --sheet:#1C2935; --ink:#E3EAF1; --muted:#9AAABA; --rule:#2F3F4F;
+    --cobalt:#93A9FF; --cobalt-soft:#22305A; --amber:#E3B25B; --amber-soft:#3A2E17; --ok:#6FCF97;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#15202B; --sheet:#1C2935; --ink:#E3EAF1; --muted:#9AAABA; --rule:#2F3F4F;
+  --cobalt:#93A9FF; --cobalt-soft:#22305A; --amber:#E3B25B; --amber-soft:#3A2E17; --ok:#6FCF97;
+  color-scheme: dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--cobalt);text-underline-offset:3px}
+a:focus-visible,button:focus-visible,summary:focus-visible,tr:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px;border-radius:2px}
+code,kbd,pre{font-family:var(--mono);font-size:.88em}
+.wrap{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+nav.side{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;height:100vh;overflow:auto;padding:28px 20px;border-right:1px solid var(--rule)}
+.brand{font-weight:700;font-size:1.05rem;line-height:1.25;margin:0 0 4px}
+.brand-sub{color:var(--muted);font-size:.85rem;margin:0 0 28px}
+nav.side ul{list-style:none;margin:0;padding:0}
+nav.side li{margin:0}
+nav.side a{display:block;padding:6px 10px;margin:0 -10px;border-radius:6px;color:var(--ink);text-decoration:none;font-size:.95rem}
+nav.side a:hover{background:var(--cobalt-soft)}
+nav.side a[aria-current="page"]{background:var(--cobalt-soft);color:var(--cobalt);font-weight:600}
+.navgroup{margin-top:22px;color:var(--muted);font-size:.8rem;font-weight:600;padding:0 0 6px}
+nav.side .cid{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin-right:8px}
+main{padding:44px clamp(20px,5vw,72px) 96px;max-width:1040px}
+h1{font-size:clamp(1.9rem,3.6vw,2.7rem);line-height:1.12;letter-spacing:-.015em;margin:0 0 14px;font-weight:700;max-width:22ch}
+h2{font-size:1.35rem;line-height:1.25;margin:44px 0 12px;font-weight:600}
+h3{font-size:1.05rem;margin:28px 0 8px;font-weight:600}
+p,li{max-width:72ch}
+.lede{font-size:1.15rem;color:var(--muted);max-width:62ch;margin:0 0 32px}
+/* --- o elemento-assinatura: a lista de desafios como saída do DBMS_XPLAN --- */
+.xplan{background:var(--sheet);border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+.xplan-head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:14px 18px;border-bottom:1px solid var(--rule);font-family:var(--mono);font-size:.82rem;color:var(--muted)}
+.xplan-scroll{overflow-x:auto}
+table.plan{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:.86rem;min-width:720px}
+table.plan th{text-align:left;font-weight:600;padding:9px 14px;border-bottom:1px dashed var(--rule);color:var(--muted)}
+table.plan td{padding:9px 14px;border-bottom:1px dashed var(--rule);vertical-align:top}
+table.plan tr:last-child td{border-bottom:0}
+table.plan tbody tr{cursor:pointer}
+table.plan tbody tr:hover td{background:var(--cobalt-soft)}
+table.plan td.id{color:var(--muted);width:3.5em}
+table.plan td.op{color:var(--ink)}
+table.plan td.op .indent{color:var(--rule)}
+table.plan td.cost{text-align:right;color:var(--amber);white-space:nowrap}
+table.plan td.name{color:var(--muted)}
+.plan-note{padding:12px 18px;border-top:1px solid var(--rule);font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+/* --- blocos de conteúdo --- */
+.ticket{background:var(--sheet);border:1px solid var(--rule);border-left:4px solid var(--amber);border-radius:6px;padding:16px 20px;margin:20px 0 8px}
+.ticket .meta{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin-bottom:6px}
+.ticket p{margin:0;font-size:1.05rem}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:8px;overflow:hidden;margin:22px 0}
+.facts div{background:var(--sheet);padding:12px 16px}
+.facts dt{font-size:.8rem;color:var(--muted)}
+.facts dd{margin:2px 0 0;font-weight:600}
+pre{background:var(--sheet);border:1px solid var(--rule);border-radius:8px;padding:14px 16px;overflow-x:auto;line-height:1.5}
+pre .c{color:var(--muted)}
+ol.steps{padding-left:1.4em}
+ol.steps li{margin:0 0 14px;padding-left:4px}
+details{background:var(--sheet);border:1px solid var(--rule);border-radius:8px;margin:10px 0;padding:0 16px}
+details summary{cursor:pointer;padding:12px 0;font-weight:500}
+details[open] summary{border-bottom:1px dashed var(--rule);margin-bottom:10px}
+details > :last-child{margin-bottom:14px}
+.ref{border:1px dashed var(--rule);border-radius:8px;padding:12px 16px;color:var(--muted);font-size:.95rem}
+.ref strong{color:var(--ink)}
+table.rubric{border-collapse:collapse;width:100%;margin:12px 0;font-size:.95rem}
+table.rubric td,table.rubric th{border-bottom:1px solid var(--rule);padding:8px 10px;text-align:left;vertical-align:top}
+table.rubric td.w{font-family:var(--mono);text-align:right;width:5em}
+.cmd-scroll{overflow-x:auto;margin:16px 0;border:1px solid var(--rule);border-radius:8px;background:var(--sheet)}
+table.cmds{border-collapse:collapse;min-width:1100px;width:100%;font-size:.85rem}
+table.cmds th,table.cmds td{border-bottom:1px solid var(--rule);border-right:1px dashed var(--rule);padding:8px 10px;text-align:left;vertical-align:top}
+table.cmds thead th{font-weight:600;color:var(--muted);background:var(--paper);position:sticky;top:0}
+table.cmds tbody th{font-family:var(--mono);white-space:nowrap}
+table.cmds tr:last-child th,table.cmds tr:last-child td{border-bottom:0}
+table.cmds td pre{margin:0;padding:0;border:0;background:none;font-size:.82rem;white-space:pre}
+table.cmds.diag{min-width:980px}
+table.cmds.diag tbody th{font-family:var(--sans);font-weight:600;white-space:normal;min-width:9em}
+dl.gloss{margin:8px 0 0;display:grid;gap:0;border-top:1px solid var(--rule)}
+dl.gloss div{display:grid;grid-template-columns:minmax(9em,13em) minmax(0,1fr);gap:18px;padding:12px 0;border-bottom:1px solid var(--rule)}
+dl.gloss dt{font-weight:600}
+dl.gloss dd{margin:0;max-width:68ch}
+dl.gloss .uc{display:block;margin-top:4px;font-size:.86rem;color:var(--muted)}
+@media (max-width:640px){dl.gloss div{grid-template-columns:1fr;gap:4px}}
+.pager{display:flex;justify-content:space-between;gap:16px;margin-top:56px;padding-top:20px;border-top:1px solid var(--rule)}
+.menu-btn{display:none}
+@media (max-width:860px){
+  .wrap{grid-template-columns:1fr}
+  nav.side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--rule);padding:16px 20px}
+  nav.side ul.collapsible{display:none}
+  nav.side.open ul.collapsible{display:block}
+  .menu-btn{display:inline-block;margin-top:6px;font:500 .95rem var(--sans);background:var(--cobalt-soft);color:var(--cobalt);border:0;border-radius:6px;padding:8px 12px;cursor:pointer}
+  .brand-sub{margin-bottom:8px}
+  main{padding-top:28px}
+}
+@media (prefers-reduced-motion:no-preference){
+  main.enter{animation:enter .28s ease-out}
+  @keyframes enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+}
+.steps ol li{margin:0 0 4px}
+main{min-width:0}
+.cmds.phase{min-width:760px}
+.cmds.phase tbody th{font-family:var(--sans);font-weight:600;white-space:normal;min-width:8em}
+.cmds.phase td{white-space:normal}
+ul.overview{padding-left:1.2em}
+ul.overview li{margin:0 0 6px}
+main pre{max-width:100%;overflow-x:auto}
+.cmd-scroll,.xplan-scroll{max-width:100%;overflow-x:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="side" id="side" aria-label="Navigation">
+    <p class="brand">Database Systems</p>
+    <p class="brand-sub">Track B · Performance diagnosis on Oracle</p>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="navlist">Menu</button>
+    <ul class="collapsible" id="navlist">
+      <li><a href="#inicio" data-r="inicio">Challenges</a></li>
+      <li><a href="#laboratorio" data-r="laboratorio">Lab setup</a></li>
+      <li><a href="#metodo" data-r="metodo">Working method</a></li>
+      <li><a href="#diagnostico" data-r="diagnostico">Diagnostic kit</a></li>
+      <li><a href="#avaliacao" data-r="avaliacao">Report and assessment</a></li>
+      <li><a href="#ia" data-r="ia">Use of AI tools</a></li>
+      <li><a href="#crossjoin" data-r="crossjoin">Collaboration</a></li>
+      <li class="navgroup">Challenge statements</li>
+      <li id="navChallenges"></li>
+    </ul>
+  </nav>
+  <main id="main" tabindex="-1"></main>
+</div>
+
+<script>
+// Instructor's reference results, measured with instructor/selftest.sh (fill in after the selftest).
+// Example: c01: {reference: 41000, armed: 6200, fixed: 40500, hw: "8 vCPU, Docker Desktop 6 GB"}
+const REF = {};
+
+const Q_OLTP = ["Which database calls degraded significantly?","What is the cause of the degradation?","How can the degradation be removed?","Which concepts of the course explain the cause and the fix?"];
+
+// Listed in the order of the challenge table: C01, then the ★★ challenges, then the ★★★ challenges.
+const C = [
+{ id:"c01", level:1, title:"Call-centre complaints", topic:"Call centre", cost:"★☆☆", compulsory:true,
+  ticket:{who:"INC-2207 · Call centre", text:"Since Friday's migration the call centre has been complaining about slowness: longer calls, unhappy customers and overtime to meet the daily targets. The operators say the problem shows up mostly on the screens with customer information. The migration team says everything ran without errors."},
+  context:"",
+  goals:["Measure the degradation against the baseline, and the database calls with the greatest impact in time and work per execution.","Analyse the observations collected in the database and show the root cause through the evidence presented.","Apply a fix that does not change the application code and measure the result against the baseline."],
+  rules:["Do not change the NEWORD, PAYMENT, OSTAT, DELIVERY and SLEV procedures."],
+  success:"NOPM after the fix ≥ 90% of your baseline, with 5 runs per phase.",
+  questions:Q_OLTP },
+
+{ id:"c02", level:2, title:"Unexplained slowness", topic:"Operations", cost:"★★☆",
+  ticket:{who:"OPS-4590 · Development team", text:"For three days several processes have been slower for no apparent reason. There were no releases. The only recorded intervention was the preparation of the environment for the launch of the online shop, done by the development team. The nightly maintenance jobs raised no alerts."},
+  context:"No one in the operations team admits to having made changes.",
+  goals:["Measure the degradation against the baseline, and the database calls with the greatest impact in time and work per execution.","Analyse the observations collected in the database and show the root cause through the evidence presented, including why the degradation persists.","Apply the fix and measure the result against the baseline."],
+  rules:["Do not create or drop indexes.","Do not use hints, SQL patches or baselines: the fix must address the root cause."],
+  success:"NOPM ≥ 90% of the baseline and, in the report, a table with E-Rows and A-Rows before and after for the 3 most affected queries.",
+  questions:Q_OLTP },
+
+{ id:"c03", level:2, title:"After release 4.2", topic:"Call centre", cost:"★★☆",
+  ticket:{who:"REQ-2291 · Product", text:"Since release 4.2 the operators say the system has become slow, especially at peak hours. The release was tested and approved by the business."},
+  context:"Release 4.2 notes: (1) customer search becomes case-insensitive; (2) new layout of the payment screen; (3) export of the order status to PDF; (4) new dark theme in the shops' application.",
+  goals:["Measure the degradation against the baseline, and the database calls with the greatest impact in time and work per execution.","Analyse the observations collected in the database and show the root cause through the evidence presented.","Compare, with measurements, at least two fixes that preserve the current functional behaviour; apply the better one and measure the result against the baseline, including its effect on the other database calls."],
+  rules:["No feature of release 4.2 may be reverted.","You may create physical structures and change session parameters, with justification."],
+  success:"NOPM ≥ 90% of the baseline, a demonstration that the search is still case-insensitive, and <code>lab check</code> without failures.",
+  questions:Q_OLTP },
+
+{ id:"c04", level:2, title:"The slowness returns", topic:"Call centre", cost:"★★☆",
+  ticket:{who:"OPS-4711 · DBA on duty", text:"After the September maintenance window, the call centre is again complaining about slowness on the customer screens. The development team guarantees there was no release."},
+  context:"The problem appeared after the maintenance window and did not go away with time.",
+  goals:["Measure the degradation against the baseline, and the database calls with the greatest impact in time and work per execution.","Analyse the observations collected in the database and show the root cause through the evidence presented.","Apply the fix and measure the result against the baseline.","Valued: propose a measure that prevents a recurrence and show its effectiveness with evidence."],
+  rules:["Do not change procedures, indexes or statistics."],
+  success:"NOPM ≥ 90% of the baseline and an explanation of how the mechanism was found.",
+  questions:Q_OLTP },
+
+{ id:"c06", level:2, title:"Slow at everything", topic:"All areas", cost:"★★☆",
+  ticket:{who:"PERF-882 · Architecture", text:"Since the release that unified the system with the web portal, the database is 'slow at everything': shops, call centre and warehouses. Infrastructure sees the CPU near 100% and has asked for budget for more cores."},
+  context:"The budget request is under review; management wants a diagnosis before deciding.",
+  goals:["Measure the degradation against the baseline, the CPU consumption, and the database calls with the greatest impact in time and work per execution.","Analyse the observations collected in the database and show the root cause through the evidence presented.","Apply the fix, compare it with measurements against at least one alternative of a different kind, and measure the result against the baseline."],
+  rules:["The preferred solution is in the code. If you use instance parameters, you must compare and justify."],
+  success:"NOPM ≥ 90% of the baseline and hard parses per second close to the baseline (<code>lab run</code> shows the value).",
+  questions:Q_OLTP },
+
+{ id:"c07", level:2, title:"The warehouses are late", topic:"Warehouses", cost:"★★☆",
+  ticket:{who:"REF-3301 · Maintenance team", text:"The warehouses complain that delivery closing finishes later and later and that the low-stock queries are slow. The operations team sees no problem at all: orders per minute are normal."},
+  context:"In sprint 14, the maintenance team rewrote DELIVERY and SLEV to make them more readable, with no functional changes. The functional tests pass. This challenge is assessed on latency, not throughput.",
+  goals:["Measure the degradation against the baseline, the latency of DELIVERY and SLEV (P50, P95, P99), and the database calls with the greatest impact in time and work per execution.","Analyse the observations collected in the database and show the root cause through the evidence presented.","Apply a fix to DELIVERY and SLEV that preserves the current functional behaviour (<code>lab check</code> without failures) and measure the result against the baseline."],
+  rules:["The OLTP semantics must be preserved: <code>lab check</code> without failures."],
+  success:"P95 of DELIVERY and SLEV at most 1.2 × the baseline and NOPM ≥ 95% of the baseline.",
+  questions:["Which operations degraded significantly in latency, and why do the overall indicators not show it?",Q_OLTP[1],Q_OLTP[2],Q_OLTP[3]] },
+
+{ id:"c08", level:2, title:"More transactions, fewer sales", topic:"Sales and accounting", cost:"★★☆",
+  ticket:{who:"OPS-5120 · Performance", text:"To reduce locking, NEWORD now does intermediate commits. TPM went up! But the business says fewer orders are being sold, and accounting has found orders without lines."},
+  context:"There are two problems here: one of performance and one of correctness. The second is more serious.",
+  extra:"<strong>Durability.</strong> Measure every phase twice: with the lab configuration, and with <code>commit_wait = WAIT</code> and <code>commit_logging = IMMEDIATE</code>, the same in all phases. The deliberate configuration hides most of the commit wait, and the comparison shows what each COMMIT costs at full durability.",
+  goals:["Explain why TPM went up while NOPM went down.","Quantify the cost of each COMMIT: redo per second, commits per order, log writer activity and, at full durability, the log file sync waits.","Prove the consistency violation with <code>lab check</code> and fix both problems."],
+  rules:["The fix must pass <code>lab check</code> on a freshly reset database."],
+  success:"NOPM ≥ 90% of the baseline and <code>lab check</code> OK after running the workload with the fix applied.",
+  questions:["Why did the number of transactions go up and the number of orders go down?","How do orders without lines arise?","What is the cause of the degradation?","How can it be removed?","Which concepts of the course explain the cause and the fix?"] },
+
+{ id:"c05", level:3, title:"Stuck orders", topic:"Shops and warehouses", cost:"★★★",
+  ticket:{who:"INC-2315 · Shops and warehouses", text:"Since Monday's deploy, the shops say order confirmation sometimes 'gets stuck' for a few seconds, and the warehouses that delivery closing finishes later and later. It is intermittent and gets worse during the day. Infrastructure says the server is not overloaded."},
+  context:"The deploy included: the audit trail of pending orders requested by internal audit (AUD-131), a new sales report per shop, and the fix of a rounding error in the totals.",
+  goals:["Measure the degradation against the baseline, and the database calls with the greatest impact in time and work per execution.","Analyse the observations collected in the database and show the root cause through the evidence presented.","Apply a fix that preserves the current functional behaviour and measure the result against the baseline."],
+  rules:["Every requirement of the deploy, including the audit, must keep working. Data integrity is not negotiable."],
+  success:"NOPM ≥ 90% of the baseline and the P95 of NEWORD and DELIVERY at most 20% above the baseline.",
+  questions:Q_OLTP },
+
+{ id:"c09", level:3, title:"The new tax rule", topic:"Invoicing", cost:"★★★",
+  ticket:{who:"AUD-77 · Invoicing", text:"Every order now gets a unique, sequential invoice number. There are no errors in the logs, but NOPM dropped."},
+  context:"After the incident, the finance department clarified: the invoice number must be unique, but gaps in the numbering are acceptable.",
+  goals:["Measure the degradation against the baseline, and the database calls with the greatest impact in time and work per execution.","Analyse the observations collected in the database and show the root cause through the evidence presented.","Apply the fix, measure the result against the baseline, and show with evidence that the invoice numbers are unique and the OLTP data is correct (<code>lab check</code>)."],
+  rules:["Every order still has an invoice with a unique number.","<code>lab check</code> without failures."],
+  success:"NOPM ≥ 90% of the baseline, rollbacks per minute close to the baseline, and proof of uniqueness (a query in the report).",
+  questions:[Q_OLTP[0],Q_OLTP[1],"How can the degradation be removed while guaranteeing unique invoice numbers?",Q_OLTP[3]] },
+
+{ id:"c10", level:3, title:"The report that never ends", topic:"Analytics", cost:"★★★", h:true,
+  ticket:{who:"BI-118 · Analytics", text:"The quarterly report (the 22 OLAP queries) runs on the replica and takes too long. We want to cut the total time by at least 30%, without new hardware."},
+  context:"The OLAP schema (scale factor 1, about 6 million rows in LINEITEM) is in its initial state: primary keys and foreign keys, no other structures. There is no incident in this challenge: the problem is the physical design.",
+  goals:["Measure the power test and identify the 3 to 5 queries that weigh most in the total time.","For each, diagnose the execution plan and propose a justified physical measure.","Measure the gain per query and the maintenance cost of each structure."],
+  rules:["You may not rewrite the workload's queries.","Physical structures, statistics and session or PDB parameters are allowed, with justification.","Oracle Free limits: 2 CPU cores, 2 GB of RAM and 12 GB of user data."],
+  success:"Total power-test time at least 30% below the baseline (50% is excellent), with 5 runs per phase; report the geometric mean of the query times as well as the total.",
+  questions:["Bitmap index or B+-tree on low-cardinality columns: when does each win?","Materialized views with query rewrite: data freshness against performance.","Partitioning and partition pruning: are they available in the Free edition? Check with <code>v$option</code>.","Which part of your gain would a columnar store explain better?"] }
+];
+
+const GLOSS = [
+{ group:"Where the data lives", items:[
+  ["Instance and database","The <em>instance</em> is the set of running processes and memory; the <em>database</em> is the files on disk. The lab has one instance, called FREE, in the oracle container.","DBMS architecture"],
+  ["CDB and PDB","Oracle allows several databases inside one instance. The <em>CDB</em> (container database) is the wrapper with the common dictionary; each <em>PDB</em> (pluggable database) is an independent database inside it. Your data is in the PDB <code>FREEPDB1</code>, which is where you connect.",""],
+  ["Schema and user","In Oracle, a schema is the set of objects owned by a user. The OLTP tables are in the <code>TPCC</code> schema and the OLAP tables in <code>TPCH</code>. <code>SYSTEM</code> is an administrator; <code>SYS</code> owns the dictionary and is needed only in rare cases.",""],
+  ["Tablespace and datafile","A tablespace is a logical storage space (for example <code>USERS</code>), backed by one or more physical files (datafiles). Data is stored in 8 KB blocks.","storage and file structure"],
+  ["Stored procedure (PL/SQL)","Code stored in the database and run by the server. The workload sends no ad-hoc SQL: it calls five PL/SQL procedures (NEWORD, PAYMENT, DELIVERY, OSTAT, SLEV), one per transaction type, which are HammerDB's TPROC-C procedures for Oracle. Many incidents are inside them; the code is in <code>USER_SOURCE</code>.",""]
+]},
+{ group:"Memory and cursors", items:[
+  ["SGA and buffer cache","The SGA is the instance's shared memory. Most of it is the <em>buffer cache</em>, which holds the data blocks read from disk.","buffer management"],
+  ["Buffer gets and physical reads","A <em>buffer get</em> (or logical read) is a read of a block in the buffer cache. A physical read happens when the block is not in memory and must come from disk. Buffer gets per execution is the best measure of the work a query does, because it does not depend on whether the cache is warm or cold.","I/O cost in the cost model"],
+  ["Shared pool","Another area of the SGA, where Oracle keeps parsed queries and their execution plans for reuse. If the same SQL text arrives again, the plan is already there.","plan caching"],
+  ["Cursor and child cursor","A cursor is a query in the shared pool, identified by its sql_id. The same query can have several <em>child cursors</em> with different plans; <code>@plan</code> takes the child number as its second argument.",""],
+  ["sql_id","A 13-character identifier (for example <code>7hq2xk1m3abcd</code>) that Oracle computes from the exact text of a query. The same text always gives the same sql_id, in another session or after restarting the instance. Any difference in the text, such as a different literal value, gives another sql_id. It is the key that links the diagnostic views: it appears in <code>V$SQL</code>, <code>V$SESSION</code>, ASH and AWR, and it is what you pass to <code>@plan</code>. To find a query's sql_id, use <code>@top_sql</code> or search for its text in <code>V$SQL</code>.",""],
+  ["Hard parse and soft parse","The first time a query arrives, Oracle does a <em>hard parse</em>: it checks the syntax, optimizes and generates the plan, which is expensive. Afterwards it does only a <em>soft parse</em> and reuses the plan. Many hard parses per second signal queries that never repeat.","query optimization"],
+  ["Bind variables","Parameters in a query (<code>WHERE c_id = :1</code>) instead of values written in the text (<code>WHERE c_id = 42</code>). With binds the text is always the same and the plan is reused; with literals each value generates a new query and a hard parse.",""]
+]},
+{ group:"Measuring where the time goes", items:[
+  ["NOPM","New orders per minute: the number of New-Order transactions completed per minute during the measurement period, counted inside the TPROC-C schema. It is the business view of throughput and the reference of most success criteria.","throughput"],
+  ["TPM","Transactions per minute: commits and rollbacks counted by the database. Use it only within Oracle; it is not comparable across DBMSs.","throughput, transactions"],
+  ["V$ and DBA_ views","The <code>V$</code> views show the in-memory state of the instance and reset when it starts (sessions, cached queries, waits). The <code>DBA_</code> views show the dictionary stored on disk (tables, indexes, statistics). The diagnostic kit is made of queries on these views.","system catalog"],
+  ["DB time","The total time sessions spent inside the database, working on the CPU or waiting. DB time divided by wall-clock time gives the average number of active sessions (Average Active Sessions).",""],
+  ["Wait events","When a session is not on the CPU, Oracle records why: waiting for the disk (<code>db file sequential read</code>), for a lock (<code>enq: TX - row lock contention</code>), for the redo write at commit (<code>log file sync</code>), and so on. Knowing which wait events take the time is usually the first step of a diagnosis.",""],
+  ["AWR and snapshots","The Automatic Workload Repository takes periodic snapshots of the instance statistics. An AWR report compares two snapshots and shows what happened between them: top queries, top wait events, I/O. <code>lab run</code> takes a snapshot at the start and another at the end of each measurement.",""],
+  ["ASH","Active Session History records, once per second, what each active session is doing: which query, which wait event. Aggregating these samples (<code>@ash</code>) shows where the time went in the last minutes.",""],
+  ["Trace and tkprof","A trace records everything a session does, query by query, with times and wait events. <code>tkprof</code> turns the trace file into a readable report. It is the most detailed tool, but it looks at one session only.",""]
+]},
+{ group:"Transactions, redo and locks", items:[
+  ["Redo log and log writer","Every change is first written to a sequential log, the redo log, by a process called the log writer (LGWR). With full durability, a session waits at COMMIT until its redo is on disk: that is the <code>log file sync</code> wait event. In the lab, <code>commit_wait = NOWAIT</code> removes most of that wait, and commits inside a PL/SQL procedure generally do not wait until the call returns; their cost then shows as redo volume and log writer activity. When a redo file fills up, Oracle switches to the next (log switch).","write-ahead logging, recovery (ARIES)"],
+  ["Undo and read consistency","Before changing a row, Oracle keeps the previous version in undo. That lets other sessions read the data as it was when their query started, without blocking writers.","multiversion protocols, snapshot isolation"],
+  ["TX locks","Row locks. A transaction that changes a row holds the TX lock until COMMIT or ROLLBACK; another transaction that wants to change the same row waits on <code>enq: TX - row lock contention</code>. Reads never wait for TX.","lock-based protocols"],
+  ["TM locks","Table locks, taken automatically to prevent, for example, a table being dropped while someone changes its rows. Normally a mode compatible between sessions (SX). Waits on <code>enq: TM - contention</code> are rare and almost always have a structural cause.","lock granularity"],
+  ["Enqueue","The technical name of Oracle's queued locking mechanism. TX and TM are enqueue types; in wait events they appear as <code>enq: XX - …</code>.",""],
+  ["ORA-08177","An error in SERIALIZABLE mode: the transaction tried to change a row that another transaction changed and committed after the first one started. The transaction must be retried.","isolation levels"]
+]},
+{ group:"Execution plans and the optimizer", items:[
+  ["Optimizer","The component that chooses the execution plan with the lowest estimated cost, from the statistics of tables and indexes. If the statistics are wrong, it chooses badly.","plan choice, cost model"],
+  ["Statistics and DBMS_STATS","Number of rows, blocks, distinct values per column, index height, and so on. They are collected with the <code>DBMS_STATS</code> package and shown in <code>DBA_TAB_STATISTICS</code> and <code>DBA_INDEXES</code> (or with <code>@stats</code>).","cardinality estimation"],
+  ["Plan operations","<code>TABLE ACCESS FULL</code> reads the whole table. <code>INDEX UNIQUE SCAN</code> finds one entry; <code>INDEX RANGE SCAN</code> walks a range of the index. <code>TABLE ACCESS BY INDEX ROWID</code> fetches the rows found in the index from the table. <code>NESTED LOOPS</code> and <code>HASH JOIN</code> are join algorithms.","operator algorithms"],
+  ["E-Rows, A-Rows and Cost","<em>E-Rows</em> is the number of rows the optimizer estimated for each step; <em>A-Rows</em> is the actual number. A large difference between them is the classic sign of wrong statistics. <em>Cost</em> is the estimated cost in an internal unit: it compares plans of the same query, it does not measure time.",""],
+  ["Hints, SQL patches and baselines","Ways to influence or fix the plan of a query. A <em>hint</em> is an instruction in the query text (<code>/*+ FULL(t) */</code>). A <em>SQL patch</em> injects hints into a query without changing its text. A <em>SQL plan baseline</em> stores an approved plan. All of them appear in the Note section of <code>@plan</code>.",""]
+]},
+{ group:"Tools", items:[
+  ["SQL*Plus and @script","Oracle's command-line client. <code>@name</code> runs the script <code>name.sql</code>; the kit's scripts are already on the search path. To leave: <code>exit</code>.",""],
+  ["DBMS_XPLAN","The package that formats execution plans. <code>@plan</code> uses its <code>DISPLAY_CURSOR</code> function, which shows the plan a cursor in the shared pool actually used, not a predicted plan.",""]
+]}
+];
+
+const PAGES = {
+inicio(){
+  const rows = C.map((c,i)=>`<tr tabindex="0" data-go="${c.id}">
+      <td class="id">${String(i+1).padStart(2," ")}</td>
+      <td class="op"><span class="indent">${"  ".repeat(c.level)}</span>${c.id.toUpperCase()} · ${c.title}</td>
+      <td class="name">${c.topic}</td>
+      <td class="cost">${c.cost}${c.compulsory?" compulsory":""}</td></tr>`).join("");
+  return `<h1>Track B: performance diagnosis on Oracle</h1>
+  <p class="lede">In Track B your team diagnoses and fixes performance incidents in an Oracle database, and proves each fix with measurements. Each challenge starts from a database that worked well and an incident that broke it: you connect, diagnose with evidence, fix, and prove the fix under the lab workload.</p>
+  <p>Track B is an alternative to Track A (the open benchmarking project with HammerDB). Its topics were proposed by Crossjoin Solutions. Both tracks follow the same calendar, report limit, assessment criteria and rules on the use of AI, described in the main project statement; this site adds what is specific to Track B.</p>
+  <ul class="overview">
+    <li><strong>Teams:</strong> 3 students (2 only with the instructor's agreement; they do two challenges instead of three).</li>
+    <li><strong>Duration:</strong> about one month.</li>
+    <li><strong>DBMS:</strong> Oracle AI Database 26ai Free, running in Docker on your own computer (lab machines are available for teams that need them [TBC]).</li>
+    <li><strong>Workload:</strong> generated with HammerDB 6.1.1 through the <code>lab</code> tool: TPROC-C (OLTP) for C01 to C09 and TPROC-H (OLAP) for C10.</li>
+    <li><strong>Deliverables:</strong> a short proposal, the report (at most 30 pages including appendices), one <code>fix_cXX.sql</code> per challenge, scripts, raw results, a diagnosis log, and an AI-use statement with your interaction logs.</li>
+    <li><strong>Discussion:</strong> every team presents and defends its project; the discussion counts towards the grade.</li>
+  </ul>
+  <p>Dates for the proposal, the submission and the discussions will be announced in class.</p>
+  <h2>Challenges</h2>
+  <p>Every team does exactly three challenges: <strong>C01, one ★★ challenge and one ★★★ challenge</strong>. C01 is your first full cycle, done slowly to learn the method and the tools; two-member teams do C01 and one ★★ or ★★★ challenge. To keep the work independent, no two teams may take the same three challenges; choices are assigned in order of proposal submission.</p>
+  <div class="xplan" role="region" aria-label="List of challenges">
+    <div class="xplan-head"><span>Plan hash value: about one month</span><span>Oracle AI Database 26ai Free</span></div>
+    <div class="xplan-scroll"><table class="plan">
+      <thead><tr><th>Id</th><th>Challenge</th><th>Affected area</th><th style="text-align:right">Difficulty</th></tr></thead>
+      <tbody>${rows}</tbody></table></div>
+    <div class="plan-note">Note: choose a row to open the statement. C01 to C09 use the OLTP workload; C10 uses the OLAP workload.</div>
+  </div>
+  <p>Difficulty reflects the course material involved and the diagnostic effort, not the amount of writing. A well-documented ★★ challenge is worth more than a ★★★ one with conclusions that lack evidence. Doing more than three challenges earns no extra credit.</p>
+  <h2>Milestones</h2>
+  <p>The milestones are the same as in Track A.</p>
+  <table class="rubric"><thead><tr><th>When</th><th>What you deliver</th><th>What happens</th></tr></thead><tbody>
+    <tr><td>Week 1</td><td>One-page proposal: the challenges chosen and why, the machine you will use, <code>lab doctor</code> passing, and a short warm-up run</td><td>Challenge assignment and written feedback</td></tr>
+    <tr><td>Week 2</td><td>C01: full cycle, with the baseline, armed and fixed phases of 5 runs each</td><td>Quick check in the lab session</td></tr>
+    <tr><td>Week 3</td><td>The ★★ and ★★★ challenges</td><td>Questions in the lab sessions</td></tr>
+    <tr><td>Week 4</td><td>Draft report to another team</td><td>Peer review against the assessment criteria</td></tr>
+    <tr><td>[deadline]</td><td>Report, fix scripts, scripts, results, diagnosis log, <code>ai/</code> folder</td><td>Assessment of the report</td></tr>
+    <tr><td>[dates]</td><td>The discussion, about 20 minutes per team</td><td>Every member answers and may be asked to repeat a diagnostic step</td></tr>
+  </tbody></table>
+  <h2>Before you choose</h2>
+  <p>Start with the <a href="#laboratorio">lab setup</a> and check that <code>lab doctor</code> passes. Read the <a href="#metodo">working method</a> (the same for every challenge) and <a href="#avaliacao">Report and assessment</a>.</p>`;
+},
+laboratorio(){
+  return `<h1>Lab setup</h1>
+  <p class="lede">The lab runs in two containers: the Oracle database, with the OLTP and OLAP schemas already loaded, and a work container with SQL*Plus, HammerDB and the <code>lab</code> tool.</p>
+  <dl class="facts">
+    <div><dt>Docker</dt><dd>A recent Docker Desktop or Docker Engine</dd></div>
+    <div><dt>Resources assigned to Docker</dt><dd>4 CPUs, 6 GB of RAM</dd></div>
+    <div><dt>Free disk space</dt><dd>15 GB</dd></div>
+    <div><dt>Operating systems</dt><dd>Windows (WSL 2), macOS (Intel or Apple Silicon) or Linux</dd></div>
+  </dl>
+  <p>If your computer does not meet these, tell the instructor in week 1.</p>
+  <ol class="steps">
+    <li>Download the lab kit (provided by the instructor) and unzip it into a folder of your own. It contains <code>compose.yaml</code>, <code>.env</code> and the folders <code>results/</code> and <code>work/</code>.</li>
+    <li>In that folder, start the lab. The first time it pulls about 4 GB of images; afterwards it starts in under a minute.
+      <pre>docker compose up -d --wait</pre></li>
+    <li>Open a shell in the work container and check that everything is in order.
+      <pre>docker compose exec lab bash
+lab doctor</pre></li>
+    <li>Do a short test run to check that the workload works (about 5 minutes).
+      <pre>lab run --label test --duration 1</pre></li>
+  </ol>
+  <h2>Connecting from your computer</h2>
+  <p>For SQL Developer, DBeaver or the Oracle extension for VS Code: host <code>localhost</code>, port <code>1521</code>, service name <code>FREEPDB1</code>. Users: <code>system</code> / <code>SbdLab2026</code>, <code>tpcc</code> / <code>tpcc</code>, <code>tpch</code> / <code>tpch</code>. The port is published on 127.0.0.1 only, so the database is not reachable from the network.</p>
+  <h2>Resetting the database</h2>
+  <p>The database uses no volume, so removing the container returns it to its initial state. Your results and scripts stay on your computer, in <code>results/</code> and <code>work/</code>.</p>
+  <pre>docker compose down
+docker compose up -d --wait</pre>
+  <h2>Deliberate lab configuration</h2>
+  <p>The database is configured so that measurements on a laptop are stable and the incidents are visible. These settings will show up in your diagnosis (for example in <code>@changes</code>), <strong>are not part of any incident</strong>, and must not be reverted, except where a challenge says otherwise. List them in the methodology section of your report.</p>
+  <ul>
+    <li><code>commit_wait = NOWAIT</code> and <code>commit_logging = BATCH</code>: COMMIT does not wait for the redo to reach disk. On a laptop, that wait would dominate session time and hide the problems that cost CPU. In production this trades durability for performance. It applies equally to every phase, so baseline and fix are compared at the same durability; C08 also measures at full durability (see <a href="#c08">its statement</a>).</li>
+    <li>Redo logs of 1 GB, created each time the container starts.</li>
+    <li>Automatic statistics collection off, so that nothing changes in the middle of a measurement.</li>
+    <li>Manual AWR snapshots only: <code>lab run</code> takes one at the start and one at the end of each measurement.</li>
+  </ul>
+  <h2>Troubleshooting</h2>
+  <details><summary>The oracle container does not become healthy</summary><p>Check the memory assigned to Docker (at least 6 GB) and look at <code>docker compose logs oracle</code>. On Windows, Docker Desktop must use the WSL 2 backend.</p></details>
+  <details><summary>Port 1521 is already in use</summary><p>Change <code>ORACLE_PORT</code> in <code>.env</code> (for example to 1522). The work container connects through Docker's internal network and is not affected.</p></details>
+  <details><summary>lab doctor reports that AWR is unavailable</summary><p><code>lab run</code> still measures NOPM, TPM and wait events on its own. Tell the instructor.</p></details>
+  <details><summary>Any other lab defect</summary><p>Report it to the instructor straight away. If a defect in the kit costs you time, the deadline or the affected criterion will be adjusted.</p></details>`;
+},
+metodo(){
+  return `<h1>Working method</h1>
+  <p class="lede">Every challenge follows the same cycle. Keep everything the <code>lab</code> writes in <code>results/</code>: it is the raw material of your report. The code <code>c03</code> in the examples is only an illustration; use the code of your challenge. C10 has its own sequence, given in <a href="#c10">its statement</a>.</p>
+  <ol class="steps">
+    <li><strong>Baseline.</strong> On a freshly started database, after a discarded warm-up run, measure healthy performance with 5 runs.
+      <pre>lab run --label warmup --duration 1
+lab run --label reference --runs 5</pre>
+      During and after these runs, also collect the evidence of the healthy system (the output of the <a href="#diagnostico">diagnostic kit</a> scripts, the AWR reports) and save it in <code>results/</code>. It is the reference for the evidence you collect after arming the incident. Do it before step 2: once the incident is armed, the healthy state only comes back with a database reset.</li>
+    <li><strong>Incident.</strong> Arm the challenge. This can be done only once per database.
+      <pre>lab arm c03</pre></li>
+    <li><strong>Degraded runs</strong>, with the same parameters as the baseline.
+      <pre>lab run --label armed --runs 5</pre></li>
+    <li><strong>Hypotheses.</strong> Before diagnosing, write in your diagnosis log what you think is happening, based on what facts, and what evidence would confirm or refute it.</li>
+    <li><strong>Diagnosis.</strong> Connected to the database, with the workload running in another terminal (<code>docker compose exec lab bash</code>, then <code>lab run --label diag</code>). Use the <a href="#diagnostico">diagnostic kit</a>, execution plans, wait events and AWR reports (<code>lab awr &lt;begin&gt; &lt;end&gt;</code>; <code>lab run</code> prints the snapshot ids). Record in the log every hypothesis you test, the evidence, and whether you kept or rejected it.</li>
+    <li><strong>Fix.</strong> Write it in <code>work/fix_c03.sql</code> and apply it.
+      <pre>lab apply /work/mine/fix_c03.sql</pre></li>
+    <li><strong>Proof on a clean database.</strong> This is the measurement that proves the fix.
+      <pre><span class="c"># on your computer</span>
+docker compose down && docker compose up -d --wait
+docker compose exec lab bash
+<span class="c"># in the work container</span>
+lab arm c03
+lab apply /work/mine/fix_c03.sql
+lab run --label warmup2 --duration 1
+lab run --label fixed --runs 5
+lab check
+lab summary c03</pre></li>
+  </ol>
+  <h2 id="comandos-titulo">Commands per workload</h2>
+  <p>The first row runs on your computer, in the kit folder; the others run in the work container. Replace <code>cXX</code> with the challenge code.</p>
+  <div class="cmd-scroll"><table class="cmds phase">
+    <thead><tr><th>Phase</th><th>C01 to C09 (OLTP)</th><th>C10 (OLAP)</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">New database</th><td><pre>docker compose down
+docker compose up -d --wait
+docker compose exec lab bash</pre></td><td>the same</td></tr>
+      <tr><th scope="row">Baseline</th><td><pre>lab run --label warmup --duration 1
+lab run --label reference --runs 5
+<span class="c"># collect the healthy evidence</span></pre></td><td>Measured after arming (next rows): no warm-up</td></tr>
+      <tr><th scope="row">Arm the incident</th><td><pre>lab arm cXX</pre></td><td><pre>lab arm c10</pre>No incident: it only makes sure the statistics are up to date, so that you can focus on the physical design problem.</td></tr>
+      <tr><th scope="row">Measure the degradation</th><td><pre>lab run --label armed --runs 5
+<span class="c"># collect the evidence</span></pre></td><td><pre>lab runh --label reference --runs 5
+<span class="c"># collect the evidence</span></pre>This is the C10 baseline.</td></tr>
+      <tr><th scope="row">Apply the fix</th><td><pre>lab apply /work/mine/fix_cXX.sql</pre></td><td><pre>lab apply /work/mine/fix_c10.sql</pre></td></tr>
+      <tr><th scope="row">Measure the fix (on a clean database)</th><td><pre>lab run --label warmup2 --duration 1
+lab run --label fixed --runs 5
+lab check
+lab summary cXX</pre></td><td><pre>lab runh --label fixed --runs 5
+lab summary c10</pre></td></tr>
+    </tbody></table></div>
+  <p>In C07 the criterion is latency: compare the P95 of DELIVERY and SLEV that <code>lab run</code> shows for each run (also in the .json file in <code>results/</code>). In C10, <code>lab check</code> does not apply, because it only checks the OLTP schema.</p>
+  <h2>Measurement rules</h2>
+  <ul>
+    <li><strong>Same parameters.</strong> Compare only runs with the same virtual users, warehouses, keying and thinking time, ramp-up and duration (C10: the same virtual users, query sets and degree of parallelism). The defaults are 8 virtual users, 10 warehouses, keying and thinking time off, 2 minutes of ramp-up and 5 minutes of measurement. <code>lab run</code> and <code>lab runh</code> save the configuration of every run in <code>results/</code>; report it in the methodology.</li>
+    <li><strong>Sizing.</strong> Oracle Free uses at most 2 CPU cores, so 8 virtual users are 4 per core: the default load saturates the CPU on purpose.</li>
+    <li><strong>Warm-up.</strong> Before each OLTP series, do a short warm-up run and discard it: the first run after the container starts is systematically different from the following ones. C10 needs no warm-up.</li>
+    <li><strong>Repetitions.</strong> At least 5 runs per phase. Report n, mean, standard deviation, minimum and maximum and, where possible, the 95% confidence interval. Keep failed or aborted runs in <code>results/</code> with a note.</li>
+    <li><strong>Drift.</strong> Runs in a series run back to back while the order tables grow. Report the run order and say whether there is a trend from run 1 to run 5; if there is, reset between runs.</li>
+    <li><strong>Quiet machine.</strong> Do not use the computer for other heavy work during the runs. Report the platform (OS, Docker backend, CPU, RAM) and that HammerDB runs on the same host as the database.</li>
+    <li><strong>Two measurements.</strong> <code>lab run</code> records one measurement from the AWR snapshots and an independent one from HammerDB. If they differ by more than 5%, say so in the report.</li>
+    <li><strong>Statistics level.</strong> <code>statistics_level = all</code> slows the database. Use it only in separate diagnostic runs (<code>--label diag</code>), never in the timed runs of any phase.</li>
+    <li><strong>Success criteria are targets.</strong> A criterion is met when the mean of the fixed phase reaches the threshold and the difference from the baseline is larger than the run-to-run spread. A well-evidenced diagnosis that misses the target, with an explanation of why, still earns most of the credit.</li>
+  </ul>`;
+},
+diagnostico(){
+  const kit = [["@top_sql [ela|gets|execs|cpu]","The most expensive queries since they entered the shared pool"],["@plan &lt;sql_id&gt; [child]","The actual execution plan in memory, with bind variables and the Note section"],["@waits [seconds]","Wait events of the PDB over a time window; run it during a run"],["@ash [minutes]","Active Session History aggregated by SQL and by wait event"],["@sessions","What each session is doing and who blocks whom"],["@locks","TM and TX locks and waiting sessions"],["@stats [schema]","Optimizer statistics against the actual data"],["@parse","Parse counts and near-identical cursors"],["@changes [days]","What changed: DDL, SQL patches, baselines, profiles and parameters"]];
+  return `<h1>Diagnostic kit</h1>
+  <p class="lede">Starting-point scripts for SQL*Plus. Open it with <code>lab sql</code> (as SYSTEM) or <code>lab sql tpcc</code> and call the scripts with <code>@</code>.</p>
+  <h2 id="pistas-titulo">How to approach the diagnosis</h2>
+  <ol class="steps">
+    <li><strong>Measure with the workload running.</strong> Wait events, sessions, locks and ASH only show something useful during a run. Open a second terminal for the diagnosis.</li>
+    <li><strong>Always compare with the baseline.</strong> A value is anomalous only against the healthy system: use the evidence collected in step 1 of the <a href="#metodo">working method</a>.</li>
+    <li><strong>Choose the metric that matches the complaint.</strong> <code>lab run</code> shows NOPM, TPM and the latency per transaction (P50, P95, P99). NOPM is not always the right metric, and choosing the metrics that express the problem matters (for example hard parses per second or rollbacks per minute).</li>
+    <li><strong>Start at the top.</strong> Rank the database calls by time, work and number of executions (<code>@top_sql ela|gets|execs</code>) and work downwards. Work per execution says more than total time.</li>
+    <li><strong>Read the execution plan to the end.</strong> Besides the operations, the Predicate Information and Note sections can be decisive.</li>
+    <li><strong>See what changed.</strong> Use <code>@changes</code>, the code in <code>USER_SOURCE</code> and the data dictionary, and compare with what you would expect to find.</li>
+    <li><strong>Errors and checks are evidence too.</strong> ORA- messages and <code>lab check</code> failures are part of the diagnosis.</li>
+  </ol>
+  <h2>Kit scripts</h2>
+  <table class="rubric"><thead><tr><th>Script</th><th>What it is for</th></tr></thead>
+  <tbody>${kit.map(k=>`<tr><td><code>${k[0]}</code></td><td>${k[1]}</td></tr>`).join("")}</tbody></table>
+  <p>The scripts are only a starting point. Writing your own queries on the <code>V$</code> and <code>DBA_</code> views to collect the evidence of the root cause adds value to the report.</p>
+  <h2>Oracle tools available</h2>
+  <p>The Free edition includes the Diagnostics Pack and SQL Plan Management: you can use AWR, ASH and SQL Plan Baselines. For detailed execution traces, use <code>DBMS_MONITOR.SESSION_TRACE_ENABLE</code> and <code>tkprof</code> inside the oracle container (<code>docker compose exec oracle bash</code>).</p>
+  <h2>Reading an execution plan with actual statistics</h2>
+  <p>By default, Oracle does not record the actual rows (A-Rows) of each plan step. To see them, <code>statistics_level = all</code> must be active <strong>before</strong> the query runs: <code>@plan &lt;sql_id&gt;</code> only shows what was collected in later executions.</p>
+  <p><em>For a query you run yourselves</em>, setting it in your session is enough:</p>
+  <pre>alter session set statistics_level = all;
+<span class="c">-- run the query with the same values the procedure uses</span>
+@plan &lt;sql_id&gt;</pre>
+  <p><em>For the workload's queries</em>, <code>alter session</code> is not enough, because it affects only your session and not the sessions of <code>lab run</code>. Set it for the whole system before a diagnostic run and reset it afterwards:</p>
+  <pre>alter system set statistics_level = all;
+<span class="c">-- lab run --label diag</span>
+alter system set statistics_level = typical;</pre>
+  <p>This costs performance, so use it only in diagnostic runs, never in the timed runs.</p>
+  <h2>One-line commands from your computer</h2>
+  <p>Each script can run in one line from your computer's terminal (in the kit folder), or interactively in SQL*Plus opened with <code>docker compose exec lab lab sql</code>. The wait-event, session, lock and ASH scripts only show something useful with the workload running: open a second terminal with <code>docker compose exec lab lab run --label diag</code> and run the diagnosis in the first.</p>
+  <div class="cmd-scroll"><table class="cmds diag">
+    <thead><tr><th>Diagnosis</th><th>One line, on your computer</th><th>In SQL*Plus</th></tr></thead>
+    <tbody>${[
+      ["Top SQL", `docker compose exec lab bash -c "echo '@top_sql gets' | lab sql"`, "@top_sql gets"],
+      ["Execution plan", `docker compose exec lab bash -c "echo '@plan 7hq2xk1m3abcd' | lab sql"`, "@plan 7hq2xk1m3abcd"],
+      ["Wait events (30 s)", `docker compose exec lab bash -c "echo '@waits 30' | lab sql"`, "@waits 30"],
+      ["ASH (10 min)", `docker compose exec lab bash -c "echo '@ash 10' | lab sql"`, "@ash 10"],
+      ["Sessions", `docker compose exec lab bash -c "echo '@sessions' | lab sql"`, "@sessions"],
+      ["Locks", `docker compose exec lab bash -c "echo '@locks' | lab sql"`, "@locks"],
+      ["Statistics", `docker compose exec lab bash -c "echo '@stats TPCC' | lab sql"`, "@stats TPCC"],
+      ["Parses", `docker compose exec lab bash -c "echo '@parse' | lab sql"`, "@parse"],
+      ["What changed", `docker compose exec lab bash -c "echo '@changes 2' | lab sql"`, "@changes 2"],
+      ["AWR report", `docker compose exec lab lab awr 3 4`, "(does not apply: the HTML is saved in results/awr_3_4.html)"],
+      ["SQL*Plus as TPCC", `docker compose exec lab lab sql tpcc`, "(opens the session; then @script)"],
+      ["Trace and tkprof", `docker compose exec oracle bash -c 'ls -t /opt/oracle/diag/rdbms/free/FREE/trace/*.trc | head -3'\ndocker compose exec oracle tkprof &lt;file.trc&gt; /tmp/trace.txt sys=no sort=exeela\ndocker compose cp oracle:/tmp/trace.txt results/`, "exec dbms_monitor.session_trace_enable(&lt;sid&gt;, &lt;serial#&gt;, waits=&gt;true, binds=&gt;true)"]
+    ].map(r=>`<tr><th scope="row">${r[0]}</th><td><pre>${r[1]}</pre></td><td>${r[2].startsWith("(")?r[2]:`<pre>${r[2]}</pre>`}</td></tr>`).join("")}</tbody></table></div>
+  <p>Replace <code>7hq2xk1m3abcd</code> with the sql_id that <code>@top_sql</code> shows, and <code>3 4</code> with the snapshots that <code>lab run</code> prints at the end of each run. To save a diagnostic result for the report, add <code>&gt; results/name.txt</code> at the end of the one-line command.</p>
+  <h2 id="glossario">Oracle concepts for beginners</h2>
+  <p>The kit uses Oracle vocabulary. Almost everything maps to general concepts of the course, given in each entry as <em>In the course</em>. You do not need to know this by heart before starting: come back here when a term appears in your diagnosis.</p>
+  ${GLOSS.map(g=>`<h3>${g.group}</h3><dl class="gloss">${g.items.map(i=>`<div><dt>${i[0]}</dt><dd>${i[1]}${i[2]?`<span class="uc">In the course: ${i[2]}</span>`:""}</dd></div>`).join("")}</dl>`).join("")}`;
+},
+avaliacao(){
+  return `<h1>Report and assessment</h1>
+  <p class="lede">The report is at most 30 pages including appendices, the same limit as Track A. Background on Oracle and HammerDB is limited to 2 pages: spend the space on your diagnoses.</p>
+  <h2>Report structure</h2>
+  <ol class="steps">
+    <li><strong>Introduction:</strong> the challenges chosen and why.</li>
+    <li><strong>Lab and method</strong> (once for all challenges): a table of the machine (CPU, cores, RAM, storage, OS, Docker backend); Oracle and HammerDB versions; the HammerDB parameters (virtual users, warehouses, ramp-up, duration, keying and thinking time); the deliberate lab configuration; the number of runs; what you monitor and how.</li>
+    <li><strong>One section per challenge</strong>, about 8 pages each:
+      <ol type="a">
+        <li>Incident: the complaint and the metric that expresses it.</li>
+        <li>Hypotheses, written before the diagnosis.</li>
+        <li>Diagnosis with evidence: measurements, execution plans, wait events and the numbers that show the root cause, including the hypotheses you rejected.</li>
+        <li>Root cause: it must explain all of the measured degradation, not only part of it.</li>
+        <li>Fix, with the alternatives compared where the challenge asks for them.</li>
+        <li>Results: baseline, armed and fixed phases, with n, mean, standard deviation, minimum, maximum and confidence interval; figures with error bars.</li>
+        <li>Discussion: the answers to the challenge's questions, linked to the course material and backed by your own measurements.</li>
+      </ol></li>
+    <li><strong>Threats to validity.</strong></li>
+    <li><strong>Conclusions.</strong></li>
+    <li><strong>Contributions of each member</strong> (one paragraph).</li>
+    <li><strong>AI-use statement</strong> (see <a href="#ia">Use of AI tools</a>).</li>
+    <li><strong>References.</strong></li>
+  </ol>
+  <p>Write the report while you work, not at the end: analysing the data as you collect it can give you clues about the cause and the fix.</p>
+  <h2>What you deliver (one zip or a repository link)</h2>
+  <ul>
+    <li>The report as PDF.</li>
+    <li><code>fix_cXX.sql</code>, one per challenge, named with the challenge code (for example <code>fix_c03.sql</code>). Each must run without errors with <code>lab apply</code> on a freshly started database.</li>
+    <li><code>scripts/</code>: your diagnostic scripts and queries, with a README with the exact commands, from <code>docker compose down</code> to <code>lab summary</code>, that rerun the proof of one challenge (your choice), and how long it takes.</li>
+    <li><code>results/</code>: the <code>results.csv</code> (cumulative, one row per OLTP run, written by <code>lab run</code>) and <code>results_olap.csv</code> (cumulative, one row per OLAP run, written by <code>lab runh</code>), unedited; the per-run .json files (OLTP latencies, per-query OLAP times); the logs and the AWR reports used in the report, and any other evidence you find relevant. No database data (exports, dumps or datafiles): the kit rebuilds the database.</li>
+    <li><code>diagnosis_log.md</code>: the dated log of hypotheses, evidence and decisions for each challenge.</li>
+    <li><code>ai/</code>: the exported AI interactions (see <a href="#ia">Use of AI tools</a>).</li>
+  </ul>
+  <p>Every number in the report must be traceable to a file in <code>results/</code>; each table and figure cites the label(s) or file(s) it comes from.</p>
+  <h2>Assessment</h2>
+  <p>Track B is assessed on the same seven criteria as Track A, in the same order of importance; the grade combines the report (with its deliverables) and the discussion. The table says what each criterion means in Track B.</p>
+  <table class="rubric"><thead><tr><th>Criterion</th><th>What earns marks in Track B</th></tr></thead><tbody>
+    <tr><td>Technical content</td><td>A root cause explained through the course mechanisms (optimizer and statistics, buffer management, locking, logging, physical design)</td></tr>
+    <tr><td>Experiments and effort</td><td>Depth of the diagnosis: alternative fixes compared with measurements, recurrence prevented, your own queries on the V$ and DBA_ views, the difficulty of the challenges chosen</td></tr>
+    <tr><td>Methodology</td><td>Baseline, armed and fixed phases on fresh databases with the same parameters, 5 runs per phase, the metric that matches the complaint</td></tr>
+    <tr><td>Results and data integrity</td><td>Numbers that are consistent and traceable to <code>results/</code>; AWR and HammerDB measurements compared; failed runs kept</td></tr>
+    <tr><td>Writing and reproducibility</td><td>Clear structure, readable tables and figures; fix scripts that run cleanly and a README that reruns one proof</td></tr>
+    <tr><td>Analysis and discussion</td><td>A cause that explains all the measured degradation, backed by your evidence; the challenge's questions answered with your measurements; anomalies addressed</td></tr>
+    <tr><td>Problem proposed</td><td>The choice of challenges, and hypotheses written before the diagnosis and tested against the evidence</td></tr>
+  </tbody></table>
+  <p>A fix that rests on an invalid measurement (for example, phases run with different parameters, or a proof not done on a clean database) earns no credit for that result, unless you identify the flaw and its consequence yourselves. Finding your own flaws is rewarded.</p>
+  <h2>The discussion</h2>
+  <p>About 20 minutes per team. Each member is asked about the work: why this diagnosis, what one table shows, what you would change, how you used AI. You may be asked to repeat a step of the diagnosis. Every member must be able to explain every part of the report. The discussion can raise or lower the grade.</p>
+  <h2>Academic integrity</h2>
+  <p>The script that arms each incident is inside the container. Reading it does not replace the diagnosis: the report and the diagnosis log must show the path that led you to the cause, with evidence collected in the database. Sharing root causes or fix scripts with other teams is not allowed.</p>`;
+},
+ia(){
+  return `<h1>Use of AI tools</h1>
+  <p class="lede">The rules are those of the main project statement: you may use AI tools freely, but four parts of the work must be your own, and every use must be declared with its interactions delivered.</p>
+  <h2>Your own work</h2>
+  <ol class="steps">
+    <li>The choice of challenges and the hypotheses.</li>
+    <li>The diagnostic path: which evidence to collect, in which order, and why.</li>
+    <li>The analysis of the evidence (AWR and ASH reports, execution plans, wait events, your measurements) and the identification of the root cause. Asking an AI tool for the diagnosis from an AWR report or a plan counts as analysis done by the AI.</li>
+    <li>The conclusions.</li>
+  </ol>
+  <h2>Free use, if declared</h2>
+  <p>Scripts and automation, SQL and PL/SQL syntax, installation and debugging of the lab, plotting code, language polishing and translation, explanations of Oracle concepts (check them against the Oracle documentation), and reviewing your draft against the assessment criteria.</p>
+  <h2>You are responsible for every word</h2>
+  <p>Numbers are never produced by an AI. A generated explanation that contradicts your own evidence is the clearest sign of unverified use, and it is penalised as such.</p>
+  <h2>Declaring it</h2>
+  <p>The report ends with an AI-use statement: a table with the tool (name and model), what it was used for, which sections or files it affected, and the file in <code>ai/</code> that holds the interaction. Honest, declared use is never penalised; undeclared use found in the discussion is treated under the university's academic integrity rules. How to export the interactions of each tool is described in the main project statement.</p>`;
+},
+crossjoin(){
+  return `<h1>Collaboration with Crossjoin Solutions</h1>
+  <p class="lede">The Track B challenges were proposed by Crossjoin Solutions, in collaboration with the course.</p>
+  <ul>
+    <li>Assessment is done only by the course instructor.</li>
+    <li>Crossjoin Solutions has no access to the reports or the grades without the written consent of each team.</li>
+    <li>The best projects may be invited to present their case in a session with industry performance engineers. Participation is voluntary, takes place after the grades are published, and has no effect on the assessment.</li>
+  </ul>`;
+}
+};
+
+function challengePage(c){
+  const i = C.indexOf(c), prev = C[i-1], next = C[i+1];
+  const r = REF[c.id];
+  const ref = r ? `<div class="ref"><strong>Instructor's reference result</strong> (${r.hw||"hardware not stated"}): baseline of ${r.reference} NOPM, ${r.armed} NOPM with the incident armed and ${r.fixed} NOPM after the fix. Your numbers will differ; what matters is the proportion.</div>`
+                : `<div class="ref"><strong>Instructor's reference result:</strong> will be published here once the lab has been validated. Always compare with your own baseline.</div>`;
+  const lab = c.h
+    ? `<p>C10 has its own sequence. There is no incident and no warm-up; arming only updates the statistics so that you can focus on the physical design.</p>
+  <pre><span class="c"># updates statistics</span>
+lab arm c10
+lab runh --label reference --runs 5
+<span class="c"># collect the evidence of the system (diagnostic kit, AWR) in results/</span>
+<span class="c"># diagnosis and physical design in work/fix_c10.sql</span>
+lab apply /work/mine/fix_c10.sql
+lab runh --label fixed --runs 5
+lab summary c10</pre>`
+    : `<p>With the lab set up (<a href="#laboratorio">setup instructions</a>), in the work container, start with the baseline:</p>
+  <pre>lab run --label warmup --duration 1
+lab run --label reference --runs 5
+<span class="c"># collect the evidence of the healthy system (diagnostic kit, AWR) in results/</span></pre>
+  <p>Then the incident:</p>
+  <pre>lab arm ${c.id}
+lab run --label armed --runs 5
+<span class="c"># hypotheses and diagnosis; fix in work/fix_${c.id}.sql; then the proof on a clean database</span></pre>
+  <p>The full cycle, including the proof on a clean database, is in the <a href="#metodo">working method</a>.</p>`;
+  return `<h1>${c.title}</h1>
+  <dl class="facts">
+    <div><dt>Challenge</dt><dd>${c.id.toUpperCase()}${c.compulsory?" (compulsory)":""}</dd></div>
+    <div><dt>Workload</dt><dd>${c.h?"OLAP":"OLTP"}</dd></div>
+    <div><dt>Affected area</dt><dd>${c.topic}</dd></div>
+    <div><dt>Difficulty</dt><dd>${c.cost}</dd></div>
+  </dl>
+  <div class="ticket"><div class="meta">${c.ticket.who}</div><p>"${c.ticket.text}"</p></div>
+  ${c.context?`<p>${c.context}</p>`:""}
+  ${c.h?"":`<p>The OLTP order system is used by the shops, the call centre and the warehouses.</p>`}
+  ${c.extra?`<p>${c.extra}</p>`:""}
+  <h2>Objectives</h2><ol>${c.goals.map(g=>`<li>${g}</li>`).join("")}</ol>
+  <h2>Constraints</h2><ul>${c.rules.map(g=>`<li>${g}</li>`).join("")}</ul>
+  <h2>Success criterion</h2><p>${c.success}</p>
+  ${ref}
+  <h2>Lab</h2>
+  ${lab}
+  <h2>Questions for the report</h2><ol>${c.questions.map(g=>`<li>${g}</li>`).join("")}</ol>
+  <h2>Hints</h2>
+  <p>The hints are common to every challenge: <a href="#pistas">How to approach the diagnosis</a>.</p>
+  <div class="pager">${prev?`<a href="#${prev.id}">${prev.id.toUpperCase()} · ${prev.title}</a>`:"<span></span>"}${next?`<a href="#${next.id}">${next.id.toUpperCase()} · ${next.title}</a>`:"<span></span>"}</div>`;
+}
+
+const main = document.getElementById("main");
+document.getElementById("navChallenges").outerHTML = C.map(c=>`<li><a href="#${c.id}" data-r="${c.id}"><span class="cid">${c.id.toUpperCase()}</span>${c.title}</a></li>`).join("");
+
+let pendingAnchor = null;
+function render(){
+  const r = (location.hash||"#inicio").slice(1);
+  if (r === "comandos") { location.hash = "metodo"; pendingAnchor = "comandos-titulo"; return; }
+  if (r === "pistas") { location.hash = "diagnostico"; pendingAnchor = "pistas-titulo"; return; }
+  const c = C.find(x=>x.id===r);
+  main.innerHTML = c ? challengePage(c) : (PAGES[r]||PAGES.inicio)();
+  document.title = (c ? c.id.toUpperCase()+" · "+c.title : "SBD · Track B: Performance diagnosis on Oracle");
+  document.querySelectorAll("nav.side a").forEach(a=>a.setAttribute("aria-current", a.dataset.r===(c?c.id:(PAGES[r]?r:"inicio"))?"page":"false"));
+  main.classList.remove("enter"); void main.offsetWidth; main.classList.add("enter");
+  window.scrollTo(0,0);
+  if (pendingAnchor) { const el = document.getElementById(pendingAnchor); pendingAnchor = null; if (el) el.scrollIntoView(); }
+  document.getElementById("side").classList.remove("open");
+  document.getElementById("menuBtn").setAttribute("aria-expanded","false");
+  main.querySelectorAll("tr[data-go]").forEach(tr=>{
+    const go=()=>{location.hash=tr.dataset.go};
+    tr.addEventListener("click",go);
+    tr.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go();}});
+  });
+}
+document.getElementById("menuBtn").addEventListener("click",e=>{
+  const s=document.getElementById("side"); s.classList.toggle("open");
+  e.currentTarget.setAttribute("aria-expanded", s.classList.contains("open"));
+});
+window.addEventListener("hashchange",render);
+render();
+</script>
+</body>
+</html>

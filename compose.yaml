@@ -1,0 +1,39 @@
+# Laboratório SBD — Oracle AI Database 26ai Free
+#   docker compose up -d --wait          arranca (da primeira vez faz o pull de ~4 GB de imagens)
+#   docker compose exec lab bash         abre uma shell no container de trabalho
+#   docker compose down                  apaga a base de dados (reset ao estado inicial)
+name: sbd-lab
+
+services:
+  oracle:
+    image: ${ORACLE_IMAGE:-crossjoininov/sbd-oracle:26ai-lab}
+    container_name: sbd-oracle
+    environment:
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD:-SbdLab2026}
+    ports:
+      - "127.0.0.1:${ORACLE_PORT:-1521}:1521"
+    shm_size: 1g
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 10s
+      timeout: 10s
+      retries: 90
+      start_period: 30s
+    # Sem volume de propósito: `docker compose down` deve devolver sempre a base de dados limpa.
+
+  lab:
+    image: ${WORKBENCH_IMAGE:-crossjoininov/sbd-workbench:6.1.1}
+    container_name: sbd-lab
+    depends_on:
+      oracle:
+        condition: service_healthy
+    environment:
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD:-SbdLab2026}
+      LAB_DB_HOST: oracle
+      LAB_PDB: FREEPDB1
+      LAB_CDB: FREE
+    volumes:
+      - ./results:/work/results
+      - ./work:/work/mine
+    command: ["sleep", "infinity"]
+    init: true

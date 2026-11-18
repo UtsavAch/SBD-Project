@@ -1,0 +1,20 @@
+# tag:     c01_baseline_live
+# time:    2026-11-13 11:35:46 UTC
+# command: @waits 30
+
+SQL> DB time (s)					   0.2	 (Average Active
+Sessions =    0.0)
+wait event					tempo(s)      waits	ms/wait
+db file sequential read 			    0.0 	 125	   0.14
+local write wait				    0.0 	  12	   0.95
+direct path write				    0.0 	   9	   0.60
+db file scattered read				    0.0 	   6	   0.36
+Allocate UGA memory from OS			    0.0 	 176	   0.01
+Allocate PGA memory from OS			    0.0 	  67	   0.01
+Disk file operations I/O			    0.0 	   5	   0.06
+rdbms ipc reply 				    0.0 	   1	   0.11
+latch: redo allocation				    0.0 	   2	   0.05
+asynch descriptor resize			    0.0 	   2	   0.01
+Allocate CGA memory from OS			    0.0 	   1	   0.02
+SQL> Disconnected from Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0

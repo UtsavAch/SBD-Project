@@ -1,0 +1,29 @@
+# tag:     c01_armed_live
+# time:    2026-11-13 14:52:20 UTC
+# command: @ash 10
+
+SQL> 
+SQL_ID	      EVENT					  SAMPLES    PCT
+------------- ---------------------------------------- ---------- ------
+	      resmgr:cpu quantum			     2550   63.6
+0cwuxyv314wcg ON CPU					      360    9.0
+f9rutjmvjm8j7 resmgr:cpu quantum			      186    4.6
+16dhat4ta7xs9 ON CPU					       69    1.7
+aw9ttz9acxbc3 ON CPU					       65    1.6
+csv0xdm9c394t ON CPU					       63    1.6
+	      ON CPU					       50    1.2
+4hbzjyh4p336s resmgr:cpu quantum			       41    1.0
+f90zn75aphu4w ON CPU					       41    1.0
+csv0xdm9c394t resmgr:cpu quantum			       39    1.0
+gwcvcq87cn4sc resmgr:cpu quantum			       32    0.8
+4hbzjyh4p336s ON CPU					       28    0.7
+3k2zmhn7jkqb0 ON CPU					       26    0.6
+5mz8u3b34u9gw ON CPU					       21    0.5
+a8ntu3081hfgw ON CPU					       19    0.5
+f9rutjmvjm8j7 db file sequential read			       16    0.4
+gwcvcq87cn4sc ON CPU					       14    0.3
+90rd1k4wjs75y ON CPU					       14    0.3
+16dhat4ta7xs9 resmgr:cpu quantum			       13    0.3
+80ajya2tnyfg2 ON CPU					       13    0.3
+SQL> Disconnected from Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0

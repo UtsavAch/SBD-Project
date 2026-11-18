@@ -1,0 +1,13 @@
+timestamp,label,challenge,run,warehouses,vu,rampup_min,duration_min,keyandthink,nopm_driver,tpm_driver,nopm,tpm,rollbacks_per_min,hard_parses_per_s,logical_reads_per_s,redo_kb_per_s,top_wait,awr_begin,awr_end,log
+20261112-170307,test,none,1,10,8,2,1,off,96987,180839,85584,182229,895,8.0,293527,20487.7,resmgr:cpu quantum,3,4,20261112-170307_test_oltp_run1.log
+20261113-103208,warmup,none,1,10,8,2,1,off,96071,180034,85792,181453,856,8.1,294314,20318.9,resmgr:cpu quantum,3,4,20261113-103208_warmup_oltp_run1.log
+20261113-104334,reference,none,1,10,8,2,5,off,83553,172153,81467,172438,814,1.4,279233,19406.0,resmgr:cpu quantum,5,6,20261113-104334_reference_oltp_run1.log
+20261113-105121,reference,none,2,10,8,2,5,off,82616,171402,80959,171751,819,1.4,280480,19407.0,resmgr:cpu quantum,7,8,20261113-105121_reference_oltp_run2.log
+20261113-105905,reference,none,3,10,8,2,5,off,94096,196829,92706,196535,931,0.2,320415,22223.1,resmgr:cpu quantum,9,10,20261113-105905_reference_oltp_run3.log
+20261113-110644,reference,none,4,10,8,2,5,off,53935,111586,52595,111535,511,0.1,182887,12593.0,resmgr:cpu quantum,11,12,20261113-110644_reference_oltp_run4.log
+20261113-111426,reference,none,5,10,8,2,5,off,91100,189301,89507,189485,900,0.1,309713,21446.5,resmgr:cpu quantum,13,14,20261113-111426_reference_oltp_run5.log
+20261113-143622,armed,c01,1,10,8,2,5,off,46869,96330,45570,96777,459,1.6,335297,10977.2,resmgr:cpu quantum,15,16,20261113-143622_armed_oltp_run1.log
+20261113-144413,armed,c01,2,10,8,2,5,off,44507,92082,43531,92320,422,0.1,358459,10477.6,resmgr:cpu quantum,17,18,20261113-144413_armed_oltp_run2.log
+20261113-145156,armed,c01,3,10,8,2,5,off,47359,98032,46055,97830,436,0.1,387917,11005.6,resmgr:cpu quantum,19,20,20261113-145156_armed_oltp_run3.log
+20261113-145940,armed,c01,4,10,8,2,5,off,40473,83929,39715,84082,401,0.1,316277,9492.3,resmgr:cpu quantum,21,22,20261113-145940_armed_oltp_run4.log
+20261113-150721,armed,c01,5,10,8,2,5,off,39183,80880,38015,80778,391,0.1,289018,9156.2,resmgr:cpu quantum,23,24,20261113-150721_armed_oltp_run5.log

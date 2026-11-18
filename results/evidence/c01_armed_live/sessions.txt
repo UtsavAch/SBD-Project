@@ -1,0 +1,30 @@
+# tag:     c01_armed_live
+# time:    2026-11-13 14:52:58 UTC
+# command: @sessions
+
+SQL> 
+       SID USERNAME STATUS   SQL_ID		CHILD STATE	 EVENT						SECS	BLK	  OBJ#
+---------- -------- -------- ------------- ---------- ---------- ---------------------------------------- ---------- ------ ----------
+	38 TPCC     ACTIVE   9hs95x2v58b8x	    0 WAITED SHO SQL*Net message from client			   0		    -1
+						      RT TIME
+
+	57 TPCC     ACTIVE   f90zn75aphu4w	    0 WAITED SHO SQL*Net message from client			   0		    -1
+						      RT TIME
+
+       214 TPCC     ACTIVE   55a46zxkgpdtb	    0 WAITED SHO SQL*Net message from client			   0		    -1
+						      RT TIME
+
+       205 TPCC     ACTIVE   16dhat4ta7xs9	    0 WAITED SHO SQL*Net message from client			   0		    -1
+						      RT TIME
+
+       226 TPCC     ACTIVE   f90zn75aphu4w	    0 WAITED SHO SQL*Net message from client			   0		    -1
+						      RT TIME
+
+	51 TPCC     ACTIVE   90rd1k4wjs75y	    0 WAITING	 buffer busy waits				   0		 72504
+	61 TPCC     ACTIVE   csv0xdm9c394t	    1 WAITING	 db file sequential read			   0		 72519
+       219 TPCC     INACTIVE			      WAITING	 SQL*Net message from client			  61		    -1
+	53 TPCC     INACTIVE			      WAITING	 SQL*Net message from client			   0		    -1
+	49 SYSTEM   INACTIVE			      WAITING	 SQL*Net message from client			  61		    -1
+	41 SYSTEM   INACTIVE			      WAITING	 SQL*Net message from client			  62		    -1
+SQL> Disconnected from Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0

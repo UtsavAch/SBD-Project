@@ -1,0 +1,24 @@
+# tag:     c01_armed
+# time:    2026-11-13 15:47:47 UTC
+# command: @top_sql execs
+
+SQL> 
+SQL_ID		     PHV      EXECS	  ELA_S       CPU_S  ELA_MS_EXEC  CPU_MS_EXEC  GETS_EXEC  ROWS_EXEC SQL_TEXT
+------------- ---------- ---------- ----------- ----------- ------------ ------------ ---------- ---------- ------------------------------------------------------------------------------------------
+3rnkw340dt3mj  729317867    1574481	   46.8        32.0	   0.030	0.020	       2	1.0 UPDATE WAREHOUSE SET W_YTD = W_YTD + :B2 WHERE W_ID = :B1 RETURNING W_NAME, W_STREET_1, W_
+4g2g8zv8tr8vv 1960922761    1574433	   60.8        39.2	   0.039	0.025	       2	1.0 UPDATE DISTRICT SET D_YTD = D_YTD + :B3 WHERE D_ID = :B2 AND D_W_ID = :B1 RETURNING D_NAME
+aw9ttz9acxbc3	       0    1573698	 2171.7      1553.0	   1.380	0.987	     173	1.0 BEGIN payment(:p_w_id,:p_d_id,:p_c_w_id,:p_c_d_id,:p_c_id,:byname,:p_h_amount,:p_c_last,:p
+f7p7d6mz5qd6p	       0    1572997	   69.2        28.3	   0.044	0.018	       1	1.0 INSERT INTO HISTORY (H_C_ID, H_C_D_ID, H_C_W_ID, H_D_ID, H_W_ID, H_DATE,H_AMOUNT,H_DATA) V
+3k2zmhn7jkqb0	       0    1572176	  135.2        90.1	   0.086	0.057	       6       10.0 INSERT INTO ORDER_LINE (OL_O_ID, OL_D_ID, OL_W_ID, OL_NUMBER, OL_I_ID, OL_SUPPLY_W_ID, OL_
+gwcvcq87cn4sc	       0    1572161	  346.9        87.8	   0.221	0.056	       7	1.0 INSERT INTO ORDERS (O_ID, O_D_ID, O_W_ID, O_C_ID, O_ENTRY_D, O_OL_CNT, O_ALL_LOCAL) VALUES
+80ajya2tnyfg2	       0    1571805	   43.8        29.1	   0.028	0.019	       2	1.0 INSERT INTO NEW_ORDER (NO_O_ID, NO_D_ID, NO_W_ID) VALUES (:B3 , :B2 , :B1 )
+16dhat4ta7xs9	       0    1571524	 1840.5       987.2	   1.171	0.628	     107	1.0 begin neword(:no_w_id,:no_max_w_id,:no_d_id,:no_c_id,:no_o_ol_cnt,:no_c_discount,:no_c_las
+5mz8u3b34u9gw	91779708    1571436	   60.8        50.4	   0.039	0.032	       6	1.0 SELECT C_DISCOUNT, C_LAST, C_CREDIT, W_TAX FROM CUSTOMER, WAREHOUSE WHERE WAREHOUSE.W_ID =
+90rd1k4wjs75y 1960922761    1570278	   91.6        64.8	   0.058	0.041	       4	1.0 UPDATE DISTRICT SET D_NEXT_O_ID = D_NEXT_O_ID + 1 WHERE D_ID = :B2 AND D_W_ID = :B1 RETURN
+0cwuxyv314wcg  612465046    1038704	 1672.4      1173.3	   1.610	1.130	     270       12.3 SELECT ROWID FROM CUSTOMER WHERE C_W_ID = :B3 AND C_D_ID = :B2 AND C_LAST = :B1 ORDER BY C
+5tq075cva3dga  299424304     943802	   55.7        48.2	   0.059	0.051	       3	1.0 UPDATE CUSTOMER SET C_BALANCE = C_BALANCE - :B2 WHERE ROWID = :B1 RETURNING C_ID, C_FIRST,
+fcyayutm5frcc  299424304     788595	   28.6        19.3	   0.036	0.024	       1	1.0 UPDATE CUSTOMER SET C_DATA = SUBSTR ((TO_CHAR (:B7 ) || ' ' || TO_CHAR (:B6 ) || ' ' || TO
+29rsy84cajnjd  659678912     629767	   41.6        34.8	   0.066	0.055	       6	1.0 UPDATE CUSTOMER SET C_BALANCE = C_BALANCE - :B4 WHERE C_ID = :B3 AND C_D_ID = :B2 AND C_W_
+55a46zxkgpdtb 2892697577     158638	   72.5        32.8	   0.457	0.207	      80       10.0 UPDATE STOCK_ITEM SET S_QUANTITY = (CASE WHEN S_QUANTITY < ( :B2 + 10 ) THEN S_QUANTITY +
+SQL> Disconnected from Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0

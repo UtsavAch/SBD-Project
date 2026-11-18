@@ -1,0 +1,5 @@
+-- O vosso script de correção. Aplicar com:  lab apply /work/mine/fix.sql
+-- Por omissão corre como SYSTEM. Podem mudar de utilizador dentro do script:
+--   connect tpcc/tpcc@&CONN
+--   connect system/"&SYSPW"@&CONN
+-- Tem de correr sem erros numa base de dados acabada de ativar (lab arm cNN).

@@ -1,0 +1,105 @@
+{
+  "row": {
+    "timestamp": "20261113-105905",
+    "label": "reference",
+    "challenge": "none",
+    "run": 3,
+    "warehouses": 10,
+    "vu": 8,
+    "rampup_min": 2,
+    "duration_min": 5,
+    "keyandthink": "off",
+    "nopm_driver": 94096,
+    "tpm_driver": 196829,
+    "nopm": 92706,
+    "tpm": 196535,
+    "rollbacks_per_min": 931,
+    "hard_parses_per_s": 0.2,
+    "logical_reads_per_s": 320415,
+    "redo_kb_per_s": 22223.1,
+    "top_wait": "resmgr:cpu quantum",
+    "awr_begin": 9,
+    "awr_end": 10,
+    "log": "20261113-105905_reference_oltp_run3.log"
+  },
+  "measured": {
+    "seconds": 304.6,
+    "nopm": 92706,
+    "tpm": 196535,
+    "rollbacks_per_min": 931,
+    "hard_parses_per_s": 0.2,
+    "logical_reads_per_s": 320415,
+    "redo_kb_per_s": 22223.1,
+    "top_waits_s": [
+      [
+        "resmgr:cpu quantum",
+        1513.4
+      ],
+      [
+        "db file sequential read",
+        29.6
+      ],
+      [
+        "log file sync",
+        10.5
+      ],
+      [
+        "library cache: mutex X",
+        9.6
+      ],
+      [
+        "SQL*Net message to client",
+        8.3
+      ],
+      [
+        "enq: TX - row lock contention",
+        6.2
+      ],
+      [
+        "cursor: pin S",
+        3.8
+      ],
+      [
+        "enq: TX - contention",
+        2.4
+      ]
+    ]
+  },
+  "timeprofile": {
+    "NEWORD": {
+      "calls": 663843,
+      "avg_ms": 2.388,
+      "p99_ms": 4.109,
+      "p95_ms": 2.516,
+      "p50_ms": 0.837
+    },
+    "PAYMENT": {
+      "calls": 662032,
+      "avg_ms": 1.65,
+      "p99_ms": 3.041,
+      "p95_ms": 1.975,
+      "p50_ms": 0.558
+    },
+    "DELIVERY": {
+      "calls": 66100,
+      "avg_ms": 4.089,
+      "p99_ms": 5.428,
+      "p95_ms": 3.655,
+      "p50_ms": 1.593
+    },
+    "SLEV": {
+      "calls": 66025,
+      "avg_ms": 3.922,
+      "p99_ms": 4.253,
+      "p95_ms": 2.954,
+      "p50_ms": 1.442
+    },
+    "OSTAT": {
+      "calls": 66064,
+      "avg_ms": 2.577,
+      "p99_ms": 4.623,
+      "p95_ms": 2.94,
+      "p50_ms": 0.824
+    }
+  }
+}

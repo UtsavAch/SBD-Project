@@ -1,0 +1,256 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AWR comparison</title><style>
+:root{--bg:#f6f7f9;--sheet:#fff;--ink:#1b2430;--muted:#5d6b7a;--rule:#d5dbe2;
+  --up:#fbe3d6;--up-ink:#8a3a0e;--down:#dcebfb;--down-ink:#174a85;--head:#eef1f5}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141b22;--sheet:#1b242d;--ink:#e3e9ef;
+  --muted:#9aa9b8;--rule:#2d3a47;--up:#4a2a17;--up-ink:#f5bf9b;--down:#18324d;--down-ink:#a9cdf5;--head:#212c37}}
+:root[data-theme="dark"]{--bg:#141b22;--sheet:#1b242d;--ink:#e3e9ef;--muted:#9aa9b8;--rule:#2d3a47;
+  --up:#4a2a17;--up-ink:#f5bf9b;--down:#18324d;--down-ink:#a9cdf5;--head:#212c37}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,system-ui,"Segoe UI",sans-serif}
+main{max-width:1500px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;margin:0 0 8px}
+h2{font-size:1.1rem;margin:32px 0 8px}
+.meta,.note{color:var(--muted);font-size:.9rem}
+.meta code{font-size:.85rem}
+nav{position:sticky;top:0;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--rule);z-index:2;
+  display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.88rem}
+nav a{color:var(--ink);text-decoration:none;border-bottom:1px dotted var(--muted)}
+.legend span{display:inline-block;padding:1px 8px;border-radius:4px;margin-right:6px}
+.wrap{overflow-x:auto;background:var(--sheet);border:1px solid var(--rule);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:5px 10px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+th{background:var(--head);font-weight:600;position:sticky;top:0}
+th.grp{text-align:center;border-left:2px solid var(--rule)}
+td.k,th.k{text-align:left;font-family:ui-monospace,Menlo,monospace;font-size:.85rem}
+td.x{text-align:left;color:var(--muted);white-space:normal;min-width:260px;font-size:.85rem}
+td.g{border-left:2px solid var(--rule)}
+td.up{background:var(--up);color:var(--up-ink);font-weight:600}
+td.down{background:var(--down);color:var(--down-ink);font-weight:600}
+td.na{color:var(--muted)}
+tr:hover td{outline:1px solid var(--rule)}
+.empty{padding:12px;color:var(--muted)}
+</style></head><body><main>
+<h1>AWR comparison</h1>
+<p class="meta">A (baseline): <code>results/awr_13_14.html</code><br>B (armed): <code>results/awr_23_24.html</code></p>
+<p class="note legend">B/A shading: <span style="background:var(--up);color:var(--up-ink)">B ≥ 1.5× A</span><span style="background:var(--down);color:var(--down-ink)">B ≤ 0.67× A</span>“–” in SQL/segment sections = not in that report's top N (not zero). Per-second values move with throughput; per-transaction / per-exec compare work per unit.</p>
+<nav><a href="#load-profile">Load Profile</a><a href="#top-10-foreground-events">Top 10 foreground events</a><a href="#time-model">Time model</a><a href="#key-instance-activity">Key instance activity</a><a href="#sql-ordered-by-elapsed-time">SQL ordered by Elapsed Time</a><a href="#sql-ordered-by-gets">SQL ordered by Gets</a><a href="#sql-ordered-by-executions">SQL ordered by Executions</a><a href="#segments-by-logical-reads">Segments by Logical Reads</a><a href="#segments-by-physical-reads">Segments by Physical Reads</a><a href="#segments-by-table-scans">Segments by Table Scans</a></nav>
+<h2 id="load-profile">Load Profile</h2>
+<div class="wrap"><table><thead><tr><th class="k" rowspan="2">key</th>
+<th class="grp" colspan="3">A</th><th class="grp" colspan="3">B</th><th class="grp" colspan="3">B / A</th>
+</tr><tr>
+<th class=grp>Per Second</th><th>Per Transaction</th><th>Per Exec</th>
+<th class=grp>Per Second</th><th>Per Transaction</th><th>Per Exec</th>
+<th class=grp>Per Second</th><th>Per Transaction</th><th>Per Exec</th>
+</tr></thead><tbody>
+<tr><td class="k">DB Time(s):</td><td class="g ">7.1</td><td class="">0.0</td><td class="">0.00</td><td class="g ">7.6</td><td class="">0.0</td><td class="">0.00</td><td class="g ">1.07x</td><td class="">=</td><td class="">=</td></tr>
+<tr><td class="k">DB CPU(s):</td><td class="g ">2.0</td><td class="">0.0</td><td class="">0.00</td><td class="g ">1.8</td><td class="">0.0</td><td class="">0.00</td><td class="g ">0.90x</td><td class="">=</td><td class="">=</td></tr>
+<tr><td class="k">Background CPU(s):</td><td class="g ">0.0</td><td class="">0.0</td><td class="">0.00</td><td class="g ">0.0</td><td class="">0.0</td><td class="">0.00</td><td class="g ">=</td><td class="">=</td><td class="">=</td></tr>
+<tr><td class="k">Redo size (bytes):</td><td class="g ">21,941,003.3</td><td class="">6,954.3</td><td class="na">-</td><td class="g ">9,389,867.5</td><td class="">6,965.8</td><td class="na">-</td><td class="g down">0.43x</td><td class="">1.00x</td><td class=""></td></tr>
+<tr><td class="k">Logical read (blocks):</td><td class="g ">309,426.9</td><td class="">98.1</td><td class="na">-</td><td class="g ">289,357.9</td><td class="">214.7</td><td class="na">-</td><td class="g ">0.94x</td><td class="up">2.19x</td><td class=""></td></tr>
+<tr><td class="k">Block changes:</td><td class="g ">116,005.0</td><td class="">36.8</td><td class="na">-</td><td class="g ">49,718.7</td><td class="">36.9</td><td class="na">-</td><td class="g down">0.43x</td><td class="">1.00x</td><td class=""></td></tr>
+<tr><td class="k">Physical read (blocks):</td><td class="g ">560.0</td><td class="">0.2</td><td class="na">-</td><td class="g ">571.2</td><td class="">0.4</td><td class="na">-</td><td class="g ">1.02x</td><td class="up">2.00x</td><td class=""></td></tr>
+<tr><td class="k">Physical write (blocks):</td><td class="g ">0.6</td><td class="">0.0</td><td class="na">-</td><td class="g ">0.5</td><td class="">0.0</td><td class="na">-</td><td class="g ">0.83x</td><td class="">=</td><td class=""></td></tr>
+<tr><td class="k">Read IO requests:</td><td class="g ">559.3</td><td class="">0.2</td><td class="na">-</td><td class="g ">570.9</td><td class="">0.4</td><td class="na">-</td><td class="g ">1.02x</td><td class="up">2.00x</td><td class=""></td></tr>
+<tr><td class="k">Write IO requests:</td><td class="g ">0.0</td><td class="">0.0</td><td class="na">-</td><td class="g ">0.0</td><td class="">0.0</td><td class="na">-</td><td class="g ">=</td><td class="">=</td><td class=""></td></tr>
+<tr><td class="k">Read IO (MB):</td><td class="g ">4.4</td><td class="">0.0</td><td class="na">-</td><td class="g ">4.5</td><td class="">0.0</td><td class="na">-</td><td class="g ">1.02x</td><td class="">=</td><td class=""></td></tr>
+<tr><td class="k">Write IO (MB):</td><td class="g ">0.0</td><td class="">0.0</td><td class="na">-</td><td class="g ">0.0</td><td class="">0.0</td><td class="na">-</td><td class="g ">=</td><td class="">=</td><td class=""></td></tr>
+<tr><td class="k">IM scan rows:</td><td class="g ">0.0</td><td class="">0.0</td><td class="na">-</td><td class="g ">0.0</td><td class="">0.0</td><td class="na">-</td><td class="g ">=</td><td class="">=</td><td class=""></td></tr>
+<tr><td class="k">Session Logical Read IM:</td><td class="g ">0.0</td><td class="">0.0</td><td class="na">-</td><td class="g ">0.0</td><td class="">0.0</td><td class="na">-</td><td class="g ">=</td><td class="">=</td><td class=""></td></tr>
+<tr><td class="k">User calls:</td><td class="g ">3,455.9</td><td class="">1.1</td><td class="na">-</td><td class="g ">1,476.9</td><td class="">1.1</td><td class="na">-</td><td class="g down">0.43x</td><td class="">1.00x</td><td class=""></td></tr>
+<tr><td class="k">Parses (SQL):</td><td class="g ">2,286.4</td><td class="">0.7</td><td class="na">-</td><td class="g ">978.8</td><td class="">0.7</td><td class="na">-</td><td class="g down">0.43x</td><td class="">1.00x</td><td class=""></td></tr>
+<tr><td class="k">Hard parses (SQL):</td><td class="g ">0.1</td><td class="">0.0</td><td class="na">-</td><td class="g ">0.1</td><td class="">0.0</td><td class="na">-</td><td class="g ">1.00x</td><td class="">=</td><td class=""></td></tr>
+<tr><td class="k">SQL Work Area (MB):</td><td class="g ">0.3</td><td class="">0.0</td><td class="na">-</td><td class="g ">1.1</td><td class="">0.0</td><td class="na">-</td><td class="g up">3.67x</td><td class="">=</td><td class=""></td></tr>
+<tr><td class="k">Logons:</td><td class="g ">0.0</td><td class="">0.0</td><td class="na">-</td><td class="g ">0.0</td><td class="">0.0</td><td class="na">-</td><td class="g ">=</td><td class="">=</td><td class=""></td></tr>
+<tr><td class="k">User logons:</td><td class="g ">0.0</td><td class="">0.0</td><td class="na">-</td><td class="g ">0.0</td><td class="">0.0</td><td class="na">-</td><td class="g ">=</td><td class="">=</td><td class=""></td></tr>
+<tr><td class="k">Executes (SQL):</td><td class="g ">21,432.8</td><td class="">6.8</td><td class="na">-</td><td class="g ">9,157.1</td><td class="">6.8</td><td class="na">-</td><td class="g down">0.43x</td><td class="">1.00x</td><td class=""></td></tr>
+<tr><td class="k">Rollbacks:</td><td class="g ">15.0</td><td class="">0.0</td><td class="na">-</td><td class="g ">6.5</td><td class="">0.0</td><td class="na">-</td><td class="g down">0.43x</td><td class="">=</td><td class=""></td></tr>
+<tr><td class="k">Transactions:</td><td class="g ">3,155.0</td><td class="na">-</td><td class="na">-</td><td class="g ">1,348.0</td><td class="na">-</td><td class="na">-</td><td class="g down">0.43x</td><td class=""></td><td class=""></td></tr>
+</tbody></table></div>
+<h2 id="top-10-foreground-events">Top 10 foreground events</h2>
+<div class="wrap"><table><thead><tr><th class="k" rowspan="2">key</th>
+<th class="grp" colspan="4">A</th><th class="grp" colspan="4">B</th><th class="grp" colspan="4">B / A</th>
+<th class="k" rowspan="2">Wait Class</th>
+</tr><tr>
+<th class=grp>Waits</th><th>Total Wait Time (sec)</th><th>Avg Wait</th><th>% DB time</th>
+<th class=grp>Waits</th><th>Total Wait Time (sec)</th><th>Avg Wait</th><th>% DB time</th>
+<th class=grp>Waits</th><th>Total Wait Time (sec)</th><th>Avg Wait</th><th>% DB time</th>
+</tr></thead><tbody>
+<tr><td class="k">resmgr:cpu quantum</td><td class="g ">390,991</td><td class="">1499.1</td><td class="">3.83ms</td><td class="">69.7</td><td class="g ">40,310</td><td class="">1721.8</td><td class="">42.71ms</td><td class="">73.5</td><td class="g down">0.10x</td><td class="">1.15x</td><td class="up">11.15x</td><td class="">1.05x</td><td class="x">Scheduler</td></tr>
+<tr><td class="k">DB CPU</td><td class="g na">-</td><td class="">605.9</td><td class="na">-</td><td class="">28.2</td><td class="g na">-</td><td class="">558.5</td><td class="na">-</td><td class="">23.9</td><td class="g "></td><td class="">0.92x</td><td class=""></td><td class="">0.85x</td><td class="x"></td></tr>
+<tr><td class="k">db file sequential read</td><td class="g ">170,067</td><td class="">38.5</td><td class="">226.10us</td><td class="">1.8</td><td class="g ">176,940</td><td class="">24</td><td class="">135.68us</td><td class="">1.0</td><td class="g ">1.04x</td><td class="down">0.62x</td><td class="down">0.60x</td><td class="down">0.56x</td><td class="x">User I/O</td></tr>
+<tr><td class="k">log file sync</td><td class="g ">4,561</td><td class="">12.3</td><td class="">2.70ms</td><td class="">.6</td><td class="g ">2,028</td><td class="">7.6</td><td class="">3.73ms</td><td class="">.3</td><td class="g down">0.44x</td><td class="down">0.62x</td><td class="">1.38x</td><td class="down">0.50x</td><td class="x">Commit</td></tr>
+<tr><td class="k">library cache: mutex X</td><td class="g ">24,255</td><td class="">9.4</td><td class="">389.06us</td><td class="">.4</td><td class="g ">12,355</td><td class="">6.7</td><td class="">541.41us</td><td class="">.3</td><td class="g down">0.51x</td><td class="">0.71x</td><td class="">1.39x</td><td class="">0.75x</td><td class="x">Concurrency</td></tr>
+<tr><td class="k">SQL*Net message to client</td><td class="g ">1,052,157</td><td class="">8</td><td class="">7.61us</td><td class="">.4</td><td class="g ">458,058</td><td class="">3.9</td><td class="">8.41us</td><td class="">.2</td><td class="g down">0.44x</td><td class="down">0.49x</td><td class="">1.11x</td><td class="down">0.50x</td><td class="x">Network</td></tr>
+<tr><td class="k">enq: TX - row lock contention</td><td class="g ">13,327</td><td class="">5.3</td><td class="">395.68us</td><td class="">.2</td><td class="g ">2,530</td><td class="">3.4</td><td class="">1.36ms</td><td class="">.1</td><td class="g down">0.19x</td><td class="down">0.64x</td><td class="up">3.44x</td><td class="down">0.50x</td><td class="x">Application</td></tr>
+<tr><td class="k">cursor: pin S</td><td class="g ">2,391</td><td class="">4.1</td><td class="">1.70ms</td><td class="">.2</td><td class="g ">1,193</td><td class="">2.3</td><td class="">1.91ms</td><td class="">.1</td><td class="g down">0.50x</td><td class="down">0.56x</td><td class="">1.12x</td><td class="down">0.50x</td><td class="x">Concurrency</td></tr>
+<tr><td class="k">enq: TX - contention</td><td class="g ">13</td><td class="">3</td><td class="">228.07ms</td><td class="">.1</td><td class="g na">-</td><td class="na">-</td><td class="na">-</td><td class="na">-</td><td class="g "></td><td class=""></td><td class=""></td><td class=""></td><td class="x">Other</td></tr>
+<tr><td class="k">read by other session</td><td class="g ">464</td><td class="">2.4</td><td class="">5.23ms</td><td class="">.1</td><td class="g ">143</td><td class="">8.9</td><td class="">61.92ms</td><td class="">.4</td><td class="g down">0.31x</td><td class="up">3.71x</td><td class="up">11.84x</td><td class="up">4.00x</td><td class="x">User I/O</td></tr>
+<tr><td class="k">latch: In memory undo latch</td><td class="g na">-</td><td class="na">-</td><td class="na">-</td><td class="na">-</td><td class="g ">11,495</td><td class="">1.6</td><td class="">138.67us</td><td class="">.1</td><td class="g "></td><td class=""></td><td class=""></td><td class=""></td><td class="x">Concurrency</td></tr>
+</tbody></table></div>
+<h2 id="time-model">Time model</h2>
+<div class="wrap"><table><thead><tr><th class="k" rowspan="2">key</th>
+<th class="grp" colspan="2">A</th><th class="grp" colspan="2">B</th><th class="grp" colspan="2">B / A</th>
+</tr><tr>
+<th class=grp>Time (s)</th><th>% of DB Time</th>
+<th class=grp>Time (s)</th><th>% of DB Time</th>
+<th class=grp>Time (s)</th><th>% of DB Time</th>
+</tr></thead><tbody>
+<tr><td class="k">sql execute elapsed time [1]</td><td class="g ">759.09</td><td class="">35.28</td><td class="g ">872.65</td><td class="">37.27</td><td class="g ">1.15x</td><td class="">1.06x</td></tr>
+<tr><td class="k">DB CPU</td><td class="g ">605.94</td><td class="">28.16</td><td class="g ">558.45</td><td class="">23.85</td><td class="g ">0.92x</td><td class="">0.85x</td></tr>
+<tr><td class="k">PL/SQL execution elapsed time [1]</td><td class="g ">95.96</td><td class="">4.46</td><td class="g ">55.54</td><td class="">2.37</td><td class="g down">0.58x</td><td class="down">0.53x</td></tr>
+<tr><td class="k">parse time elapsed [1]</td><td class="g ">1.64</td><td class="">0.08</td><td class="g ">0.85</td><td class="">0.04</td><td class="g down">0.52x</td><td class="down">0.50x</td></tr>
+<tr><td class="k">repeated bind elapsed time [1]</td><td class="g ">0.26</td><td class="">0.01</td><td class="g ">0.12</td><td class="">0.01</td><td class="g down">0.46x</td><td class="">1.00x</td></tr>
+<tr><td class="k">hard parse elapsed time [1]</td><td class="g ">0.24</td><td class="">0.01</td><td class="g ">0.01</td><td class="">0.00</td><td class="g down">0.04x</td><td class="down">0.00x</td></tr>
+<tr><td class="k">PL/SQL compilation elapsed time [1]</td><td class="g ">0.10</td><td class="">0.00</td><td class="g na">-</td><td class="na">-</td><td class="g "></td><td class=""></td></tr>
+<tr><td class="k">hard parse (sharing criteria) elapsed time [1]</td><td class="g ">0.00</td><td class="">0.00</td><td class="g na">-</td><td class="na">-</td><td class="g "></td><td class=""></td></tr>
+<tr><td class="k">failed parse elapsed time [1]</td><td class="g ">0.00</td><td class="">0.00</td><td class="g na">-</td><td class="na">-</td><td class="g "></td><td class=""></td></tr>
+<tr><td class="k">DB time</td><td class="g ">2,151.55</td><td class="na">-</td><td class="g ">2,341.14</td><td class="na">-</td><td class="g ">1.09x</td><td class=""></td></tr>
+<tr><td class="k">total CPU time</td><td class="g ">605.94</td><td class="na">-</td><td class="g ">558.45</td><td class="na">-</td><td class="g ">0.92x</td><td class=""></td></tr>
+</tbody></table></div>
+<h2 id="key-instance-activity">Key instance activity</h2>
+<div class="wrap"><table><thead><tr><th class="k" rowspan="2">key</th>
+<th class="grp" colspan="2">A</th><th class="grp" colspan="2">B</th><th class="grp" colspan="2">B / A</th>
+</tr><tr>
+<th class=grp>per Second</th><th>per Trans</th>
+<th class=grp>per Second</th><th>per Trans</th>
+<th class=grp>per Second</th><th>per Trans</th>
+</tr></thead><tbody>
+<tr><td class="k">db block changes</td><td class="g ">116,004.98</td><td class="">36.77</td><td class="g ">49,718.71</td><td class="">36.88</td><td class="g down">0.43x</td><td class="">1.00x</td></tr>
+<tr><td class="k">execute count</td><td class="g ">21,432.81</td><td class="">6.79</td><td class="g ">9,157.08</td><td class="">6.79</td><td class="g down">0.43x</td><td class="">1.00x</td></tr>
+<tr><td class="k">logons cumulative</td><td class="g ">0.02</td><td class="">0.00</td><td class="g ">0.00</td><td class="">0.00</td><td class="g down">0.00x</td><td class="">=</td></tr>
+<tr><td class="k">opened cursors cumulative</td><td class="g ">21,431.44</td><td class="">6.79</td><td class="g ">9,158.77</td><td class="">6.79</td><td class="g down">0.43x</td><td class="">1.00x</td></tr>
+<tr><td class="k">parse count (total)</td><td class="g ">2,286.35</td><td class="">0.72</td><td class="g ">978.80</td><td class="">0.73</td><td class="g down">0.43x</td><td class="">1.01x</td></tr>
+<tr><td class="k">parse time elapsed</td><td class="g ">0.39</td><td class="">0.00</td><td class="g ">0.20</td><td class="">0.00</td><td class="g down">0.51x</td><td class="">=</td></tr>
+<tr><td class="k">physical reads</td><td class="g ">560.01</td><td class="">0.18</td><td class="g ">571.18</td><td class="">0.42</td><td class="g ">1.02x</td><td class="up">2.33x</td></tr>
+<tr><td class="k">physical writes</td><td class="g ">0.55</td><td class="">0.00</td><td class="g ">0.53</td><td class="">0.00</td><td class="g ">0.96x</td><td class="">=</td></tr>
+<tr><td class="k">redo size</td><td class="g ">21,941,003.32</td><td class="">6,954.31</td><td class="g ">9,389,867.46</td><td class="">6,965.76</td><td class="g down">0.43x</td><td class="">1.00x</td></tr>
+<tr><td class="k">session cursor cache hits</td><td class="g ">21,431.21</td><td class="">6.79</td><td class="g ">9,156.29</td><td class="">6.79</td><td class="g down">0.43x</td><td class="">1.00x</td></tr>
+<tr><td class="k">session logical reads</td><td class="g ">309,426.89</td><td class="">98.07</td><td class="g ">289,357.91</td><td class="">214.66</td><td class="g ">0.94x</td><td class="up">2.19x</td></tr>
+<tr><td class="k">user calls</td><td class="g ">3,455.94</td><td class="">1.10</td><td class="g ">1,476.89</td><td class="">1.10</td><td class="g down">0.43x</td><td class="">1.00x</td></tr>
+<tr><td class="k">user commits</td><td class="g ">3,140.05</td><td class="">1.00</td><td class="g ">1,341.46</td><td class="">1.00</td><td class="g down">0.43x</td><td class="">1.00x</td></tr>
+<tr><td class="k">user rollbacks</td><td class="g ">14.98</td><td class="">0.00</td><td class="g ">6.54</td><td class="">0.00</td><td class="g down">0.44x</td><td class="">=</td></tr>
+<tr><td class="k">workarea executions - optimal</td><td class="g ">0.38</td><td class="">0.00</td><td class="g ">424.95</td><td class="">0.32</td><td class="g up">1118.29x</td><td class="">new</td></tr>
+</tbody></table></div>
+<h2 id="sql-ordered-by-elapsed-time">SQL ordered by Elapsed Time</h2>
+<div class="wrap"><table><thead><tr><th class="k" rowspan="2">key</th>
+<th class="grp" colspan="4">A</th><th class="grp" colspan="4">B</th><th class="grp" colspan="4">B / A</th>
+<th class="k" rowspan="2">SQL Text</th>
+</tr><tr>
+<th class=grp>Executions</th><th>Elapsed Time per Exec (s)</th><th>Elapsed Time (s)</th><th>%Total</th>
+<th class=grp>Executions</th><th>Elapsed Time per Exec (s)</th><th>Elapsed Time (s)</th><th>%Total</th>
+<th class=grp>Executions</th><th>Elapsed Time per Exec (s)</th><th>Elapsed Time (s)</th><th>%Total</th>
+</tr></thead><tbody>
+<tr><td class="k">16dhat4ta7xs9</td><td class="g ">458,511</td><td class="">0.00</td><td class="">360.70</td><td class="">16.76</td><td class="g ">197,621</td><td class="">0.00</td><td class="">270.11</td><td class="">11.54</td><td class="g down">0.43x</td><td class="">=</td><td class="">0.75x</td><td class="">0.69x</td><td class="x">begin neword(:no_w_id, :no_max...</td></tr>
+<tr><td class="k">aw9ttz9acxbc3</td><td class="g ">456,760</td><td class="">0.00</td><td class="">170.07</td><td class="">7.90</td><td class="g ">198,224</td><td class="">0.00</td><td class="">312.92</td><td class="">13.37</td><td class="g down">0.43x</td><td class="">=</td><td class="up">1.84x</td><td class="up">1.69x</td><td class="x">BEGIN payment(:p_w_id, :p_d_id...</td></tr>
+<tr><td class="k">d4ujh5yqt1fph</td><td class="g ">45,777</td><td class="">0.00</td><td class="">97.27</td><td class="">4.52</td><td class="g ">20,012</td><td class="">0.00</td><td class="">71.50</td><td class="">3.05</td><td class="g down">0.44x</td><td class="">=</td><td class="">0.74x</td><td class="">0.67x</td><td class="x">BEGIN delivery(:d_w_id, :d_o_c...</td></tr>
+<tr><td class="k">gcvvtwcxafqp5</td><td class="g ">45,993</td><td class="">0.00</td><td class="">66.60</td><td class="">3.10</td><td class="g ">20,048</td><td class="">0.01</td><td class="">173.98</td><td class="">7.43</td><td class="g down">0.44x</td><td class="">new</td><td class="up">2.61x</td><td class="up">2.40x</td><td class="x">BEGIN ostat(:os_w_id, :os_d_id...</td></tr>
+<tr><td class="k">04udrf68ccyk7</td><td class="g ">45,605</td><td class="">0.00</td><td class="">57.87</td><td class="">2.69</td><td class="g ">19,678</td><td class="">0.00</td><td class="">31.71</td><td class="">1.35</td><td class="g down">0.43x</td><td class="">=</td><td class="down">0.55x</td><td class="down">0.50x</td><td class="x">BEGIN slev(:st_w_id, :st_d_id,...</td></tr>
+<tr><td class="k">f90zn75aphu4w</td><td class="g ">45,601</td><td class="">0.00</td><td class="">54.28</td><td class="">2.52</td><td class="g ">19,668</td><td class="">0.00</td><td class="">29.82</td><td class="">1.27</td><td class="g down">0.43x</td><td class="">=</td><td class="down">0.55x</td><td class="down">0.50x</td><td class="x">SELECT COUNT(DISTINCT (S_I_ID)...</td></tr>
+<tr><td class="k">4hbzjyh4p336s</td><td class="g ">45,775</td><td class="">0.00</td><td class="">50.29</td><td class="">2.34</td><td class="g ">20,014</td><td class="">0.00</td><td class="">46.69</td><td class="">1.99</td><td class="g down">0.44x</td><td class="">=</td><td class="">0.93x</td><td class="">0.85x</td><td class="x">UPDATE ORDER_LINE SET OL_DELIV...</td></tr>
+<tr><td class="k">gwcvcq87cn4sc</td><td class="g ">458,600</td><td class="">0.00</td><td class="">46.06</td><td class="">2.14</td><td class="g ">197,725</td><td class="">0.00</td><td class="">60.77</td><td class="">2.60</td><td class="g down">0.43x</td><td class="">=</td><td class="">1.32x</td><td class="">1.21x</td><td class="x">INSERT INTO ORDERS (O_ID, O_D_...</td></tr>
+<tr><td class="k">f9rutjmvjm8j7</td><td class="g ">45,989</td><td class="">0.00</td><td class="">40.77</td><td class="">1.89</td><td class="g ">20,054</td><td class="">0.00</td><td class="">89.16</td><td class="">3.81</td><td class="g down">0.44x</td><td class="">=</td><td class="up">2.19x</td><td class="up">2.02x</td><td class="x">SELECT OL_I_ID, OL_SUPPLY_W_ID...</td></tr>
+<tr><td class="k">3k2zmhn7jkqb0</td><td class="g ">458,533</td><td class="">0.00</td><td class="">30.50</td><td class="">1.42</td><td class="g na">-</td><td class="na">-</td><td class="na">-</td><td class="na">-</td><td class="g "></td><td class=""></td><td class=""></td><td class=""></td><td class="x">INSERT INTO ORDER_LINE (OL_O_I...</td></tr>
+<tr><td class="k">5tq075cva3dga</td><td class="g ">274,550</td><td class="">0.00</td><td class="">22.46</td><td class="">1.04</td><td class="g na">-</td><td class="na">-</td><td class="na">-</td><td class="na">-</td><td class="g "></td><td class=""></td><td class=""></td><td class=""></td><td class="x">UPDATE CUSTOMER SET C_BALANCE ...</td></tr>
+<tr><td class="k">0cwuxyv314wcg</td><td class="g na">-</td><td class="na">-</td><td class="na">-</td><td class="na">-</td><td class="g ">131,109</td><td class="">0.00</td><td class="">228.70</td><td class="">9.77</td><td class="g "></td><td class=""></td><td class=""></td><td class=""></td><td class="x">SELECT ROWID FROM CUSTOMER WHE...</td></tr>
+<tr><td class="k">csv0xdm9c394t</td><td class="g na">-</td><td class="na">-</td><td class="na">-</td><td class="na">-</td><td class="g ">20,046</td><td class="">0.00</td><td class="">58.80</td><td class="">2.51</td><td class="g "></td><td class=""></td><td class=""></td><td class=""></td><td class="x">SELECT O_ID, O_CARRIER_ID, O_E...</td></tr>
+<tr><td class="k">f7p7d6mz5qd6p</td><td class="g na">-</td><td class="na">-</td><td class="na">-</td><td class="na">-</td><td class="g ">198,138</td><td class="">0.00</td><td class="">23.76</td><td class="">1.01</td><td class="g "></td><td class=""></td><td class=""></td><td class=""></td><td class="x">INSERT INTO HISTORY (H_C_ID, H...</td></tr>
+</tbody></table></div>
+<h2 id="sql-ordered-by-gets">SQL ordered by Gets</h2>
+<div class="wrap"><table><thead><tr><th class="k" rowspan="2">key</th>
+<th class="grp" colspan="4">A</th><th class="grp" colspan="4">B</th><th class="grp" colspan="4">B / A</th>
+<th class="k" rowspan="2">SQL Text</th>
+</tr><tr>
+<th class=grp>Executions</th><th>Gets per Exec</th><th>Buffer Gets</th><th>%Total</th>
+<th class=grp>Executions</th><th>Gets per Exec</th><th>Buffer Gets</th><th>%Total</th>
+<th class=grp>Executions</th><th>Gets per Exec</th><th>Buffer Gets</th><th>%Total</th>
+</tr></thead><tbody>
+<tr><td class="k">16dhat4ta7xs9</td><td class="g ">458,511</td><td class="">107.21</td><td class="">49,155,934</td><td class="">52.15</td><td class="g ">197,621</td><td class="">107.26</td><td class="">21,197,131</td><td class="">23.63</td><td class="g down">0.43x</td><td class="">1.00x</td><td class="down">0.43x</td><td class="down">0.45x</td><td class="x">begin neword(:no_w_id, :no_max...</td></tr>
+<tr><td class="k">f90zn75aphu4w</td><td class="g ">45,601</td><td class="">609.90</td><td class="">27,812,158</td><td class="">29.51</td><td class="g ">19,668</td><td class="">610.77</td><td class="">12,012,719</td><td class="">13.39</td><td class="g down">0.43x</td><td class="">1.00x</td><td class="down">0.43x</td><td class="down">0.45x</td><td class="x">SELECT COUNT(DISTINCT (S_I_ID)...</td></tr>
+<tr><td class="k">04udrf68ccyk7</td><td class="g ">45,605</td><td class="">609.71</td><td class="">27,805,972</td><td class="">29.50</td><td class="g ">19,678</td><td class="">610.40</td><td class="">12,011,524</td><td class="">13.39</td><td class="g down">0.43x</td><td class="">1.00x</td><td class="down">0.43x</td><td class="down">0.45x</td><td class="x">BEGIN slev(:st_w_id, :st_d_id,...</td></tr>
+<tr><td class="k">d4ujh5yqt1fph</td><td class="g ">45,777</td><td class="">237.31</td><td class="">10,863,472</td><td class="">11.53</td><td class="g ">20,012</td><td class="">240.26</td><td class="">4,808,018</td><td class="">5.36</td><td class="g down">0.44x</td><td class="">1.01x</td><td class="down">0.44x</td><td class="down">0.46x</td><td class="x">BEGIN delivery(:d_w_id, :d_o_c...</td></tr>
+<tr><td class="k">aw9ttz9acxbc3</td><td class="g ">456,760</td><td class="">12.75</td><td class="">5,824,216</td><td class="">6.18</td><td class="g ">198,224</td><td class="">173.95</td><td class="">34,481,933</td><td class="">38.44</td><td class="g down">0.43x</td><td class="up">13.64x</td><td class="up">5.92x</td><td class="up">6.22x</td><td class="x">BEGIN payment(:p_w_id, :p_d_id...</td></tr>
+<tr><td class="k">a8ntu3081hfgw</td><td class="g ">45,782</td><td class="">82.21</td><td class="">3,763,626</td><td class="">3.99</td><td class="g ">20,012</td><td class="">84.94</td><td class="">1,699,828</td><td class="">1.90</td><td class="g down">0.44x</td><td class="">1.03x</td><td class="down">0.45x</td><td class="down">0.48x</td><td class="x">DELETE FROM NEW_ORDER WHERE NO...</td></tr>
+<tr><td class="k">28xj3j8qr4xum</td><td class="g ">46,319</td><td class="">80.06</td><td class="">3,708,406</td><td class="">3.93</td><td class="g ">19,739</td><td class="">80.51</td><td class="">1,589,097</td><td class="">1.77</td><td class="g down">0.43x</td><td class="">1.01x</td><td class="down">0.43x</td><td class="down">0.45x</td><td class="x">UPDATE STOCK_ITEM SET S_QUANTI...</td></tr>
+<tr><td class="k">1rpdpjs1a0nrq</td><td class="g ">46,212</td><td class="">80.18</td><td class="">3,705,403</td><td class="">3.93</td><td class="g ">19,858</td><td class="">80.18</td><td class="">1,592,236</td><td class="">1.78</td><td class="g down">0.43x</td><td class="">1.00x</td><td class="down">0.43x</td><td class="down">0.45x</td><td class="x">UPDATE STOCK_ITEM SET S_QUANTI...</td></tr>
+<tr><td class="k">3tdu16m07jbk8</td><td class="g ">45,842</td><td class="">80.45</td><td class="">3,687,968</td><td class="">3.91</td><td class="g ">19,880</td><td class="">80.31</td><td class="">1,596,502</td><td class="">1.78</td><td class="g down">0.43x</td><td class="">1.00x</td><td class="down">0.43x</td><td class="down">0.46x</td><td class="x">UPDATE STOCK_ITEM SET S_QUANTI...</td></tr>
+<tr><td class="k">5ncgz7pyjh1us</td><td class="g ">45,944</td><td class="">80.21</td><td class="">3,685,211</td><td class="">3.91</td><td class="g ">19,727</td><td class="">80.05</td><td class="">1,579,063</td><td class="">1.76</td><td class="g down">0.43x</td><td class="">1.00x</td><td class="down">0.43x</td><td class="down">0.45x</td><td class="x">UPDATE STOCK_ITEM SET S_QUANTI...</td></tr>
+<tr><td class="k">4ghwp3827k97m</td><td class="g ">45,800</td><td class="">80.46</td><td class="">3,685,008</td><td class="">3.91</td><td class="g ">19,735</td><td class="">80.44</td><td class="">1,587,529</td><td class="">1.77</td><td class="g down">0.43x</td><td class="">1.00x</td><td class="down">0.43x</td><td class="down">0.45x</td><td class="x">UPDATE STOCK_ITEM SET S_QUANTI...</td></tr>
+<tr><td class="k">9hs95x2v58b8x</td><td class="g ">45,833</td><td class="">80.11</td><td class="">3,671,899</td><td class="">3.90</td><td class="g ">19,775</td><td class="">80.32</td><td class="">1,588,388</td><td class="">1.77</td><td class="g down">0.43x</td><td class="">1.00x</td><td class="down">0.43x</td><td class="down">0.45x</td><td class="x">UPDATE STOCK_ITEM SET S_QUANTI...</td></tr>
+<tr><td class="k">55a46zxkgpdtb</td><td class="g ">45,761</td><td class="">80.24</td><td class="">3,671,647</td><td class="">3.90</td><td class="g ">19,962</td><td class="">80.13</td><td class="">1,599,544</td><td class="">1.78</td><td class="g down">0.44x</td><td class="">1.00x</td><td class="down">0.44x</td><td class="down">0.46x</td><td class="x">UPDATE STOCK_ITEM SET S_QUANTI...</td></tr>
+<tr><td class="k">9myxaahsdmmh2</td><td class="g ">45,698</td><td class="">80.19</td><td class="">3,664,318</td><td class="">3.89</td><td class="g ">19,751</td><td class="">80.15</td><td class="">1,582,965</td><td class="">1.76</td><td class="g down">0.43x</td><td class="">1.00x</td><td class="down">0.43x</td><td class="down">0.45x</td><td class="x">UPDATE STOCK_ITEM SET S_QUANTI...</td></tr>
+<tr><td class="k">0v5qacvm89vgw</td><td class="g ">45,681</td><td class="">80.11</td><td class="">3,659,392</td><td class="">3.88</td><td class="g ">19,601</td><td class="">80.34</td><td class="">1,574,674</td><td class="">1.76</td><td class="g down">0.43x</td><td class="">1.00x</td><td class="down">0.43x</td><td class="down">0.45x</td><td class="x">UPDATE STOCK_ITEM SET S_QUANTI...</td></tr>
+<tr><td class="k">3yqv69w8u5frx</td><td class="g ">45,621</td><td class="">80.19</td><td class="">3,658,316</td><td class="">3.88</td><td class="g ">19,803</td><td class="">80.31</td><td class="">1,590,330</td><td class="">1.77</td><td class="g down">0.43x</td><td class="">1.00x</td><td class="down">0.43x</td><td class="down">0.46x</td><td class="x">UPDATE STOCK_ITEM SET S_QUANTI...</td></tr>
+<tr><td class="k">gwcvcq87cn4sc</td><td class="g ">458,600</td><td class="">7.44</td><td class="">3,411,995</td><td class="">3.62</td><td class="g ">197,725</td><td class="">7.42</td><td class="">1,466,465</td><td class="">1.63</td><td class="g down">0.43x</td><td class="">1.00x</td><td class="down">0.43x</td><td class="down">0.45x</td><td class="x">INSERT INTO ORDERS (O_ID, O_D_...</td></tr>
+<tr><td class="k">4hbzjyh4p336s</td><td class="g ">45,775</td><td class="">73.52</td><td class="">3,365,235</td><td class="">3.57</td><td class="g ">20,014</td><td class="">73.82</td><td class="">1,477,466</td><td class="">1.65</td><td class="g down">0.44x</td><td class="">1.00x</td><td class="down">0.44x</td><td class="down">0.46x</td><td class="x">UPDATE ORDER_LINE SET OL_DELIV...</td></tr>
+<tr><td class="k">3k2zmhn7jkqb0</td><td class="g ">458,533</td><td class="">6.14</td><td class="">2,813,699</td><td class="">2.99</td><td class="g ">197,728</td><td class="">6.16</td><td class="">1,217,243</td><td class="">1.36</td><td class="g down">0.43x</td><td class="">1.00x</td><td class="down">0.43x</td><td class="down">0.45x</td><td class="x">INSERT INTO ORDER_LINE (OL_O_I...</td></tr>
+<tr><td class="k">5mz8u3b34u9gw</td><td class="g ">458,494</td><td class="">6.01</td><td class="">2,754,840</td><td class="">2.92</td><td class="g ">197,631</td><td class="">6.01</td><td class="">1,187,557</td><td class="">1.32</td><td class="g down">0.43x</td><td class="">1.00x</td><td class="down">0.43x</td><td class="down">0.45x</td><td class="x">SELECT C_DISCOUNT, C_LAST, C_C...</td></tr>
+<tr><td class="k">arykx3hpq9xsa</td><td class="g ">45,789</td><td class="">40.34</td><td class="">1,847,205</td><td class="">1.96</td><td class="g na">-</td><td class="na">-</td><td class="na">-</td><td class="na">-</td><td class="g "></td><td class=""></td><td class=""></td><td class=""></td><td class="x">UPDATE CUSTOMER SET C_BALANCE ...</td></tr>
+<tr><td class="k">90rd1k4wjs75y</td><td class="g ">458,498</td><td class="">3.99</td><td class="">1,829,746</td><td class="">1.94</td><td class="g na">-</td><td class="na">-</td><td class="na">-</td><td class="na">-</td><td class="g "></td><td class=""></td><td class=""></td><td class=""></td><td class="x">UPDATE DISTRICT SET D_NEXT_O_I...</td></tr>
+<tr><td class="k">29rsy84cajnjd</td><td class="g ">182,264</td><td class="">5.98</td><td class="">1,089,684</td><td class="">1.16</td><td class="g na">-</td><td class="na">-</td><td class="na">-</td><td class="na">-</td><td class="g "></td><td class=""></td><td class=""></td><td class=""></td><td class="x">UPDATE CUSTOMER SET C_BALANCE ...</td></tr>
+<tr><td class="k">80ajya2tnyfg2</td><td class="g ">458,494</td><td class="">2.07</td><td class="">948,184</td><td class="">1.01</td><td class="g na">-</td><td class="na">-</td><td class="na">-</td><td class="na">-</td><td class="g "></td><td class=""></td><td class=""></td><td class=""></td><td class="x">INSERT INTO NEW_ORDER (NO_O_ID...</td></tr>
+<tr><td class="k">0cwuxyv314wcg</td><td class="g na">-</td><td class="na">-</td><td class="na">-</td><td class="na">-</td><td class="g ">131,109</td><td class="">271.56</td><td class="">35,603,440</td><td class="">39.69</td><td class="g "></td><td class=""></td><td class=""></td><td class=""></td><td class="x">SELECT ROWID FROM CUSTOMER WHE...</td></tr>
+<tr><td class="k">gcvvtwcxafqp5</td><td class="g na">-</td><td class="na">-</td><td class="na">-</td><td class="na">-</td><td class="g ">20,048</td><td class="">835.02</td><td class="">16,740,520</td><td class="">18.66</td><td class="g "></td><td class=""></td><td class=""></td><td class=""></td><td class="x">BEGIN ostat(:os_w_id, :os_d_id...</td></tr>
+<tr><td class="k">csv0xdm9c394t</td><td class="g na">-</td><td class="na">-</td><td class="na">-</td><td class="na">-</td><td class="g ">20,046</td><td class="">666.23</td><td class="">13,355,229</td><td class="">14.89</td><td class="g "></td><td class=""></td><td class=""></td><td class=""></td><td class="x">SELECT O_ID, O_CARRIER_ID, O_E...</td></tr>
+</tbody></table></div>
+<h2 id="sql-ordered-by-executions">SQL ordered by Executions</h2>
+<div class="wrap"><table><thead><tr><th class="k" rowspan="2">key</th>
+<th class="grp" colspan="3">A</th><th class="grp" colspan="3">B</th><th class="grp" colspan="3">B / A</th>
+<th class="k" rowspan="2">SQL Text</th>
+</tr><tr>
+<th class=grp>Executions</th><th>Rows Processed</th><th>Rows per Exec</th>
+<th class=grp>Executions</th><th>Rows Processed</th><th>Rows per Exec</th>
+<th class=grp>Executions</th><th>Rows Processed</th><th>Rows per Exec</th>
+</tr></thead><tbody>
+<tr><td class="k">gwcvcq87cn4sc</td><td class="g ">458,600</td><td class="">458,600</td><td class="">1.00</td><td class="g ">197,725</td><td class="">197,725</td><td class="">1.00</td><td class="g down">0.43x</td><td class="down">0.43x</td><td class="">1.00x</td><td class="x">INSERT INTO ORDERS (O_ID, O_D_...</td></tr>
+<tr><td class="k">3k2zmhn7jkqb0</td><td class="g ">458,533</td><td class="">4,585,529</td><td class="">10.00</td><td class="g ">197,728</td><td class="">1,978,712</td><td class="">10.01</td><td class="g down">0.43x</td><td class="down">0.43x</td><td class="">1.00x</td><td class="x">INSERT INTO ORDER_LINE (OL_O_I...</td></tr>
+<tr><td class="k">16dhat4ta7xs9</td><td class="g ">458,511</td><td class="">458,513</td><td class="">1.00</td><td class="g ">197,621</td><td class="">197,621</td><td class="">1.00</td><td class="g down">0.43x</td><td class="down">0.43x</td><td class="">1.00x</td><td class="x">begin neword(:no_w_id, :no_max...</td></tr>
+<tr><td class="k">90rd1k4wjs75y</td><td class="g ">458,498</td><td class="">458,494</td><td class="">1.00</td><td class="g ">197,496</td><td class="">197,497</td><td class="">1.00</td><td class="g down">0.43x</td><td class="down">0.43x</td><td class="">1.00x</td><td class="x">UPDATE DISTRICT SET D_NEXT_O_I...</td></tr>
+<tr><td class="k">5mz8u3b34u9gw</td><td class="g ">458,494</td><td class="">458,448</td><td class="">1.00</td><td class="g ">197,631</td><td class="">197,657</td><td class="">1.00</td><td class="g down">0.43x</td><td class="down">0.43x</td><td class="">1.00x</td><td class="x">SELECT C_DISCOUNT, C_LAST, C_C...</td></tr>
+<tr><td class="k">80ajya2tnyfg2</td><td class="g ">458,494</td><td class="">458,494</td><td class="">1.00</td><td class="g ">197,717</td><td class="">197,717</td><td class="">1.00</td><td class="g down">0.43x</td><td class="down">0.43x</td><td class="">1.00x</td><td class="x">INSERT INTO NEW_ORDER (NO_O_ID...</td></tr>
+<tr><td class="k">3rnkw340dt3mj</td><td class="g ">456,873</td><td class="">456,874</td><td class="">1.00</td><td class="g ">198,306</td><td class="">198,304</td><td class="">1.00</td><td class="g down">0.43x</td><td class="down">0.43x</td><td class="">1.00x</td><td class="x">UPDATE WAREHOUSE SET W_YTD = W...</td></tr>
+<tr><td class="k">4g2g8zv8tr8vv</td><td class="g ">456,867</td><td class="">456,867</td><td class="">1.00</td><td class="g ">198,281</td><td class="">198,280</td><td class="">1.00</td><td class="g down">0.43x</td><td class="down">0.43x</td><td class="">1.00x</td><td class="x">UPDATE DISTRICT SET D_YTD = D_...</td></tr>
+<tr><td class="k">f7p7d6mz5qd6p</td><td class="g ">456,781</td><td class="">456,781</td><td class="">1.00</td><td class="g ">198,138</td><td class="">198,138</td><td class="">1.00</td><td class="g down">0.43x</td><td class="down">0.43x</td><td class="">1.00x</td><td class="x">INSERT INTO HISTORY (H_C_ID, H...</td></tr>
+<tr><td class="k">aw9ttz9acxbc3</td><td class="g ">456,760</td><td class="">456,770</td><td class="">1.00</td><td class="g ">198,224</td><td class="">198,227</td><td class="">1.00</td><td class="g down">0.43x</td><td class="down">0.43x</td><td class="">1.00x</td><td class="x">BEGIN payment(:p_w_id, :p_d_id...</td></tr>
+<tr><td class="k">0cwuxyv314wcg</td><td class="g ">301,967</td><td class="">3,715,881</td><td class="">12.31</td><td class="g ">131,109</td><td class="">1,608,532</td><td class="">12.27</td><td class="g down">0.43x</td><td class="down">0.43x</td><td class="">1.00x</td><td class="x">SELECT ROWID FROM CUSTOMER WHE...</td></tr>
+<tr><td class="k">5tq075cva3dga</td><td class="g ">274,550</td><td class="">274,550</td><td class="">1.00</td><td class="g ">118,997</td><td class="">119,000</td><td class="">1.00</td><td class="g down">0.43x</td><td class="down">0.43x</td><td class="">1.00x</td><td class="x">UPDATE CUSTOMER SET C_BALANCE ...</td></tr>
+<tr><td class="k">29rsy84cajnjd</td><td class="g ">182,264</td><td class="">182,264</td><td class="">1.00</td><td class="g ">79,176</td><td class="">79,172</td><td class="">1.00</td><td class="g down">0.43x</td><td class="down">0.43x</td><td class="">1.00x</td><td class="x">UPDATE CUSTOMER SET C_BALANCE ...</td></tr>
+<tr><td class="k">fcyayutm5frcc</td><td class="g na">-</td><td class="na">-</td><td class="na">-</td><td class="g ">99,543</td><td class="">99,542</td><td class="">1.00</td><td class="g "></td><td class=""></td><td class=""></td><td class="x">UPDATE CUSTOMER SET C_DATA = S...</td></tr>
+</tbody></table></div>
+<h2 id="segments-by-logical-reads">Segments by Logical Reads</h2>
+<div class="wrap"><table><thead><tr><th class="k" rowspan="2">key</th>
+<th class="grp" colspan="2">A</th><th class="grp" colspan="2">B</th><th class="grp" colspan="2">B / A</th>
+<th class="k" rowspan="2">Obj. Type</th>
+</tr><tr>
+<th class=grp>Logical Reads</th><th>%Total</th>
+<th class=grp>Logical Reads</th><th>%Total</th>
+<th class=grp>Logical Reads</th><th>%Total</th>
+</tr></thead><tbody>
+<tr><td class="k">TPCC STOCK_I1</td><td class="g ">32,077,184</td><td class="">34.03</td><td class="g ">13,856,704</td><td class="">15.45</td><td class="g down">0.43x</td><td class="down">0.45x</td><td class="x">INDEX</td></tr>
+<tr><td class="k">TPCC STOCK</td><td class="g ">18,332,240</td><td class="">19.45</td><td class="g ">7,921,616</td><td class="">8.83</td><td class="g down">0.43x</td><td class="down">0.45x</td><td class="x">TABLE</td></tr>
+<tr><td class="k">TPCC ITEM_I1</td><td class="g ">9,181,904</td><td class="">9.74</td><td class="g ">3,962,560</td><td class="">4.42</td><td class="g down">0.43x</td><td class="down">0.45x</td><td class="x">INDEX</td></tr>
+<tr><td class="k">TPCC IORDL</td><td class="g ">5,864,912</td><td class="">6.22</td><td class="g na">-</td><td class="na">-</td><td class="g "></td><td class=""></td><td class="x">INDEX</td></tr>
+<tr><td class="k">TPCC ITEM</td><td class="g ">4,591,296</td><td class="">4.87</td><td class="g na">-</td><td class="na">-</td><td class="g "></td><td class=""></td><td class="x">TABLE</td></tr>
+<tr><td class="k">TPCC CUSTOMER</td><td class="g na">-</td><td class="na">-</td><td class="g ">34,830,272</td><td class="">38.83</td><td class="g "></td><td class=""></td><td class="x">TABLE</td></tr>
+<tr><td class="k">TPCC ORDERS</td><td class="g na">-</td><td class="na">-</td><td class="g ">13,408,816</td><td class="">14.95</td><td class="g "></td><td class=""></td><td class="x">TABLE</td></tr>
+</tbody></table></div>
+<h2 id="segments-by-physical-reads">Segments by Physical Reads</h2>
+<div class="wrap"><table><thead><tr><th class="k" rowspan="2">key</th>
+<th class="grp" colspan="2">A</th><th class="grp" colspan="2">B</th><th class="grp" colspan="2">B / A</th>
+<th class="k" rowspan="2">Obj. Type</th>
+</tr><tr>
+<th class=grp>Physical Reads</th><th>%Total</th>
+<th class=grp>Physical Reads</th><th>%Total</th>
+<th class=grp>Physical Reads</th><th>%Total</th>
+</tr></thead><tbody>
+<tr><td class="k">TPCC IORDL</td><td class="g ">54,722</td><td class="">32.08</td><td class="g ">34,506</td><td class="">19.49</td><td class="g down">0.63x</td><td class="down">0.61x</td><td class="x">INDEX</td></tr>
+<tr><td class="k">TPCC CUSTOMER</td><td class="g ">39,894</td><td class="">23.39</td><td class="g na">-</td><td class="na">-</td><td class="g "></td><td class=""></td><td class="x">TABLE</td></tr>
+<tr><td class="k">TPCC ORDERS_I2</td><td class="g ">32,493</td><td class="">19.05</td><td class="g ">63,635</td><td class="">35.94</td><td class="g up">1.96x</td><td class="up">1.89x</td><td class="x">INDEX</td></tr>
+<tr><td class="k">TPCC STOCK</td><td class="g ">20,229</td><td class="">11.86</td><td class="g ">34,294</td><td class="">19.37</td><td class="g up">1.70x</td><td class="up">1.63x</td><td class="x">TABLE</td></tr>
+<tr><td class="k">TPCC ORDERS</td><td class="g ">12,817</td><td class="">7.51</td><td class="g ">24,133</td><td class="">13.63</td><td class="g up">1.88x</td><td class="up">1.81x</td><td class="x">TABLE</td></tr>
+<tr><td class="k">TPCC ORDERS_I1</td><td class="g na">-</td><td class="na">-</td><td class="g ">17,132</td><td class="">9.68</td><td class="g "></td><td class=""></td><td class="x">INDEX</td></tr>
+</tbody></table></div>
+<h2 id="segments-by-table-scans">Segments by Table Scans</h2>
+<div class="wrap"><div class="empty">No data in either report.</div></div>
+</main></body></html>

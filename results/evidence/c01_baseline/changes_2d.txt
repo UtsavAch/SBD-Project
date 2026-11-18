@@ -1,0 +1,37 @@
+# tag:     c01_baseline
+# time:    2026-11-13 12:07:41 UTC
+# command: @changes 2
+
+SQL> 
+NAME					 VALUE
+---------------------------------------- ------------------------------
+cpu_count				 2
+nls_language				 AMERICAN
+nls_territory				 AMERICA
+nls_sort				 BINARY
+nls_date_language			 AMERICAN
+nls_date_format 			 DD-MON-RR
+nls_currency				 $
+nls_numeric_characters			 .,
+nls_iso_currency			 AMERICA
+nls_calendar				 GREGORIAN
+nls_time_format 			 HH.MI.SSXFF AM
+nls_timestamp_format			 DD-MON-RR HH.MI.SSXFF AM
+nls_time_tz_format			 HH.MI.SSXFF AM TZR
+nls_timestamp_tz_format 		 DD-MON-RR HH.MI.SSXFF AM TZR
+nls_dual_currency			 $
+nls_comp				 BINARY
+sga_target				 0
+undo_tablespace 			 UNDO_LAB
+fast_start_parallel_rollback		 FALSE
+local_listener
+job_queue_processes			 1
+commit_wait				 NOWAIT
+commit_logging				 BATCH
+open_cursors				 300
+pga_aggregate_target			 536870912
+awr_pdb_autoflush_enabled		 TRUE
+spatial_vector_acceleration		 TRUE
+common_user_prefix
+SQL> Disconnected from Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0
