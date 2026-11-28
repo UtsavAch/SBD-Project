@@ -1,0 +1,35 @@
+# tag:     c01_fresh (index structure, fresh unarmed DB)
+# time:    2026-11-28 16:01:28 UTC
+# command: dba_ind_columns + dba_indexes for TPCC.CUSTOMER and TPCC.ORDERS
+
+SQL> SQL> SQL> SQL> SQL>   2    3    4  
+TABLE_NAME INDEX_NAME	COLUMN_NAME  COLUMN_POSITION
+---------- ------------ ------------ ---------------
+CUSTOMER   CUSTOMER_I1	C_W_ID			   1
+CUSTOMER   CUSTOMER_I1	C_D_ID			   2
+CUSTOMER   CUSTOMER_I1	C_ID			   3
+CUSTOMER   CUSTOMER_I2	C_LAST			   1
+CUSTOMER   CUSTOMER_I2	C_W_ID			   2
+CUSTOMER   CUSTOMER_I2	C_D_ID			   3
+CUSTOMER   CUSTOMER_I2	C_FIRST 		   4
+CUSTOMER   CUSTOMER_I2	C_ID			   5
+ORDERS	   ORDERS_I1	O_W_ID			   1
+ORDERS	   ORDERS_I1	O_D_ID			   2
+ORDERS	   ORDERS_I1	O_ID			   3
+ORDERS	   ORDERS_I2	O_W_ID			   1
+ORDERS	   ORDERS_I2	O_D_ID			   2
+ORDERS	   ORDERS_I2	O_C_ID			   3
+ORDERS	   ORDERS_I2	O_ID			   4
+
+15 rows selected.
+
+SQL>   2    3    4  
+TABLE_NAME INDEX_NAME	UNIQUENES VISIBILIT STATUS
+---------- ------------ --------- --------- --------
+CUSTOMER   CUSTOMER_I1	UNIQUE	  VISIBLE   VALID
+CUSTOMER   CUSTOMER_I2	UNIQUE	  VISIBLE   VALID
+ORDERS	   ORDERS_I1	UNIQUE	  VISIBLE   VALID
+ORDERS	   ORDERS_I2	UNIQUE	  VISIBLE   VALID
+
+SQL> Disconnected from Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0

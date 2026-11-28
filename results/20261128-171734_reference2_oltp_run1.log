@@ -1,0 +1,162 @@
+
+
+
+
+
+Value OLTP for OLTP:OLTP_user is the same as existing value OLTP, no change made
+
+Value OLTP for OLTP:OLTP_pass is the same as existing value OLTP, no change made
+
+Value timed for OLTP:ora_driver is the same as existing value timed, no change made
+
+
+Value 2 for OLTP:rampup is the same as existing value 2, no change made
+
+Value 5 for OLTP:duration is the same as existing value 5, no change made
+
+Value false for OLTP:allwarehouse is the same as existing value false, no change made
+
+
+Value false for OLTP:checkpoint is the same as existing value false, no change made
+
+Value false for OLTP:raiseerror is the same as existing value false, no change made
+
+Value false for OLTP:keyandthink is the same as existing value false, no change made
+
+Script loaded, Type "print script" to view
+
+Worker 1 created MONITOR - WAIT IDLE
+
+Worker 2 created - WAIT IDLE
+
+Worker 3 created - WAIT IDLE
+
+Worker 4 created - WAIT IDLE
+
+Worker 5 created - WAIT IDLE
+
+Worker 6 created - WAIT IDLE
+
+Worker 7 created - WAIT IDLE
+
+Worker 8 created - WAIT IDLE
+
+Worker 9 created - WAIT IDLE
+
+9 Virtual Users Created with Monitor VU
+
+Worker 1:RUNNING
+
+Worker 1:Initializing xtprof time profiler
+
+Worker 1:DBVersion:23.0.0.0.0
+
+Worker 1:Beginning rampup time of 2 minutes
+
+Worker 2:RUNNING
+
+Worker 2:Initializing xtprof time profiler
+
+Worker 2:Processing 10000000 transactions with output suppressed...
+
+Worker 3:RUNNING
+
+Worker 3:Initializing xtprof time profiler
+
+Worker 3:Processing 10000000 transactions with output suppressed...
+
+Worker 4:RUNNING
+
+Worker 4:Initializing xtprof time profiler
+
+Worker 4:Processing 10000000 transactions with output suppressed...
+
+Worker 5:RUNNING
+
+Worker 5:Initializing xtprof time profiler
+
+Worker 5:Processing 10000000 transactions with output suppressed...
+
+Worker 6:RUNNING
+
+Worker 6:Initializing xtprof time profiler
+
+Worker 6:Processing 10000000 transactions with output suppressed...
+
+Worker 7:RUNNING
+
+Worker 7:Initializing xtprof time profiler
+
+Worker 7:Processing 10000000 transactions with output suppressed...
+
+Worker 8:RUNNING
+
+Worker 8:Initializing xtprof time profiler
+
+Worker 8:Processing 10000000 transactions with output suppressed...
+
+Worker 9:RUNNING
+
+Worker 9:Initializing xtprof time profiler
+
+Worker 9:Processing 10000000 transactions with output suppressed...
+
+Worker 1:Rampup 1 minutes complete ...
+
+Worker 1:Rampup 2 minutes complete ...
+
+Worker 1:Rampup complete, Taking start AWR snapshot.
+
+Worker 1:Start Snapshot 4 taken at 28 NOV 2026 17:19 of instance FREE (1) of database FREE (196650761)
+
+Worker 1:Timing test period of 5 in minutes
+
+Worker 1:1 ...,
+
+Worker 1:2 ...,
+
+Worker 1:3 ...,
+
+Worker 1:4 ...,
+
+Worker 1:5 ...,
+
+Worker 1:Test complete, Taking end AWR snapshot.
+
+Worker 1:End Snapshot 5 taken at 28 NOV 2026 17:24 of instance FREE (1) of database FREE (196650761)
+
+Worker 1:Test complete: view report from SNAPID 4 to 5
+
+Worker 1:8 Active Virtual Users configured
+
+Worker 1:TEST RESULT : System achieved 86015 NOPM from 176701 Oracle TPM
+
+Worker 1:Gathering timing data from Active Virtual Users...
+
+Worker 7:FINISHED SUCCESS
+
+Worker 9:FINISHED SUCCESS
+
+Worker 6:FINISHED SUCCESS
+
+Worker 4:FINISHED SUCCESS
+
+Worker 8:FINISHED SUCCESS
+
+Worker 2:FINISHED SUCCESS
+
+Worker 3:FINISHED SUCCESS
+
+Worker 5:FINISHED SUCCESS
+
+Worker 1:Calculating timings...
+
+Worker 1:Writing timing data to /tmp/run_v4_jm12j/hdbxtprofile.log
+
+Worker 1:FINISHED SUCCESS
+
+ALL VIRTUAL USERS COMPLETE
+
+vudestroy success
+
+LAB: RUN FINISHED

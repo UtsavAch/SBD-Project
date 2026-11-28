@@ -1,0 +1,16 @@
+# tag:     c01_fixed
+# time:    2026-11-28 17:07:27 UTC
+# command: @parse
+
+SQL> 
+NAME				    VALUE
+------------------------------ ----------
+opened cursors cumulative	 38288781
+session cursor cache hits	 38276933
+parse count (total)		  4116358
+parse count (hard)		     4219
+parse count (failures)		       33
+execute count			 38292959
+statements "iguais a menos de literais" (mesma force_matching_signature):
+SQL> Disconnected from Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0

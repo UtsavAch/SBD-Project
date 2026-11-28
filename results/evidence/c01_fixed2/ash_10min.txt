@@ -1,0 +1,11 @@
+# tag:     c01_fixed2
+# time:    2026-11-28 19:03:10 UTC
+# command: @ash 10
+
+SQL> 
+SQL_ID	      EVENT					  SAMPLES    PCT
+------------- ---------------------------------------- ---------- ------
+	      ON CPU						1   50.0
+0jtm78h94rn0q ON CPU						1   50.0
+SQL> Disconnected from Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0

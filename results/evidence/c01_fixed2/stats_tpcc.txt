@@ -1,0 +1,32 @@
+# tag:     c01_fixed2
+# time:    2026-11-28 19:03:10 UTC
+# command: @stats TPCC
+
+SQL> 
+TABLE_NAME	       NUM_ROWS     BLOCKS LAST_ANALYZED      LOCKED STALE    DML_SINCE
+-------------------- ---------- ---------- ------------------ ------ ------- ----------
+CUSTOMER		 300000      24377 27-OCT-26		     YES	8376899
+DISTRICT		    100        103 27-OCT-26		     YES	6690175
+HISTORY 		 300000       2134 27-OCT-26		     YES	3345785
+ITEM			 100000       1126 27-OCT-26		     NO
+NEW_ORDER		  90000 	   27-OCT-26		     YES	6701082
+ORDERS			 300000       1504 27-OCT-26		     YES	6701204
+ORDER_LINE		2999509 	   27-OCT-26		     YES       67023039
+STOCK			1000000      43757 27-OCT-26		     YES       33455139
+WAREHOUSE		     10 	13 27-OCT-26		     YES	3346014
+
+INDEX_NAME		 TABLE_NAME		  BLEVEL LEAF_BLOCKS DISTINCT_KEYS CLUSTERING_FACTOR   NUM_ROWS LAST_ANALYZED	   VISIBILIT STATUS
+------------------------ -------------------- ---------- ----------- ------------- ----------------- ---------- ------------------ --------- --------
+CUSTOMER_I1		 CUSTOMER		       2	 842	    300000	       24365	 300000 27-OCT-26	   VISIBLE   VALID
+CUSTOMER_I2		 CUSTOMER		       2	1929	    300000	      299210	 300000 28-NOV-26	   VISIBLE   VALID
+DISTRICT_I1		 DISTRICT		       0	   1	       100		 100	    100 27-OCT-26	   VISIBLE   VALID
+ITEM_I1 		 ITEM			       1	 210	    100000		1070	 100000 27-OCT-26	   VISIBLE   VALID
+INORD			 NEW_ORDER		       1	 159	     90000		   0	  90000 27-OCT-26	   VISIBLE   VALID
+ORDERS_I1		 ORDERS 		       2	 842	    300000		1661	 300000 27-OCT-26	   VISIBLE   VALID
+ORDERS_I2		 ORDERS 		       2	1010	    300000	      251020	 300000 27-OCT-26	   VISIBLE   VALID
+IORDL			 ORDER_LINE		       2       24187	   2947180		   0	2947180 27-OCT-26	   VISIBLE   VALID
+STOCK_I1		 STOCK			       2	2512	   1000000	     1000000	1000000 27-OCT-26	   VISIBLE   VALID
+WAREHOUSE_I1		 WAREHOUSE		       0	   1		10		  10	     10 27-OCT-26	   VISIBLE   VALID
+-> compare num_rows com select count(*) das tabelas que lhe parecerem suspeitas
+SQL> Disconnected from Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0

@@ -1,0 +1,24 @@
+# tag:     c01_fixed2
+# time:    2026-11-28 19:03:10 UTC
+# command: @top_sql gets
+
+SQL> 
+SQL_ID		     PHV      EXECS	  ELA_S       CPU_S  ELA_MS_EXEC  CPU_MS_EXEC  GETS_EXEC  ROWS_EXEC SQL_TEXT
+------------- ---------- ---------- ----------- ----------- ------------ ------------ ---------- ---------- ------------------------------------------------------------------------------------------
+16dhat4ta7xs9	       0    3063509	 2491.2      1422.5	   0.813	0.464	     107	1.0 begin neword(:no_w_id,:no_max_w_id,:no_d_id,:no_c_id,:no_o_ol_cnt,:no_c_discount,:no_c_las
+f90zn75aphu4w 3526939835     306944	  395.4       221.2	   1.288	0.721	     610	1.0 SELECT COUNT(DISTINCT (S_I_ID)) FROM ORDER_LINE, STOCK, DISTRICT WHERE D_ID=:B3 AND D_W_ID
+04udrf68ccyk7	       0     306906	  420.3       242.1	   1.369	0.789	     610	1.0 BEGIN slev(:st_w_id,:st_d_id,:threshold,:stocklevel); END;
+d4ujh5yqt1fph	       0     307403	  631.4       342.8	   2.054	1.115	     239	1.0 BEGIN delivery(:d_w_id,:d_o_carrier_id,TO_DATE(:timestamp,'YYYYMMDDHH24MISS')); END;
+aw9ttz9acxbc3	       0    3063914	 1243.7       717.1	   0.406	0.234	      13	1.0 BEGIN payment(:p_w_id,:p_d_id,:p_c_w_id,:p_c_d_id,:p_c_id,:byname,:p_h_amount,:p_c_last,:p
+a8ntu3081hfgw  592714042     307435	  150.0        79.1	   0.488	0.257	      85       10.0 DELETE FROM NEW_ORDER WHERE NO_D_ID = :B1 AND NO_W_ID = :B2 AND NO_O_ID = (SELECT MIN (NO_
+1rpdpjs1a0nrq 2892697577     307274	  101.7        49.3	   0.331	0.161	      80       10.0 UPDATE STOCK_ITEM SET S_QUANTITY = (CASE WHEN S_QUANTITY < ( :B2 + 10 ) THEN S_QUANTITY +
+3tdu16m07jbk8 2892697577     306980	  105.2        49.0	   0.343	0.160	      80       10.0 UPDATE STOCK_ITEM SET S_QUANTITY = (CASE WHEN S_QUANTITY < ( :B2 + 10 ) THEN S_QUANTITY +
+28xj3j8qr4xum 2892697577     306730	   96.5        49.2	   0.315	0.160	      80       10.0 UPDATE STOCK_ITEM SET S_QUANTITY = (CASE WHEN S_QUANTITY < ( :B2 + 10 ) THEN S_QUANTITY +
+3yqv69w8u5frx 2892697577     306658	  103.6        49.0	   0.338	0.160	      80       10.0 UPDATE STOCK_ITEM SET S_QUANTITY = (CASE WHEN S_QUANTITY < ( :B2 + 10 ) THEN S_QUANTITY +
+5ncgz7pyjh1us 2892697577     306484	   99.3        49.1	   0.324	0.160	      80       10.0 UPDATE STOCK_ITEM SET S_QUANTITY = (CASE WHEN S_QUANTITY < ( :B2 + 10 ) THEN S_QUANTITY +
+0v5qacvm89vgw 2892697577     306539	  102.6        49.1	   0.335	0.160	      80       10.0 UPDATE STOCK_ITEM SET S_QUANTITY = (CASE WHEN S_QUANTITY < ( :B2 + 10 ) THEN S_QUANTITY +
+9myxaahsdmmh2 2892697577     306536	  100.0        49.1	   0.326	0.160	      80       10.0 UPDATE STOCK_ITEM SET S_QUANTITY = (CASE WHEN S_QUANTITY < ( :B2 + 10 ) THEN S_QUANTITY +
+55a46zxkgpdtb 2892697577     306314	   99.5        48.9	   0.325	0.160	      80       10.0 UPDATE STOCK_ITEM SET S_QUANTITY = (CASE WHEN S_QUANTITY < ( :B2 + 10 ) THEN S_QUANTITY +
+9hs95x2v58b8x 2892697577     305975	   97.5        49.0	   0.319	0.160	      80       10.0 UPDATE STOCK_ITEM SET S_QUANTITY = (CASE WHEN S_QUANTITY < ( :B2 + 10 ) THEN S_QUANTITY +
+SQL> Disconnected from Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0

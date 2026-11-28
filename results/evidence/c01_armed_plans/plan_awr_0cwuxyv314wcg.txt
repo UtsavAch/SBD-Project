@@ -1,0 +1,53 @@
+# tag:     c01_armed (AWR history, both plans)
+# time:    2026-11-18 21:05:36 UTC
+# command: select * from table(dbms_xplan.display_workload_repository(sql_id=>'0cwuxyv314wcg', awr_location=>'AWR_PDB'));
+
+SQL> SQL> 
+PLAN_TABLE_OUTPUT
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID 0cwuxyv314wcg
+--------------------
+SELECT ROWID FROM CUSTOMER WHERE C_W_ID = :B3 AND C_D_ID = :B2 AND
+C_LAST = :B1 ORDER BY C_FIRST
+
+Plan hash value: 612465046
+
+----------------------------------------------------------------------------------------------------
+| Id  | Operation			     | Name	   | Rows  | Bytes | Cost (%CPU)| Time	   |
+----------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		     |		   |	   |	   |   256 (100)|	   |
+|   1 |  SORT ORDER BY			     |		   |	 3 |   138 |   256   (1)| 00:00:01 |
+|*  2 |   TABLE ACCESS BY INDEX ROWID BATCHED| CUSTOMER    |	 3 |   138 |   255   (0)| 00:00:01 |
+|*  3 |    INDEX RANGE SCAN		     | CUSTOMER_I1 |  3000 |	   |	11   (0)| 00:00:01 |
+----------------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   2 - filter("C_LAST"=:B1)
+   3 - access("C_W_ID"=:B3 AND "C_D_ID"=:B2)
+
+SQL_ID 0cwuxyv314wcg
+--------------------
+SELECT ROWID FROM CUSTOMER WHERE C_W_ID = :B3 AND C_D_ID = :B2 AND
+C_LAST = :B1 ORDER BY C_FIRST
+
+Plan hash value: 2303543932
+
+--------------------------------------------------------------------------------
+| Id  | Operation	 | Name        | Rows  | Bytes | Cost (%CPU)| Time     |
+--------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT |	       |       |       |     3 (100)|	       |
+|*  1 |  INDEX RANGE SCAN| CUSTOMER_I2 |     3 |   138 |     3	 (0)| 00:00:01 |
+--------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - access("C_LAST"=:B1 AND "C_W_ID"=:B3 AND "C_D_ID"=:B2)
+
+
+41 rows selected.
+
+SQL> Disconnected from Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0

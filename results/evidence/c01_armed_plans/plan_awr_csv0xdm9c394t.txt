@@ -1,0 +1,87 @@
+# tag:     c01_armed (AWR history, all plans)
+# time:    2026-11-18 21:24:09 UTC
+# command: select * from table(dbms_xplan.display_workload_repository(sql_id=>'csv0xdm9c394t', awr_location=>'AWR_PDB'));
+
+SQL> SQL> 
+PLAN_TABLE_OUTPUT
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID csv0xdm9c394t
+--------------------
+SELECT O_ID, O_CARRIER_ID, O_ENTRY_D FROM (SELECT O_ID, O_CARRIER_ID,
+O_ENTRY_D FROM ORDERS WHERE O_D_ID = :B3 AND O_W_ID = :B2 AND
+O_C_ID=:B1 ORDER BY O_ID DESC) WHERE ROWNUM = 1
+
+Plan hash value: 883451825
+
+--------------------------------------------------------------------------------------------
+| Id  | Operation		       | Name	   | Rows  | Bytes | Cost (%CPU)| Time	   |
+--------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT	       |	   |	   |	   |	28 (100)|	   |
+|*  1 |  COUNT STOPKEY		       |	   |	   |	   |		|	   |
+|   2 |   VIEW			       |	   |	 1 |	15 |	28   (0)| 00:00:01 |
+|*  3 |    TABLE ACCESS BY INDEX ROWID | ORDERS    |	 1 |	25 |	28   (0)| 00:00:01 |
+|*  4 |     INDEX RANGE SCAN DESCENDING| ORDERS_I1 |  3000 |	   |	11   (0)| 00:00:01 |
+--------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter(ROWNUM=1)
+   3 - filter("O_C_ID"=:B1)
+   4 - access("O_W_ID"=:B2 AND "O_D_ID"=:B3)
+
+SQL_ID csv0xdm9c394t
+--------------------
+SELECT O_ID, O_CARRIER_ID, O_ENTRY_D FROM (SELECT O_ID, O_CARRIER_ID,
+O_ENTRY_D FROM ORDERS WHERE O_D_ID = :B3 AND O_W_ID = :B2 AND
+O_C_ID=:B1 ORDER BY O_ID DESC) WHERE ROWNUM = 1
+
+Plan hash value: 1150349667
+
+--------------------------------------------------------------------------------------------
+| Id  | Operation		       | Name	   | Rows  | Bytes | Cost (%CPU)| Time	   |
+--------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT	       |	   |	   |	   |	 4 (100)|	   |
+|*  1 |  COUNT STOPKEY		       |	   |	   |	   |		|	   |
+|   2 |   VIEW			       |	   |	 1 |	15 |	 4   (0)| 00:00:01 |
+|   3 |    TABLE ACCESS BY INDEX ROWID | ORDERS    |	 1 |	25 |	 4   (0)| 00:00:01 |
+|*  4 |     INDEX RANGE SCAN DESCENDING| ORDERS_I2 |	 1 |	   |	 3   (0)| 00:00:01 |
+--------------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter(ROWNUM=1)
+   4 - access("O_W_ID"=:B2 AND "O_D_ID"=:B3 AND "O_C_ID"=:B1)
+
+
+49 rows selected.
+
+SQL> 
+   SNAP_ID PLAN_HASH_VALUE EXECUTIONS_DELTA  GETS_EXEC
+---------- --------------- ---------------- ----------
+	 5	1150349667	      17259	   3.9
+	 7	1150349667	      17368	     4
+	 8	1150349667	      41665	     4
+	10	1150349667	      47460	   4.1
+	12	1150349667	      26501	   4.1
+	13	1150349667	      18300	   4.1
+	14	1150349667	      45984	   4.1
+	15	 883451825	       9765	 516.9
+	16	 883451825	      23816	 580.4
+	17	 883451825	       9816	 748.2
+	18	 883451825	      22262	1080.7
+	19	 883451825	       9674	1016.7
+	20	 883451825	      23879	1142.2
+	21	 883451825	      10282	 867.3
+	22	 883451825	      20264	 906.7
+	23	 883451825	       7427	 704.7
+	24	 883451825	      20046	 666.2
+	25	 883451825		174	 651.9
+	26	 883451825	       7548	 588.3
+	27	 883451825	       4208	   606
+
+20 rows selected.
+
+SQL> Disconnected from Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0

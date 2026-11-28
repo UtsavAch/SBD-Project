@@ -1,0 +1,36 @@
+# tag:     c01_armed (index structure, armed DB)
+# time:    2026-11-18 21:24:35 UTC
+# command: dba_ind_columns / dba_indexes / dba_objects for TPCC.CUSTOMER and TPCC.ORDERS
+
+SQL> SQL> SQL> SQL> SQL> SQL> SQL> 
+TABLE_NAME INDEX_NAME	COLUMN_NAM COLUMN_POSITION
+---------- ------------ ---------- ---------------
+CUSTOMER   CUSTOMER_I1	C_W_ID			 1
+CUSTOMER   CUSTOMER_I1	C_D_ID			 2
+CUSTOMER   CUSTOMER_I1	C_ID			 3
+ORDERS	   ORDERS_I1	O_W_ID			 1
+ORDERS	   ORDERS_I1	O_D_ID			 2
+ORDERS	   ORDERS_I1	O_ID			 3
+ORDERS	   ORDERS_I2	O_W_ID			 1
+ORDERS	   ORDERS_I2	O_D_ID			 2
+ORDERS	   ORDERS_I2	O_C_ID			 3
+ORDERS	   ORDERS_I2	O_ID			 4
+
+10 rows selected.
+
+SQL> 
+TABLE_NAME INDEX_NAME	STATUS	 VISIBILITY LAST_ANALYZED
+---------- ------------ -------- ---------- ------------------
+CUSTOMER   CUSTOMER_I1	VALID	 VISIBLE    27-OCT-26
+ORDERS	   ORDERS_I1	VALID	 VISIBLE    27-OCT-26
+ORDERS	   ORDERS_I2	VALID	 INVISIBLE  27-OCT-26
+
+SQL> 
+OBJECT_NAME  OBJECT_TYPE	     LAST_DDL
+------------ ----------------------- -------------------
+CUSTOMER     TABLE		     2026-11-13 14:30:02
+ORDERS_I2    INDEX		     2026-11-13 14:30:02
+ORDERS	     TABLE		     2026-11-13 14:30:02
+
+SQL> Disconnected from Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0

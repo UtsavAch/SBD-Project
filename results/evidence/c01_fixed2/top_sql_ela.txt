@@ -1,0 +1,24 @@
+# tag:     c01_fixed2
+# time:    2026-11-28 19:03:10 UTC
+# command: @top_sql ela
+
+SQL> 
+SQL_ID		     PHV      EXECS	  ELA_S       CPU_S  ELA_MS_EXEC  CPU_MS_EXEC  GETS_EXEC  ROWS_EXEC SQL_TEXT
+------------- ---------- ---------- ----------- ----------- ------------ ------------ ---------- ---------- ------------------------------------------------------------------------------------------
+16dhat4ta7xs9	       0    3063509	 2491.2      1422.5	   0.813	0.464	     107	1.0 begin neword(:no_w_id,:no_max_w_id,:no_d_id,:no_c_id,:no_o_ol_cnt,:no_c_discount,:no_c_las
+aw9ttz9acxbc3	       0    3063914	 1243.7       717.1	   0.406	0.234	      13	1.0 BEGIN payment(:p_w_id,:p_d_id,:p_c_w_id,:p_c_d_id,:p_c_id,:byname,:p_h_amount,:p_c_last,:p
+d4ujh5yqt1fph	       0     307403	  631.4       342.8	   2.054	1.115	     239	1.0 BEGIN delivery(:d_w_id,:d_o_carrier_id,TO_DATE(:timestamp,'YYYYMMDDHH24MISS')); END;
+04udrf68ccyk7	       0     306906	  420.3       242.1	   1.369	0.789	     610	1.0 BEGIN slev(:st_w_id,:st_d_id,:threshold,:stocklevel); END;
+gcvvtwcxafqp5	       0     306323	  418.5        91.7	   1.366	0.299	      12	1.0 BEGIN ostat(:os_w_id,:os_d_id,:os_c_id,:byname,:os_c_last,:os_c_first,:os_c_middle,:os_c_b
+f90zn75aphu4w 3526939835     306944	  395.4       221.2	   1.288	0.721	     610	1.0 SELECT COUNT(DISTINCT (S_I_ID)) FROM ORDER_LINE, STOCK, DISTRICT WHERE D_ID=:B3 AND D_W_ID
+4hbzjyh4p336s 3446664266     307436	  311.9       140.7	   1.015	0.458	      72      100.0 UPDATE ORDER_LINE SET OL_DELIVERY_D = :B4 WHERE OL_W_ID = :B3 AND OL_D_ID = :B2 AND OL_O_I
+f9rutjmvjm8j7 1053708352     306281	  266.7        31.2	   0.871	0.102	       4	9.8 SELECT OL_I_ID, OL_SUPPLY_W_ID, OL_QUANTITY, OL_AMOUNT, OL_DELIVERY_D FROM ORDER_LINE WHER
+5tq075cva3dga  299424304    1838514	  200.0        69.0	   0.109	0.038	       3	1.0 UPDATE CUSTOMER SET C_BALANCE = C_BALANCE - :B2 WHERE ROWID = :B1 RETURNING C_ID, C_FIRST,
+gwcvcq87cn4sc	       0    3064275	  199.6       101.6	   0.065	0.033	       7	1.0 INSERT INTO ORDERS (O_ID, O_D_ID, O_W_ID, O_C_ID, O_ENTRY_D, O_OL_CNT, O_ALL_LOCAL) VALUES
+3k2zmhn7jkqb0	       0    3064265	  198.8       123.4	   0.065	0.040	       6       10.0 INSERT INTO ORDER_LINE (OL_O_ID, OL_D_ID, OL_W_ID, OL_NUMBER, OL_I_ID, OL_SUPPLY_W_ID, OL_
+90rd1k4wjs75y 1960922761    3063299	  174.1        97.4	   0.057	0.032	       4	1.0 UPDATE DISTRICT SET D_NEXT_O_ID = D_NEXT_O_ID + 1 WHERE D_ID = :B2 AND D_W_ID = :B1 RETURN
+29rsy84cajnjd  659678912    1226191	  165.6        63.5	   0.135	0.052	       6	1.0 UPDATE CUSTOMER SET C_BALANCE = C_BALANCE - :B4 WHERE C_ID = :B3 AND C_D_ID = :B2 AND C_W_
+a8ntu3081hfgw  592714042     307435	  150.0        79.1	   0.488	0.257	      85       10.0 DELETE FROM NEW_ORDER WHERE NO_D_ID = :B1 AND NO_W_ID = :B2 AND NO_O_ID = (SELECT MIN (NO_
+5mz8u3b34u9gw	91779708    3063417	  126.7        80.4	   0.041	0.026	       6	1.0 SELECT C_DISCOUNT, C_LAST, C_CREDIT, W_TAX FROM CUSTOMER, WAREHOUSE WHERE WAREHOUSE.W_ID =
+SQL> Disconnected from Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0
