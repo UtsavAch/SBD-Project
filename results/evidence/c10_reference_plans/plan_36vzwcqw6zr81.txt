@@ -1,0 +1,88 @@
+# tag:     c10_reference_plans
+# time:    2026-11-29 21:05:44 UTC
+# command: @plan 36vzwcqw6zr81
+
+SQL> SQL_ID	36vzwcqw6zr81, child number 0
+-------------------------------------
+select * from (select c_name, c_custkey, o_orderkey, o_orderdate,
+o_totalprice, sum(l_quantity) from customer, orders, lineitem where
+o_orderkey in ( select l_orderkey from lineitem group by l_orderkey
+having sum(l_quantity) > 315) and c_custkey = o_custkey and o_orderkey
+= l_orderkey group by c_name, c_custkey, o_orderkey, o_orderdate,
+o_totalprice order by o_totalprice desc, o_orderdate) where rownum <=
+100
+
+Plan hash value: 1445457682
+
+--------------------------------------------------------------------------------------------------------
+| Id  | Operation			   | Name	 | E-Rows |  OMem |  1Mem | Used-Mem | Used-Tmp|
+--------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT		   |		 |	  |	  |	  |	     |	       |
+|*  1 |  COUNT STOPKEY			   |		 |	  |	  |	  |	     |	       |
+|   2 |   VIEW				   |		 |	4 |	  |	  |	     |	       |
+|*  3 |    SORT GROUP BY STOPKEY	   |		 |	4 |  2048 |  2048 | 2048  (0)|	       |
+|*  4 |     HASH JOIN			   |		 |	4 |  1068K|  1068K|  986K (0)|	       |
+|   5 |      NESTED LOOPS		   |		 |	1 |	  |	  |	     |	       |
+|   6 |       NESTED LOOPS		   |		 |	1 |	  |	  |	     |	       |
+|   7 |        NESTED LOOPS		   |		 |	1 |	  |	  |	     |	       |
+|   8 | 	VIEW			   | VW_NSO_1	 |	1 |	  |	  |	     |	       |
+|*  9 | 	 HASH GROUP BY		   |		 |	1 |   106M|    12M|   93M (1)|	  8192K|
+|  10 | 	  TABLE ACCESS FULL	   | LINEITEM	 |   5999K|	  |	  |	     |	       |
+|  11 | 	TABLE ACCESS BY INDEX ROWID| ORDERS	 |	1 |	  |	  |	     |	       |
+|* 12 | 	 INDEX UNIQUE SCAN	   | ORDERS_PK	 |	1 |	  |	  |	     |	       |
+|* 13 |        INDEX UNIQUE SCAN	   | CUSTOMER_PK |	1 |	  |	  |	     |	       |
+|  14 |       TABLE ACCESS BY INDEX ROWID  | CUSTOMER	 |	1 |	  |	  |	     |	       |
+|  15 |      TABLE ACCESS FULL		   | LINEITEM	 |   5999K|	  |	  |	     |	       |
+--------------------------------------------------------------------------------------------------------
+
+Outline Data
+-------------
+
+  /*+
+      BEGIN_OUTLINE_DATA
+      IGNORE_OPTIM_EMBEDDED_HINTS
+      OPTIMIZER_FEATURES_ENABLE('23.1.0')
+      DB_VERSION('23.1.0')
+      ALL_ROWS
+      OUTLINE_LEAF(@"SEL$291F8F59")
+      OUTLINE_LEAF(@"SEL$BE5C8E5F")
+      UNNEST(@"SEL$3" UNNEST_SEMIJ_VIEW)
+      OUTLINE_LEAF(@"SEL$1")
+      OUTLINE(@"SEL$3")
+      OUTLINE(@"SEL$2")
+      NO_ACCESS(@"SEL$1" "from$_subquery$_001"@"SEL$1")
+      NO_ACCESS(@"SEL$BE5C8E5F" "VW_NSO_1"@"SEL$BE5C8E5F")
+      INDEX_RS_ASC(@"SEL$BE5C8E5F" "ORDERS"@"SEL$2" ("ORDERS"."O_ORDERKEY"))
+      INDEX(@"SEL$BE5C8E5F" "CUSTOMER"@"SEL$2" ("CUSTOMER"."C_CUSTKEY"))
+      FULL(@"SEL$BE5C8E5F" "LINEITEM"@"SEL$2")
+      LEADING(@"SEL$BE5C8E5F" "VW_NSO_1"@"SEL$BE5C8E5F" "ORDERS"@"SEL$2" "CUSTOMER"@"SEL$2"
+	      "LINEITEM"@"SEL$2")
+      USE_NL(@"SEL$BE5C8E5F" "ORDERS"@"SEL$2")
+      USE_NL(@"SEL$BE5C8E5F" "CUSTOMER"@"SEL$2")
+      NLJ_BATCHING(@"SEL$BE5C8E5F" "CUSTOMER"@"SEL$2")
+      USE_HASH(@"SEL$BE5C8E5F" "LINEITEM"@"SEL$2")
+      SEMI_TO_INNER(@"SEL$BE5C8E5F" "VW_NSO_1"@"SEL$BE5C8E5F")
+      FULL(@"SEL$291F8F59" "LINEITEM"@"SEL$3")
+      USE_HASH_AGGREGATION(@"SEL$291F8F59" GROUP_BY)
+      PUSH_HAVING_TO_GBY(@"SEL$291F8F59")
+      END_OUTLINE_DATA
+  */
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter(ROWNUM<=100)
+   3 - filter(ROWNUM<=100)
+   4 - access("O_ORDERKEY"="L_ORDERKEY")
+   9 - filter(SUM("L_QUANTITY")>315)
+  12 - access("O_ORDERKEY"="L_ORDERKEY")
+  13 - access("C_CUSTKEY"="O_CUSTKEY")
+
+Note
+-----
+   - Warning: basic plan statistics not available. These are only collected when:
+       * hint 'gather_plan_statistics' is used for the statement or
+       * parameter 'statistics_level' is set to 'ALL', at session or system level
+
+SQL> Disconnected from Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0

@@ -1,0 +1,85 @@
+# tag:     c10_reference_plans
+# time:    2026-11-29 21:05:44 UTC
+# command: @plan 86wjn8twgf8mt
+
+SQL> SQL_ID	86wjn8twgf8mt, child number 0
+-------------------------------------
+select nation, o_year, sum(amount) as sum_profit from ( select n_name
+as nation, extract(year from o_orderdate) as o_year, l_extendedprice *
+(1 - l_discount) - ps_supplycost * l_quantity as amount from part,
+supplier, lineitem, partsupp, orders, nation where s_suppkey =
+l_suppkey and ps_suppkey = l_suppkey and ps_partkey = l_partkey and
+p_partkey = l_partkey and o_orderkey = l_orderkey and s_nationkey =
+n_nationkey and p_name like '%midnight%') profit group by nation,
+o_year order by nation, o_year desc
+
+Plan hash value: 4024282606
+
+--------------------------------------------------------------------------------
+| Id  | Operation		| Name	   | E-Rows |  OMem |  1Mem | Used-Mem |
+--------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT	|	   |	    |	    |	    |	       |
+|   1 |  SORT GROUP BY		|	   |  42515 | 20480 | 20480 |18432  (0)|
+|*  2 |   HASH JOIN		|	   |	297K|  1265K|  1265K| 1540K (0)|
+|   3 |    TABLE ACCESS FULL	| NATION   |	 25 |	    |	    |	       |
+|*  4 |    HASH JOIN		|	   |	297K|  2078K|  2078K| 2178K (0)|
+|   5 |     TABLE ACCESS FULL	| SUPPLIER |  10000 |	    |	    |	       |
+|*  6 |     HASH JOIN		|	   |	297K|	 24M|  3293K|	29M (0)|
+|*  7 |      HASH JOIN		|	   |	297K|	 48M|  8580K|	55M (0)|
+|   8 |       TABLE ACCESS FULL | PARTSUPP |	800K|	    |	    |	       |
+|*  9 |       HASH JOIN 	|	   |	297K|  2402K|  2402K| 1876K (0)|
+|* 10 |        TABLE ACCESS FULL| PART	   |  10000 |	    |	    |	       |
+|  11 |        TABLE ACCESS FULL| LINEITEM |   5999K|	    |	    |	       |
+|  12 |      TABLE ACCESS FULL	| ORDERS   |   1500K|	    |	    |	       |
+--------------------------------------------------------------------------------
+
+Outline Data
+-------------
+
+  /*+
+      BEGIN_OUTLINE_DATA
+      IGNORE_OPTIM_EMBEDDED_HINTS
+      OPTIMIZER_FEATURES_ENABLE('23.1.0')
+      DB_VERSION('23.1.0')
+      ALL_ROWS
+      OUTLINE_LEAF(@"SEL$F5BB74E1")
+      MERGE(@"SEL$2" >"SEL$1")
+      OUTLINE(@"SEL$1")
+      OUTLINE(@"SEL$2")
+      FULL(@"SEL$F5BB74E1" "PART"@"SEL$2")
+      FULL(@"SEL$F5BB74E1" "LINEITEM"@"SEL$2")
+      FULL(@"SEL$F5BB74E1" "PARTSUPP"@"SEL$2")
+      FULL(@"SEL$F5BB74E1" "ORDERS"@"SEL$2")
+      FULL(@"SEL$F5BB74E1" "SUPPLIER"@"SEL$2")
+      FULL(@"SEL$F5BB74E1" "NATION"@"SEL$2")
+      LEADING(@"SEL$F5BB74E1" "PART"@"SEL$2" "LINEITEM"@"SEL$2"
+	      "PARTSUPP"@"SEL$2" "ORDERS"@"SEL$2" "SUPPLIER"@"SEL$2" "NATION"@"SEL$2")
+      USE_HASH(@"SEL$F5BB74E1" "LINEITEM"@"SEL$2")
+      USE_HASH(@"SEL$F5BB74E1" "PARTSUPP"@"SEL$2")
+      USE_HASH(@"SEL$F5BB74E1" "ORDERS"@"SEL$2")
+      USE_HASH(@"SEL$F5BB74E1" "SUPPLIER"@"SEL$2")
+      USE_HASH(@"SEL$F5BB74E1" "NATION"@"SEL$2")
+      SWAP_JOIN_INPUTS(@"SEL$F5BB74E1" "PARTSUPP"@"SEL$2")
+      SWAP_JOIN_INPUTS(@"SEL$F5BB74E1" "SUPPLIER"@"SEL$2")
+      SWAP_JOIN_INPUTS(@"SEL$F5BB74E1" "NATION"@"SEL$2")
+      END_OUTLINE_DATA
+  */
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   2 - access("S_NATIONKEY"="N_NATIONKEY")
+   4 - access("S_SUPPKEY"="L_SUPPKEY")
+   6 - access("O_ORDERKEY"="L_ORDERKEY")
+   7 - access("PS_SUPPKEY"="L_SUPPKEY" AND "PS_PARTKEY"="L_PARTKEY")
+   9 - access("P_PARTKEY"="L_PARTKEY")
+  10 - filter("P_NAME" LIKE '%midnight%')
+
+Note
+-----
+   - Warning: basic plan statistics not available. These are only collected when:
+       * hint 'gather_plan_statistics' is used for the statement or
+       * parameter 'statistics_level' is set to 'ALL', at session or system level
+
+SQL> Disconnected from Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0

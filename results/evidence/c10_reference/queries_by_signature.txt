@@ -1,0 +1,27 @@
+
+SQL*Plus: Release 23.0.0.0.0 - Production on Sun Nov 29 20:59:48 2026
+Version 23.8.0.25.04
+
+Copyright (c) 1982, 2025, Oracle.  All rights reserved.
+
+Last Successful login time: Sun Nov 29 2026 20:55:40 +00:00
+
+Connected to:
+Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0
+
+SQL> 
+	PHV   N_SQL_ID ONE_SQL_ID	  EXECS ELA_MS_EXEC GETS_EXEC READS_EXEC SQL_TEXT_START
+----------- ---------- ------------- ---------- ----------- --------- ---------- ------------------------------------------------------------------------
+ 1445457682	     2 36vzwcqw6zr81	      4        1728    204884	  205609 select * from (select c_name, c_custkey, o_orderkey, o_orderdate, o_tota
+ 1907313040	     1 71v7y96dmcupq	      2        1320    128454	  129445 select * from (select c_custkey, c_name, sum(l_extendedprice * (1 - l_di
+  168290725	     1 4w59c34bnr7cc	      2 	578    125280	  125258 select o_orderpriority, count(*) as order_count from orders where o_orde
+ 3034599735	     1 1rnj1swx3wb50	      2 	203	16967	   16729 select ps_partkey, sum(ps_supplycost * ps_availqty) as value from partsu
+  936105270	     1 586rv1rgnnnw6	      5 	  3	   40	       0 SELECT version FROM PRODUCT_COMPONENT_VERSION WHERE product LIKE 'Oracle
+   94561956	     1 bh2tqujc9v1ja	      5 	  2	   50	       0 SELECT count(*) FROM SUPPLIER
+	  0	     2 53fjb4vb5k343	     10 	  1	    2	       0 DECLARE   stmt    VARCHAR2(256);   invalid_identifier exception;   pragm
+
+7 rows selected.
+
+SQL> Disconnected from Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0

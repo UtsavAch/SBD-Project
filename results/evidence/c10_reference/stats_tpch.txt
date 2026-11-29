@@ -1,0 +1,37 @@
+
+SQL*Plus: Release 23.0.0.0.0 - Production on Sun Nov 29 20:49:58 2026
+Version 23.8.0.25.04
+
+Copyright (c) 1982, 2025, Oracle.  All rights reserved.
+
+Last Successful login time: Sun Nov 29 2026 20:49:49 +00:00
+
+Connected to:
+Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0
+
+SQL> 
+TABLE_NAME	       NUM_ROWS     BLOCKS LAST_ANALYZED      LOCKED STALE    DML_SINCE
+-------------------- ---------- ---------- ------------------ ------ ------- ----------
+CUSTOMER		 150000       3142 29-NOV-26		     NO
+LINEITEM		5999879     102917 29-NOV-26		     NO
+NATION			     25 	 5 29-NOV-26		     NO
+ORDERS			1500000      23357 29-NOV-26		     NO
+PART			 200000       3898 29-NOV-26		     NO
+PARTSUPP		 800000      17237 29-NOV-26		     NO
+REGION			      5 	 5 29-NOV-26		     NO
+SUPPLIER		  10000        244 29-NOV-26		     NO
+
+INDEX_NAME		 TABLE_NAME		  BLEVEL LEAF_BLOCKS DISTINCT_KEYS CLUSTERING_FACTOR   NUM_ROWS LAST_ANALYZED	   VISIBILIT STATUS
+------------------------ -------------------- ---------- ----------- ------------- ----------------- ---------- ------------------ --------- --------
+CUSTOMER_PK		 CUSTOMER		       1	 287	    150000		3134	 150000 29-NOV-26	   VISIBLE   VALID
+LINEITEM_PK		 LINEITEM		       2       14679	   6100016	      709040	6100016 29-NOV-26	   VISIBLE   VALID
+NATION_PK		 NATION 		       0	   1		25		   1	     25 29-NOV-26	   VISIBLE   VALID
+ORDERS_PK		 ORDERS 		       2	3035	   1500000	       23012	1500000 29-NOV-26	   VISIBLE   VALID
+PART_PK 		 PART			       1	 382	    200000		3913	 200000 29-NOV-26	   VISIBLE   VALID
+PARTSUPP_PK		 PARTSUPP		       2	1936	    800000	       35311	 800000 29-NOV-26	   VISIBLE   VALID
+REGION_PK		 REGION 		       0	   1		 5		   1	      5 29-NOV-26	   VISIBLE   VALID
+SUPPLIER_PK		 SUPPLIER		       1	  20	     10000		 190	  10000 29-NOV-26	   VISIBLE   VALID
+-> compare num_rows com select count(*) das tabelas que lhe parecerem suspeitas
+SQL> Disconnected from Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0

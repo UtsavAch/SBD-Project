@@ -1,0 +1,53 @@
+# tag:     c10_reference_plans
+# time:    2026-11-29 21:05:43 UTC
+# command: @plan 5g3cfptrs2ky8
+
+SQL> SQL_ID	5g3cfptrs2ky8, child number 0
+-------------------------------------
+select l_returnflag, l_linestatus, sum(l_quantity) as sum_qty,
+sum(l_extendedprice) as sum_base_price, sum(l_extendedprice * (1 -
+l_discount)) as sum_disc_price, sum(l_extendedprice * (1 - l_discount)
+* (1 + l_tax)) as sum_charge, avg(l_quantity) as avg_qty,
+avg(l_extendedprice) as avg_price, avg(l_discount) as avg_disc,
+count(*) as count_order from lineitem where l_shipdate <= date
+'1998-12-01' - interval '107' day (3) group by l_returnflag,
+l_linestatus order by l_returnflag, l_linestatus
+
+Plan hash value: 119192358
+
+---------------------------------------------------------------------------
+| Id  | Operation	   | Name     | E-Rows |  OMem |  1Mem | Used-Mem |
+---------------------------------------------------------------------------
+|   0 | SELECT STATEMENT   |	      |        |       |       |	  |
+|   1 |  SORT GROUP BY	   |	      |      5 |  2048 |  2048 | 2048  (0)|
+|*  2 |   TABLE ACCESS FULL| LINEITEM |   5750K|       |       |	  |
+---------------------------------------------------------------------------
+
+Outline Data
+-------------
+
+  /*+
+      BEGIN_OUTLINE_DATA
+      IGNORE_OPTIM_EMBEDDED_HINTS
+      OPTIMIZER_FEATURES_ENABLE('23.1.0')
+      DB_VERSION('23.1.0')
+      ALL_ROWS
+      OUTLINE_LEAF(@"SEL$1")
+      FULL(@"SEL$1" "LINEITEM"@"SEL$1")
+      END_OUTLINE_DATA
+  */
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   2 - filter("L_SHIPDATE"<=TO_DATE(' 1998-08-16 00:00:00',
+	      'syyyy-mm-dd hh24:mi:ss'))
+
+Note
+-----
+   - Warning: basic plan statistics not available. These are only collected when:
+       * hint 'gather_plan_statistics' is used for the statement or
+       * parameter 'statistics_level' is set to 'ALL', at session or system level
+
+SQL> Disconnected from Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0

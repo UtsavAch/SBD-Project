@@ -1,0 +1,45 @@
+
+SQL*Plus: Release 23.0.0.0.0 - Production on Sun Nov 29 21:02:58 2026
+Version 23.8.0.25.04
+
+Copyright (c) 1982, 2025, Oracle.  All rights reserved.
+
+Last Successful login time: Sun Nov 29 2026 21:02:25 +00:00
+
+Connected to:
+Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0
+
+SQL> 
+	PHV   N_SQL_ID ONE_SQL_ID	  EXECS ELA_MS_EXEC GETS_EXEC READS_EXEC SQL_TEXT_START
+----------- ---------- ------------- ---------- ----------- --------- ---------- ------------------------------------------------------------------------
+ 4024282606	     1 86wjn8twgf8mt	      1        2398    146106	  141987 select nation, o_year, sum(amount) as sum_profit from ( select n_name as
+  119192358	     1 5g3cfptrs2ky8	      1        2265    102429	  102409 select l_returnflag, l_linestatus, sum(l_quantity) as sum_qty, sum(l_ext
+ 2214834404	     1 3z1cqw3m0srj9	      1        2152    227931	  227667 select * from (select s_name, count(*) as numwait from supplier, lineite
+  107359384	     1 8nxtbahqgxfjw	      1        2146    128667	  134318 select n_name, sum(l_extendedprice * (1 - l_discount)) as revenue from c
+ 1445457682	     3 36vzwcqw6zr81	      5        1737    204890	  205568 select * from (select c_name, c_custkey, o_orderkey, o_orderdate, o_tota
+ 1655364669	     1 d8u0uav2ajg1c	      1        1636    128435	  135364 select * from (select l_orderkey, sum(l_extendedprice * (1 - l_discount)
+ 3397320869	     1 4ycdphaudwadb	      1        1456    106408	  102409 select 100.00 * sum(case when p_type like 'PROMO%' then l_extendedprice
+ 1907313040	     2 6d4cvw6gjxak7	      3        1241    128449	  129641 select * from (select c_custkey, c_name, sum(l_extendedprice * (1 - l_di
+ 3706227421	     1 cx51x5n20g44s	      1        1064    125296	  130497 select l_shipmode, sum(case when o_orderpriority = '1-URGENT' or o_order
+  308170006	     1 1baqtzu0uuk8k	      1 	968    132514	  125258 select o_year, sum(case when nation = 'INDIA' then volume else 0 end) /
+  381073592	     1 bjvmyrn33u4q3	      1 	749    128669	  125258 select supp_nation, cust_nation, l_year, sum(volume) as revenue from ( s
+  695997212	     1 4s60q6b6a5t3r	      1 	722	23150	   22849 select c_count, count(*) as custdist from ( select c_custkey, count(o_or
+ 3397320869	     1 3jf4a0c7a018z	      1 	590    106292	  102409 select sum(l_extendedprice* (1 - l_discount)) as revenue from lineitem,
+  168290725	     2 2mxf1ssdt573m	      3 	588    125281	  125258 select o_orderpriority, count(*) as order_count from orders where o_orde
+ 3341365018	     1 aswgyrbnq22cq	      1 	546    106272	  102409 select sum(l_extendedprice) / 7.0 as avg_yearly from lineitem, part wher
+ 1325858584	     1 bvhm7h6dnr9sv	      1 	437    119274	  102823 select s_name, s_address from supplier, nation where s_suppkey in ( sele
+  299067451	     1 b3cw2mm50ftfc	      1 	302	 6023	       0 select p_brand, p_type, p_size, count(distinct ps_suppkey) as supplier_c
+ 2984680458	     1 5huqb0rhzf29q	      1 	292    102514	  102409  select s_suppkey, s_name, s_address, s_phone, total_revenue from suppli
+ 2287326370	     1 530s17yr1wb14	      1 	271    102423	  102409 select sum(l_extendedprice * l_discount) as revenue from lineitem where
+ 3034599735	     2 039yrd23g08wp	      3 	200	16968	   16729 select ps_partkey, sum(ps_supplycost * ps_availqty) as value from partsu
+ 2066112646	     1 27gx7pcqup311	      1 	162	29155	   22849 select cntrycode, count(*) as numcust, sum(c_acctbal) as totacctbal from
+ 1974265156	     1 4828p3mwkab3h	      1 	125	 6846	     192 select * from (select s_acctbal, s_name, n_name, p_partkey, p_mfgr, s_ad
+  936105270	     1 586rv1rgnnnw6	      6 	  3	   33	       0 SELECT version FROM PRODUCT_COMPONENT_VERSION WHERE product LIKE 'Oracle
+   94561956	     1 bh2tqujc9v1ja	      6 	  2	   46	       0 SELECT count(*) FROM SUPPLIER
+	  0	     2 53fjb4vb5k343	     12 	  1	    1	       0 DECLARE   stmt    VARCHAR2(256);   invalid_identifier exception;   pragm
+
+25 rows selected.
+
+SQL> Disconnected from Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0

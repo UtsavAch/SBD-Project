@@ -1,0 +1,569 @@
+docker compose up -d --wait
+docker compose exec lab bash
+lab doctor
+
+PS C:\Users\tiago\Desktop\Repositorios\SBD-Project> docker compose exec lab bash                           
+SBD — container de trabalho. Comandos: lab doctor | lab challenges | lab arm cNN | lab run | lab summary cNN | lab sql | lab check
+root@c87595ab79d7:/work# lab doctor
+ligação: oracle:1521/FREEPDB1
+  [OK] Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+  [OK] TPCC.WAREHOUSE: 10 linhas
+  [OK] TPCH.LINEITEM: 5999879 linhas
+  [OK] AWR: snapshot manual na PDB funciona
+  desafio ativo: nenhum
+  scripts aplicados: nenhum
+gerador de carga: OK
+SQL*Plus: OK
+
+PS C:\Users\tiago\Desktop\Repositorios\SBD-Project> docker info --format "{{.NCPU}} CPUs, {{.MemTotal}} bytes"
+16 CPUs, 7902425088 bytes
+PS C:\Users\tiago\Desktop\Repositorios\SBD-Project> 
+
+WINDOWS
+Versão 26H2 (Compilação do SO 26300.9974)
+CPU: AMD Ryzen 7 6800H with Radeon Graphics
+RAM (GB): 15,19
+DOCKER: linux - amd64 | Docker: 29.9.3
+WSL: Distribuição Predefinida: docker-desktop Versão Predefinida: 2
+
+
+root@c87595ab79d7:/work# lab arm c10
+A ativar c10 ... (pode demorar um ou dois minutos)
+c10 ativo. Bom diagnóstico.
+
+inicio 20.28h-20.30h
+root@c87595ab79d7:/work# lab runh --label reference --runs 5
+[reference #1/5] carga OLAP: 1 VU, 1 conjunto(s) de 22 queries, DOP 2 ...
+  Q14     0.55 s
+  Q2      0.18 s
+  Q9      1.79 s
+  Q20     0.63 s
+  Q6      0.26 s
+  Q17     0.54 s
+  Q18     2.00 s
+  Q8      1.00 s
+  Q21     2.13 s
+  Q13     0.70 s
+  Q3      2.47 s
+  Q22     0.20 s
+  Q16     0.54 s
+  Q4      0.67 s
+  Q11     0.20 s
+  Q15     0.30 s
+  Q1      2.35 s
+  Q10     1.22 s
+  Q19     0.62 s
+  Q5      1.90 s
+  Q7      0.84 s
+  Q12     1.19 s
+  total 22.0 s, média geométrica 0.75158 s
+[reference #2/5] carga OLAP: 1 VU, 1 conjunto(s) de 22 queries, DOP 2 ...
+  Q14     0.39 s
+  Q2      0.13 s
+  Q9      1.84 s
+  Q20     0.48 s
+  Q6      0.34 s
+  Q17     0.65 s
+  Q18     1.79 s
+  Q8      1.00 s
+  Q21     2.23 s
+  Q13     0.72 s
+  Q3      1.73 s
+  Q22     0.14 s
+  Q16     0.56 s
+  Q4      0.60 s
+  Q11     0.23 s
+  Q15     0.31 s
+  Q1      2.34 s
+  Q10     1.46 s
+  Q19     0.63 s
+  Q5      2.37 s
+  Q7      0.80 s
+  Q12     1.15 s
+  total 23.0 s, média geométrica 0.7207 s
+[reference #3/5] carga OLAP: 1 VU, 1 conjunto(s) de 22 queries, DOP 2 ...
+  Q14     0.39 s
+  Q2      0.11 s
+  Q9      1.69 s
+  Q20     0.50 s
+  Q6      0.27 s
+  Q17     0.53 s
+  Q18     1.66 s
+  Q8      0.84 s
+  Q21     2.07 s
+  Q13     0.71 s
+  Q3      1.68 s
+  Q22     0.14 s
+  Q16     0.49 s
+  Q4      0.58 s
+  Q11     0.20 s
+  Q15     0.31 s
+  Q1      2.31 s
+  Q10     1.09 s
+  Q19     0.61 s
+  Q5      1.44 s
+  Q7      0.76 s
+  Q12     1.18 s
+  total 20.0 s, média geométrica 0.65412 s
+[reference #4/5] carga OLAP: 1 VU, 1 conjunto(s) de 22 queries, DOP 2 ...
+  Q14     0.39 s
+  Q2      0.09 s
+  Q9      1.74 s
+  Q20     0.52 s
+  Q6      0.27 s
+  Q17     0.54 s
+  Q18     1.78 s
+  Q8      0.85 s
+  Q21     2.03 s
+  Q13     0.71 s
+  Q3      1.57 s
+  Q22     0.14 s
+  Q16     0.53 s
+  Q4      0.59 s
+  Q11     0.23 s
+  Q15     0.34 s
+  Q1      2.35 s
+  Q10     1.06 s
+  Q19     0.62 s
+  Q5      2.25 s
+  Q7      0.75 s
+  Q12     1.21 s
+  total 21.0 s, média geométrica 0.67263 s
+[reference #5/5] carga OLAP: 1 VU, 1 conjunto(s) de 22 queries, DOP 2 ...
+  Q14     0.38 s
+  Q2      0.08 s
+  Q9      1.72 s
+  Q20     0.47 s
+  Q6      0.25 s
+  Q17     0.56 s
+  Q18     1.72 s
+  Q8      0.83 s
+  Q21     2.07 s
+  Q13     0.71 s
+  Q3      1.55 s
+  Q22     0.15 s
+  Q16     0.53 s
+  Q4      0.58 s
+  Q11     0.20 s
+  Q15     0.30 s
+  Q1      2.35 s
+  Q10     1.08 s
+  Q19     0.64 s
+  Q5      2.23 s
+  Q7      0.74 s
+  Q12     0.54 s
+  total 20.0 s, média geométrica 0.63373 s
+root@c87595ab79d7:/work# 
+
+
+BASELINE NOTES:
+Parâmetros por omissão: o --help não os mostra, mas as linhas [reference #1/5] dizem 1 VU, 1 conjunto de 22 queries, DOP 2. 
+Vai para o diagnosis_log.md, porque a série fixed tem de usar os mesmos.
+Cada power test dura cerca de 20 s, por isso as 5 runs demoraram uns 2 minutos. 
+Podemos correr o power test completo depois de cada estrutura sem custo, e o C10 deixa de ser o gargalo do calendário.
+Máquina: o Docker vê 16 CPUs e 7,36 GiB, o que cumpre o mínimo. 
+Para a tabela da plataforma: Ryzen 7 6800H, 15,19 GB de RAM, Windows 26H2, Docker Desktop com backend WSL 2, HammerDB no mesmo host da base de dados. 
+O Oracle Free usa no máximo 2 cores, qualquer que seja o número de CPUs do Docker.
+
+Definição de total (C10): soma dos tempos das 22 queries de cada power test, a partir do JSON da run.
+
+root@c87595ab79d7:/work# lab summary c10
+Resumo do laboratório c10  (inclui a baseline pré-incidente)
+
+OLAP           n   total(s) média      dp   geomean(s) média
+reference      5           21.2     1.3        0.687
+
+PS C:\Users\tiago\Desktop\Repositorios\SBD-Project> Get-Content .\results\results_olap.csv -TotalCount 6                                                    
+timestamp,label,challenge,run,vu,querysets,dop,total_s,geomean_s,queries,log
+20261129-202821,reference,c10,1,1,1,2,22.0,0.75158,"{""14"": 0.554, ""2"": 0.184, ""9"": 1.791, ""20"": 0.634, ""6"": 0.264, ""17"": 0.535, ""18"": 2.002, ""8"": 1.004, ""21"": 2.126, ""13"": 0.703, ""3"": 2.469, ""22"": 0.205, ""16"": 0.539, ""4"": 0.672, ""11"": 0.204, ""15"": 0.303, ""1"": 2.345, ""10"": 1.216, ""19"": 0.616, ""5"": 1.904, ""7"": 0.845, ""12"": 1.188}",20261129-202821_reference_olap_run1.log
+20261129-202851,reference,c10,2,1,1,2,23.0,0.7207,"{""14"": 0.387, ""2"": 0.126, ""9"": 1.839, ""20"": 0.482, ""6"": 0.337, ""17"": 0.652, ""18"": 1.792, ""8"": 1.002, ""21"": 2.23, ""13"": 0.72, ""3"": 1.725, ""22"": 0.14, ""16"": 0.564, ""4"": 0.601, ""11"": 0.226, ""15"": 0.312, ""1"": 2.342, ""10"": 1.456, ""19"": 0.628, ""5"": 2.366, ""7"": 0.804, ""12"": 1.153}",20261129-202851_reference_olap_run2.log
+20261129-202921,reference,c10,3,1,1,2,20.0,0.65412,"{""14"": 0.385, ""2"": 0.113, ""9"": 1.687, ""20"": 0.501, ""6"": 0.267, ""17"": 0.53, ""18"": 1.661, ""8"": 0.836, ""21"": 2.069, ""13"": 0.713, ""3"": 1.675, ""22"": 0.137, ""16"": 0.495, ""4"": 0.58, ""11"": 0.204, ""15"": 0.31, ""1"": 2.312, ""10"": 1.089, ""19"": 0.608, ""5"": 1.437, ""7"": 0.764, ""12"": 1.179}",20261129-202921_reference_olap_run3.log
+20261129-202945,reference,c10,4,1,1,2,21.0,0.67263,"{""14"": 0.386, ""2"": 0.089, ""9"": 1.737, ""20"": 0.524, ""6"": 0.271, ""17"": 0.537, ""18"": 1.783, ""8"": 0.851, ""21"": 2.033, ""13"": 0.708, ""3"": 1.566, ""22"": 0.137, ""16"": 0.529, ""4"": 0.588, ""11"": 0.233, ""15"": 0.335, ""1"": 2.349, ""10"": 1.062, ""19"": 0.621, ""5"": 2.252, ""7"": 0.747, ""12"": 1.205}",20261129-202945_reference_olap_run4.log
+20261129-203015,reference,c10,5,1,1,2,20.0,0.63373,"{""14"": 0.375, ""2"": 0.078, ""9"": 1.721, ""20"": 0.475, ""6"": 0.247, ""17"": 0.56, ""18"": 1.717, ""8"": 0.831, ""21"": 2.07, ""13"": 0.711, ""3"": 1.546, ""22"": 0.154, ""16"": 0.528, ""4"": 0.585, ""11"": 0.198, ""15"": 0.305, ""1"": 2.352, ""10"": 1.076, ""19"": 0.64, ""5"": 2.229, ""7"": 0.736, ""12"": 0.535}",20261129-203015_reference_olap_run5.log
+
+
+root@c87595ab79d7:/work# sed -i 's/\r$//' /work/mine/collect.sh
+root@c87595ab79d7:/work# bash /work/mine/collect.sh c10_reference
+Collecting evidence 'c10_reference' into /work/results/evidence/c10_reference
+  saved /work/results/evidence/c10_reference/top_sql_ela.txt
+  saved /work/results/evidence/c10_reference/top_sql_gets.txt
+  saved /work/results/evidence/c10_reference/top_sql_execs.txt
+  saved /work/results/evidence/c10_reference/top_sql_cpu.txt
+  saved /work/results/evidence/c10_reference/ash_10min.txt
+  saved /work/results/evidence/c10_reference/stats_tpcc.txt
+  saved /work/results/evidence/c10_reference/parse.txt
+  saved /work/results/evidence/c10_reference/changes_2d.txt
+Done.
+
+root@c87595ab79d7:/work# echo "select parameter, value from v\$option where parameter like '%Partition%';" | lab sql > /work/results/evidence/c10_reference/v_option_partitioning.txt
+root@c87595ab79d7:/work# ls /work/results/evidence/c10_reference                                                                                                                     
+cat /work/results/evidence/c10_reference/v_option_partitioning.txt
+head -30 /work/results/evidence/c10_reference/stats_tpch.txt
+ash_10min.txt  changes_2d.txt  parse.txt  stats_tpcc.txt  stats_tpch.txt  top_sql_cpu.txt  top_sql_ela.txt  top_sql_execs.txt  top_sql_gets.txt  v_option_partitioning.txt
+
+SQL*Plus: Release 23.0.0.0.0 - Production on Sun Nov 29 20:51:17 2026
+Version 23.8.0.25.04
+
+Copyright (c) 1982, 2025, Oracle.  All rights reserved.
+
+Last Successful login time: Sun Nov 29 2026 20:49:58 +00:00
+
+Connected to:
+Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0
+
+SQL> 
+PARAMETER
+----------------------------------------------------------------
+VALUE
+----------------------------------------------------------------
+Partitioning
+TRUE
+
+
+SQL> Disconnected from Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0
+
+SQL*Plus: Release 23.0.0.0.0 - Production on Sun Nov 29 20:49:58 2026
+Version 23.8.0.25.04
+
+Copyright (c) 1982, 2025, Oracle.  All rights reserved.
+
+Last Successful login time: Sun Nov 29 2026 20:49:49 +00:00
+
+Connected to:
+Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0
+
+SQL> 
+TABLE_NAME             NUM_ROWS     BLOCKS LAST_ANALYZED      LOCKED STALE    DML_SINCE
+-------------------- ---------- ---------- ------------------ ------ ------- ----------
+CUSTOMER                 150000       3142 29-NOV-26                 NO
+LINEITEM                5999879     102917 29-NOV-26                 NO
+NATION                       25          5 29-NOV-26                 NO
+ORDERS                  1500000      23357 29-NOV-26                 NO
+PART                     200000       3898 29-NOV-26                 NO
+PARTSUPP                 800000      17237 29-NOV-26                 NO
+REGION                        5          5 29-NOV-26                 NO
+SUPPLIER                  10000        244 29-NOV-26                 NO
+
+INDEX_NAME               TABLE_NAME               BLEVEL LEAF_BLOCKS DISTINCT_KEYS CLUSTERING_FACTOR   NUM_ROWS LAST_ANALYZED      VISIBILIT STATUS
+------------------------ -------------------- ---------- ----------- ------------- ----------------- ---------- ------------------ --------- --------
+CUSTOMER_PK              CUSTOMER                      1         287        150000              3134     150000 29-NOV-26          VISIBLE   VALID
+LINEITEM_PK              LINEITEM                      2       14679       6100016            709040    6100016 29-NOV-26          VISIBLE   VALID
+NATION_PK                NATION                        0           1            25                 1         25 29-NOV-26          VISIBLE   VALID
+ORDERS_PK                ORDERS                        2        3035       1500000             23012    1500000 29-NOV-26          VISIBLE   VALID
+root@c87595ab79d7:/work# 
+
+
+root@c87595ab79d7:/work# cat /work/results/evidence/c10_reference/top_sql_ela.txt
+# tag:     c10_reference
+# time:    2026-11-29 20:49:47 UTC
+# command: @top_sql ela
+
+SQL> 
+SQL_ID               PHV      EXECS       ELA_S       CPU_S  ELA_MS_EXEC  CPU_MS_EXEC  GETS_EXEC  ROWS_EXEC SQL_TEXT
+------------- ---------- ---------- ----------- ----------- ------------ ------------ ---------- ---------- ------------------------------------------------------------------------------------------
+c5yqcw5c1wn5w 1445457682          2         3.6         3.0     1777.062     1475.596     204884        7.0 select * from (select c_name, c_custkey, o_orderkey, o_orderdate, o_totalprice, sum(l_quan
+36vzwcqw6zr81 1445457682          2         3.4         2.8     1679.505     1383.003     204884        7.0 select * from (select c_name, c_custkey, o_orderkey, o_orderdate, o_totalprice, sum(l_quan
+71v7y96dmcupq 1907313040          2         2.6         1.8     1320.167      904.013     128454       20.0 select * from (select c_custkey, c_name, sum(l_extendedprice * (1 - l_discount)) as revenu
+c4drsaz6sr5ru  107359384          1         2.4         1.4     2351.940     1402.661     128667        5.0 select n_name, sum(l_extendedprice * (1 - l_discount)) as revenue from customer, orders, l
+gf9nka9vu8yzz  119192358          1         2.4         2.3     2350.968     2342.217     102423        4.0 select l_returnflag, l_linestatus, sum(l_quantity) as sum_qty, sum(l_extendedprice) as sum
+b8r35f47mj0aq  119192358          1         2.3         2.3     2348.679     2336.012     102423        4.0 select l_returnflag, l_linestatus, sum(l_quantity) as sum_qty, sum(l_extendedprice) as sum
+7w5b2nnbtfv6r  119192358          1         2.3         2.3     2340.460     2332.058     102423        4.0 select l_returnflag, l_linestatus, sum(l_quantity) as sum_qty, sum(l_extendedprice) as sum
+chzq5gvh210th  119192358          1         2.3         2.3     2311.269     2305.324     102423        4.0 select l_returnflag, l_linestatus, sum(l_quantity) as sum_qty, sum(l_extendedprice) as sum
+fhf8upax5cxsz          0          2         2.3         2.3     1152.750     1128.478      15236        1.0 BEGIN sys.dbms_auto_report_internal.i_save_report (:rep_ref, :snap_id, :pr_class,
+gv879h0wqbg0u  107359384          1         2.2         1.3     2238.614     1276.013     128667        5.0 select n_name, sum(l_extendedprice * (1 - l_discount)) as revenue from customer, orders, l
+gdpkch2rcvk8k  107359384          1         2.2         1.3     2215.639     1267.825     128667        5.0 select n_name, sum(l_extendedprice * (1 - l_discount)) as revenue from customer, orders, l
+0w26sk6t6gq98 1388734953          2         2.1         2.1     1039.575     1030.861       9057        1.0 SELECT XMLTYPE(DBMS_REPORT.GET_REPORT_WITH_SUMMARY(:B1 )) FROM DUAL
+0wh3zczx77a3r 2214834404          1         2.1         2.1     2062.524     2054.237     227929      100.0 select * from (select s_name, count(*) as numwait from supplier, lineitem l1, orders, nati
+56g2fxj0wd343 2214834404          1         2.1         2.1     2060.609     2050.497     227929      100.0 select * from (select s_name, count(*) as numwait from supplier, lineitem l1, orders, nati
+3gjhk41knk15b 2214834404          1         2.0         2.0     2025.790     2015.257     227929      100.0 select * from (select s_name, count(*) as numwait from supplier, lineitem l1, orders, nati
+SQL> Disconnected from Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0
+root@c87595ab79d7:/work# 
+
+
+Partitioning: o v$option devolve TRUE, por isso está disponível na Free. 
+Isto responde à pergunta 3 do enunciado, e o ficheiro v_option_partitioning.txt é a evidência.
+
+top_sql_ela.txt: estas são leituras práticas, ainda não é diagnóstico.
+
+A mesma query aparece várias vezes com sql_id diferentes e o mesmo plano (PHV): 
+Q1 quatro vezes, Q21 e Q5 três, Q18 duas. Provavelmente os valores literais mudam em cada run, e dá para confirmar vendo o texto completo desses cursores. 
+Cada run cria um cursor novo, mas o plano é o mesmo.
+A lista só tem 15 linhas e estas repetições ocupam-nas. Por isso Q3 e Q9, que estão entre as 6 mais pesadas, nem aparecem.
+As linhas dbms_auto_report_internal e DBMS_REPORT são SQL interno do Oracle, e ignoras.
+Os tempos de execução (Q1 cerca de 2,3 s, Q21 cerca de 2,05 s) batem certo com os do lab runh, o que é um bom sinal de consistência.
+root@c87595ab79d7:/work# ls /work/mine
+C01_end_to_end.pdf  __pycache__  awr_compare.py  c01_progress.md  c10_queries.sql  collect.sh  diagnosis_log.md  fix.sql  phase_stats.py
+root@c87595ab79d7:/work# sed -i 's/\r$//' /work/mine/c10_queries.sql
+root@c87595ab79d7:/work# echo '@/work/mine/c10_queries.sql' | lab sql > /work/results/evidence/c10_reference/queries_by_signature.txt
+cat /work/results/evidence/c10_reference/queries_by_signature.txt
+
+SQL*Plus: Release 23.0.0.0.0 - Production on Sun Nov 29 20:59:48 2026
+Version 23.8.0.25.04
+
+Copyright (c) 1982, 2025, Oracle.  All rights reserved.
+
+Last Successful login time: Sun Nov 29 2026 20:55:40 +00:00
+
+Connected to:
+Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0
+
+SQL> 
+        PHV   N_SQL_ID ONE_SQL_ID         EXECS ELA_MS_EXEC GETS_EXEC READS_EXEC SQL_TEXT_START
+----------- ---------- ------------- ---------- ----------- --------- ---------- ------------------------------------------------------------------------
+ 1445457682          2 36vzwcqw6zr81          4        1728    204884     205609 select * from (select c_name, c_custkey, o_orderkey, o_orderdate, o_tota
+ 1907313040          1 71v7y96dmcupq          2        1320    128454     129445 select * from (select c_custkey, c_name, sum(l_extendedprice * (1 - l_di
+  168290725          1 4w59c34bnr7cc          2         578    125280     125258 select o_orderpriority, count(*) as order_count from orders where o_orde
+ 3034599735          1 1rnj1swx3wb50          2         203     16967      16729 select ps_partkey, sum(ps_supplycost * ps_availqty) as value from partsu
+  936105270          1 586rv1rgnnnw6          5           3        40          0 SELECT version FROM PRODUCT_COMPONENT_VERSION WHERE product LIKE 'Oracle
+   94561956          1 bh2tqujc9v1ja          5           2        50          0 SELECT count(*) FROM SUPPLIER
+          0          2 53fjb4vb5k343         10           1         2          0 DECLARE   stmt    VARCHAR2(256);   invalid_identifier exception;   pragm
+
+7 rows selected.
+
+SQL> Disconnected from Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0
+
+
+root@c87595ab79d7:/work# lab runh --label diag --runs 1
+[diag #1/1] carga OLAP: 1 VU, 1 conjunto(s) de 22 queries, DOP 2 ...
+  Q14     1.46 s
+  Q2      0.13 s
+  Q9      2.41 s
+  Q20     0.44 s
+  Q6      0.27 s
+  Q17     0.55 s
+  Q18     1.78 s
+  Q8      0.97 s
+  Q21     2.16 s
+  Q13     0.72 s
+  Q3      1.65 s
+  Q22     0.16 s
+  Q16     0.53 s
+  Q4      0.61 s
+  Q11     0.21 s
+  Q15     0.29 s
+  Q1      2.27 s
+  Q10     1.09 s
+  Q19     0.59 s
+  Q5      2.16 s
+  Q7      0.75 s
+  Q12     1.07 s
+  total 22.0 s, média geométrica 0.73417 s
+root@c87595ab79d7:/work# echo '@/work/mine/c10_queries.sql' | lab sql > /work/results/evidence/c10_reference/queries_by_signature_diag.txt
+root@c87595ab79d7:/work# cat /work/results/evidence/c10_reference/queries_by_signature_diag.txt
+
+SQL*Plus: Release 23.0.0.0.0 - Production on Sun Nov 29 21:02:58 2026
+Version 23.8.0.25.04
+
+Copyright (c) 1982, 2025, Oracle.  All rights reserved.
+
+Last Successful login time: Sun Nov 29 2026 21:02:25 +00:00
+
+Connected to:
+Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0
+
+SQL> 
+        PHV   N_SQL_ID ONE_SQL_ID         EXECS ELA_MS_EXEC GETS_EXEC READS_EXEC SQL_TEXT_START
+----------- ---------- ------------- ---------- ----------- --------- ---------- ------------------------------------------------------------------------
+ 4024282606          1 86wjn8twgf8mt          1        2398    146106     141987 select nation, o_year, sum(amount) as sum_profit from ( select n_name as
+  119192358          1 5g3cfptrs2ky8          1        2265    102429     102409 select l_returnflag, l_linestatus, sum(l_quantity) as sum_qty, sum(l_ext
+ 2214834404          1 3z1cqw3m0srj9          1        2152    227931     227667 select * from (select s_name, count(*) as numwait from supplier, lineite
+  107359384          1 8nxtbahqgxfjw          1        2146    128667     134318 select n_name, sum(l_extendedprice * (1 - l_discount)) as revenue from c
+ 1445457682          3 36vzwcqw6zr81          5        1737    204890     205568 select * from (select c_name, c_custkey, o_orderkey, o_orderdate, o_tota
+ 1655364669          1 d8u0uav2ajg1c          1        1636    128435     135364 select * from (select l_orderkey, sum(l_extendedprice * (1 - l_discount)
+ 3397320869          1 4ycdphaudwadb          1        1456    106408     102409 select 100.00 * sum(case when p_type like 'PROMO%' then l_extendedprice
+ 1907313040          2 6d4cvw6gjxak7          3        1241    128449     129641 select * from (select c_custkey, c_name, sum(l_extendedprice * (1 - l_di
+ 3706227421          1 cx51x5n20g44s          1        1064    125296     130497 select l_shipmode, sum(case when o_orderpriority = '1-URGENT' or o_order
+  308170006          1 1baqtzu0uuk8k          1         968    132514     125258 select o_year, sum(case when nation = 'INDIA' then volume else 0 end) /
+  381073592          1 bjvmyrn33u4q3          1         749    128669     125258 select supp_nation, cust_nation, l_year, sum(volume) as revenue from ( s
+  695997212          1 4s60q6b6a5t3r          1         722     23150      22849 select c_count, count(*) as custdist from ( select c_custkey, count(o_or
+ 3397320869          1 3jf4a0c7a018z          1         590    106292     102409 select sum(l_extendedprice* (1 - l_discount)) as revenue from lineitem,
+  168290725          2 2mxf1ssdt573m          3         588    125281     125258 select o_orderpriority, count(*) as order_count from orders where o_orde
+ 3341365018          1 aswgyrbnq22cq          1         546    106272     102409 select sum(l_extendedprice) / 7.0 as avg_yearly from lineitem, part wher
+ 1325858584          1 bvhm7h6dnr9sv          1         437    119274     102823 select s_name, s_address from supplier, nation where s_suppkey in ( sele
+  299067451          1 b3cw2mm50ftfc          1         302      6023          0 select p_brand, p_type, p_size, count(distinct ps_suppkey) as supplier_c
+ 2984680458          1 5huqb0rhzf29q          1         292    102514     102409  select s_suppkey, s_name, s_address, s_phone, total_revenue from suppli
+ 2287326370          1 530s17yr1wb14          1         271    102423     102409 select sum(l_extendedprice * l_discount) as revenue from lineitem where
+ 3034599735          2 039yrd23g08wp          3         200     16968      16729 select ps_partkey, sum(ps_supplycost * ps_availqty) as value from partsu
+ 2066112646          1 27gx7pcqup311          1         162     29155      22849 select cntrycode, count(*) as numcust, sum(c_acctbal) as totacctbal from
+ 1974265156          1 4828p3mwkab3h          1         125      6846        192 select * from (select s_acctbal, s_name, n_name, p_partkey, p_mfgr, s_ad
+  936105270          1 586rv1rgnnnw6          6           3        33          0 SELECT version FROM PRODUCT_COMPONENT_VERSION WHERE product LIKE 'Oracle
+   94561956          1 bh2tqujc9v1ja          6           2        46          0 SELECT count(*) FROM SUPPLIER
+          0          2 53fjb4vb5k343         12           1         1          0 DECLARE   stmt    VARCHAR2(256);   invalid_identifier exception;   pragm
+
+25 rows selected.
+
+SQL> Disconnected from Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0
+root@c87595ab79d7:/work# 
+
+root@c87595ab79d7:/work# bash /work/mine/collect.sh c10_reference_plans --plan 5g3cfptrs2ky8 --plan 3z1cqw3m0srj9 --plan 8nxtbahqgxfjw --plan d8u0uav2ajg1c --plan 36vzwcqw6zr81 --plan 86wjn8twgf8mt --plan 6d4cvw6gjxak7 --plan cx51x5n20g44s
+Collecting evidence 'c10_reference_plans' into /work/results/evidence/c10_reference_plans
+  saved /work/results/evidence/c10_reference_plans/top_sql_ela.txt
+  saved /work/results/evidence/c10_reference_plans/top_sql_gets.txt
+  saved /work/results/evidence/c10_reference_plans/top_sql_execs.txt
+  saved /work/results/evidence/c10_reference_plans/top_sql_cpu.txt
+  saved /work/results/evidence/c10_reference_plans/ash_10min.txt
+  saved /work/results/evidence/c10_reference_plans/stats_tpcc.txt
+  saved /work/results/evidence/c10_reference_plans/parse.txt
+  saved /work/results/evidence/c10_reference_plans/changes_2d.txt
+  saved /work/results/evidence/c10_reference_plans/plan_5g3cfptrs2ky8.txt
+  saved /work/results/evidence/c10_reference_plans/plan_3z1cqw3m0srj9.txt
+  saved /work/results/evidence/c10_reference_plans/plan_8nxtbahqgxfjw.txt
+  saved /work/results/evidence/c10_reference_plans/plan_d8u0uav2ajg1c.txt
+  saved /work/results/evidence/c10_reference_plans/plan_36vzwcqw6zr81.txt
+  saved /work/results/evidence/c10_reference_plans/plan_86wjn8twgf8mt.txt
+  saved /work/results/evidence/c10_reference_plans/plan_6d4cvw6gjxak7.txt
+  saved /work/results/evidence/c10_reference_plans/plan_cx51x5n20g44s.txt
+Done.
+root@c87595ab79d7:/work# grep -E '1655364669|4024282606|3706227421' /work/results/evidence/c10_reference/top_sql_*.txt
+/work/results/evidence/c10_reference/top_sql_cpu.txt:86wjn8twgf8mt 4024282606     1         1.7         1.7     1726.674     1712.854     146098      175.0 select nation, o_year, sum(amount) as sum_profit from ( select n_name as nation, extract(y
+/work/results/evidence/c10_reference/top_sql_cpu.txt:6xnf36zsu5hct 4024282606     1         1.7         1.7     1709.211     1700.326     146098      175.0 select nation, o_year, sum(amount) as sum_profit from ( select n_name as nation, extract(y
+/work/results/evidence/c10_reference/top_sql_gets.txt:6xnf36zsu5hct 4024282606    1         1.7         1.7     1709.211     1700.326     146098      175.0 select nation, o_year, sum(amount) as sum_profit from ( select n_name as nation, extract(y
+/work/results/evidence/c10_reference/top_sql_gets.txt:86wjn8twgf8mt 4024282606    1         1.7         1.7     1726.674     1712.854     146098      175.0 select nation, o_year, sum(amount) as sum_profit from ( select n_name as nation, extract(y
+/work/results/evidence/c10_reference/top_sql_gets.txt:033271n1wdt24 4024282606    1         1.7         1.7     1675.418     1662.843     146098      175.0 select nation, o_year, sum(amount) as sum_profit from ( select n_name as nation, extract(y
+
+
+O que o grep mostra
+Q9: o PHV 4024282606 aparece nos ficheiros top_sql_cpu.txt e top_sql_gets.txt das 20:49, com três sql_id diferentes. Logo, o plano da Q9 na run diag é o da baseline.
+Q3 e Q12: os PHV 1655364669 e 3706227421 não aparecem, mas isso era de esperar. Esses ficheiros só listam 15 linhas e estas duas queries ficaram de fora. Não está confirmado, 
+mas também não há razão para desconfiar: entre a baseline e a diag não foi criada nenhuma estrutura nem recolhidas estatísticas. 
+Registar no log "PHV não confirmado contra a baseline para Q3 e Q12".
+
+O collect.sh voltou a recolher os top_sql_*.txt e os outros ficheiros na pasta c10_reference_plans. Esses já incluem a run diag. No relatório:
+baseline: cita evidence/c10_reference/ (20:49);
+planos: cita evidence/c10_reference_plans/plan_*.txt.
+Os restantes ficheiros desta pasta ficam como estão. Escrever só no log qual a pasta de cada coisa.
+
+root@c87595ab79d7:/work# echo "select sql_id, executions, px_servers_executions from v\$sql where sql_id in ('5g3cfptrs2ky8','8nxtbahqgxfjw','3z1cqw3m0srj9');" | lab sql
+echo "show parameter parallel" | lab sql
+head -40 /work/results/20261129-202821_reference_olap_run1.log
+
+SQL*Plus: Release 23.0.0.0.0 - Production on Sun Nov 29 21:20:46 2026
+Version 23.8.0.25.04
+
+Copyright (c) 1982, 2025, Oracle.  All rights reserved.
+
+Last Successful login time: Sun Nov 29 2026 21:05:45 +00:00
+
+Connected to:
+Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0
+
+SQL> 
+SQL_ID        EXECUTIONS PX_SERVERS_EXECUTIONS
+------------- ---------- ---------------------
+3z1cqw3m0srj9          1                     0
+8nxtbahqgxfjw          1                     0
+5g3cfptrs2ky8          1                     0
+
+SQL> Disconnected from Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0
+
+SQL*Plus: Release 23.0.0.0.0 - Production on Sun Nov 29 21:20:46 2026
+Version 23.8.0.25.04
+
+Copyright (c) 1982, 2025, Oracle.  All rights reserved.
+
+Last Successful login time: Sun Nov 29 2026 21:20:46 +00:00
+
+Connected to:
+Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0
+
+SQL> 
+NAME                                 TYPE        VALUE
+------------------------------------ ----------- ------------------------------
+awr_pdb_max_parallel_slaves          integer     10
+containers_parallel_degree           integer     65535
+fast_start_parallel_rollback         string      FALSE
+max_datapump_parallel_per_job        string      AUTO
+optimizer_ignore_parallel_hints      boolean     FALSE
+parallel_adaptive_multi_user         boolean     FALSE
+parallel_degree_limit                string      CPU
+parallel_degree_policy               string      MANUAL
+parallel_execution_message_size      integer     16384
+parallel_force_local                 boolean     FALSE
+parallel_instance_group              string
+
+NAME                                 TYPE        VALUE
+------------------------------------ ----------- ------------------------------
+parallel_max_servers                 integer     1
+parallel_min_degree                  string      1
+parallel_min_percent                 integer     0
+parallel_min_servers                 integer     1
+parallel_min_time_threshold          string      AUTO
+parallel_servers_target              integer     1
+parallel_threads_per_cpu             integer     1
+recovery_parallelism                 integer     0
+SQL> Disconnected from Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0
+
+
+
+
+
+Value OLAP for OLAP:OLAP_user is the same as existing value OLAP, no change made
+
+Value OLAP for OLAP:OLAP_pass is the same as existing value OLAP, no change made
+
+Value 1 for OLAP:total_querysets is the same as existing value 1, no change made
+
+Value 2 for OLAP:degree_of_parallel is the same as existing value 2, no change made
+
+Value false for OLAP:raise_query_error is the same as existing value false, no change made
+
+Value false for OLAP:verbose is the same as existing value false, no change made
+
+Value false for OLAP:refresh_on is the same as existing value false, no change made
+
+OLAP Driver Script
+Script loaded, Type "print script" to view
+
+Worker 1 created - WAIT IDLE
+
+1 Virtual Users Created
+
+Worker 1:RUNNING
+
+Worker 1:DBVersion:
+
+Worker 1:Verifying the scale factor of the existing schema...
+
+Worker 1:Executing Query 14 (1 of 22)
+
+Worker 1:query 14 completed in 0.554 seconds
+
+Worker 1:Executing Query 2 (2 of 22)
+
+Worker 1:query 2 completed in 0.184 seconds
+
+root@c87595ab79d7:/work# 
+
+root@c87595ab79d7:/work# ls /work/results
+20261112-170307_test_oltp_run1.json       20261113-144413_armed_oltp_run2.json   20261128-164224_fixed_oltp_run4.json       20261128-180149_warmup_oltp_run1.json     20261129-202921_reference_olap_run3.json
+20261112-170307_test_oltp_run1.log        20261113-144413_armed_oltp_run2.log    20261128-164224_fixed_oltp_run4.log        20261128-180149_warmup_oltp_run1.log      20261129-202921_reference_olap_run3.log
+20261113-103208_warmup_oltp_run1.json     20261113-145156_armed_oltp_run3.json   20261128-165004_fixed_oltp_run5.json       20261128-180554_fixed2_oltp_run1.json     20261129-202945_reference_olap_run4.json
+20261113-103208_warmup_oltp_run1.log      20261113-145156_armed_oltp_run3.log    20261128-165004_fixed_oltp_run5.log        20261128-180554_fixed2_oltp_run1.log      20261129-202945_reference_olap_run4.log
+20261113-104334_reference_oltp_run1.json  20261113-145940_armed_oltp_run4.json   20261128-171341_warmup_oltp_run1.json      20261128-181345_fixed2_oltp_run2.json     20261129-203015_reference_olap_run5.json
+20261113-104334_reference_oltp_run1.log   20261113-145940_armed_oltp_run4.log    20261128-171341_warmup_oltp_run1.log       20261128-181345_fixed2_oltp_run2.log      20261129-203015_reference_olap_run5.log
+20261113-105121_reference_oltp_run2.json  20261113-150721_armed_oltp_run5.json   20261128-171734_reference2_oltp_run1.json  20261128-182122_fixed2_oltp_run3.json     20261129-210225_diag_olap_run1.json
+20261113-105121_reference_oltp_run2.log   20261113-150721_armed_oltp_run5.log    20261128-171734_reference2_oltp_run1.log   20261128-182122_fixed2_oltp_run3.log      20261129-210225_diag_olap_run1.log
+20261113-105905_reference_oltp_run3.json  20261128-161015_warmup_oltp_run1.json  20261128-172519_reference2_oltp_run2.json  20261128-182902_fixed2_oltp_run4.json     awr_12_13_fixed.html
+20261113-105905_reference_oltp_run3.log   20261128-161015_warmup_oltp_run1.log   20261128-172519_reference2_oltp_run2.log   20261128-182902_fixed2_oltp_run4.log      awr_12_13_fixed2.html
+20261113-110644_reference_oltp_run4.json  20261128-161916_fixed_oltp_run1.json   20261128-173307_reference2_oltp_run3.json  20261128-183641_fixed2_oltp_run5.json     awr_12_13_reference2.html
+20261113-110644_reference_oltp_run4.log   20261128-161916_fixed_oltp_run1.log    20261128-173307_reference2_oltp_run3.log   20261128-183641_fixed2_oltp_run5.log      awr_13_14.html
+20261113-111426_reference_oltp_run5.json  20261128-162702_fixed_oltp_run2.json   20261128-174050_reference2_oltp_run4.json  20261129-202821_reference_olap_run1.json  awr_23_24.html
+20261113-111426_reference_oltp_run5.log   20261128-162702_fixed_oltp_run2.log    20261128-174050_reference2_oltp_run4.log   20261129-202821_reference_olap_run1.log   evidence
+20261113-143622_armed_oltp_run1.json      20261128-163442_fixed_oltp_run3.json   20261128-174830_reference2_oltp_run5.json  20261129-202851_reference_olap_run2.json  results.csv
+20261113-143622_armed_oltp_run1.log       20261128-163442_fixed_oltp_run3.log    20261128-174830_reference2_oltp_run5.log   20261129-202851_reference_olap_run2.log   results_olap.csv
+root@c87595ab79d7:/work# 
+
+Stopped Docker Conteiners
+Closed Terminal and Docker

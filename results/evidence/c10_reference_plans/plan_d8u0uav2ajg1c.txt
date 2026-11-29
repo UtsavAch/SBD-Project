@@ -1,0 +1,85 @@
+# tag:     c10_reference_plans
+# time:    2026-11-29 21:05:44 UTC
+# command: @plan d8u0uav2ajg1c
+
+SQL> SQL_ID	d8u0uav2ajg1c, child number 0
+-------------------------------------
+select * from (select l_orderkey, sum(l_extendedprice * (1 -
+l_discount)) as revenue, o_orderdate, o_shippriority from customer,
+orders, lineitem where c_mktsegment = 'BUILDING' and c_custkey =
+o_custkey and l_orderkey = o_orderkey and o_orderdate < date
+'1995-03-26' and l_shipdate > date '1995-03-26' group by l_orderkey,
+o_orderdate, o_shippriority order by revenue desc, o_orderdate) where
+rownum <= 10
+
+Plan hash value: 1655364669
+
+--------------------------------------------------------------------------------------------
+| Id  | Operation		 | Name      | E-Rows |  OMem |  1Mem | Used-Mem | Used-Tmp|
+--------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT	 |	     |	      |       |       | 	 |	   |
+|*  1 |  COUNT STOPKEY		 |	     |	      |       |       | 	 |	   |
+|   2 |   VIEW			 |	     |	  496K|       |       | 	 |	   |
+|*  3 |    SORT ORDER BY STOPKEY |	     |	  496K|  2048 |  2048 | 2048  (0)|	   |
+|   4 |     HASH GROUP BY	 |	     |	  496K|  1746K|  1397K|   19M (0)|	   |
+|*  5 |      HASH JOIN		 |	     |	  496K|   188M|    16M|  100M (1)|	83M|
+|*  6 |       TABLE ACCESS FULL  | LINEITEM  |	 3197K|       |       | 	 |	   |
+|   7 |       VIEW		 | VW_GBF_11 |	  219K|       |       | 	 |	   |
+|*  8 |        HASH JOIN	 |	     |	  219K|  3201K|  3201K| 2710K (0)|	   |
+|*  9 | 	TABLE ACCESS FULL| CUSTOMER  |	30000 |       |       | 	 |	   |
+|* 10 | 	TABLE ACCESS FULL| ORDERS    |	  736K|       |       | 	 |	   |
+--------------------------------------------------------------------------------------------
+
+Outline Data
+-------------
+
+  /*+
+      BEGIN_OUTLINE_DATA
+      IGNORE_OPTIM_EMBEDDED_HINTS
+      OPTIMIZER_FEATURES_ENABLE('23.1.0')
+      DB_VERSION('23.1.0')
+      ALL_ROWS
+      OUTLINE_LEAF(@"SEL$F63C9713")
+      ELIM_GROUPBY(@"SEL$0792CB2E")
+      OUTLINE_LEAF(@"SEL$AC243ED6")
+      PLACE_GROUP_BY(@"SEL$2" ( "CUSTOMER"@"SEL$2"   "ORDERS"@"SEL$2" ) 11)
+      OUTLINE_LEAF(@"SEL$1")
+      OUTLINE(@"SEL$0792CB2E")
+      ELIM_GROUPBY(@"SEL$9EF770E5")
+      OUTLINE(@"SEL$2")
+      OUTLINE(@"SEL$9EF770E5")
+      OUTLINE(@"SEL$43BDAC76")
+      NO_ACCESS(@"SEL$1" "from$_subquery$_001"@"SEL$1")
+      FULL(@"SEL$AC243ED6" "LINEITEM"@"SEL$2")
+      NO_ACCESS(@"SEL$AC243ED6" "VW_GBF_11"@"SEL$43BDAC76")
+      LEADING(@"SEL$AC243ED6" "LINEITEM"@"SEL$2" "VW_GBF_11"@"SEL$43BDAC76")
+      USE_HASH(@"SEL$AC243ED6" "VW_GBF_11"@"SEL$43BDAC76")
+      USE_HASH_AGGREGATION(@"SEL$AC243ED6" GROUP_BY)
+      FULL(@"SEL$F63C9713" "CUSTOMER"@"SEL$2")
+      FULL(@"SEL$F63C9713" "ORDERS"@"SEL$2")
+      LEADING(@"SEL$F63C9713" "CUSTOMER"@"SEL$2" "ORDERS"@"SEL$2")
+      USE_HASH(@"SEL$F63C9713" "ORDERS"@"SEL$2")
+      END_OUTLINE_DATA
+  */
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter(ROWNUM<=10)
+   3 - filter(ROWNUM<=10)
+   5 - access("L_ORDERKEY"="ITEM_1")
+   6 - filter("L_SHIPDATE">TO_DATE(' 1995-03-26 00:00:00', 'syyyy-mm-dd
+	      hh24:mi:ss'))
+   8 - access("C_CUSTKEY"="O_CUSTKEY")
+   9 - filter("C_MKTSEGMENT"='BUILDING')
+  10 - filter("O_ORDERDATE"<TO_DATE(' 1995-03-26 00:00:00', 'syyyy-mm-dd
+	      hh24:mi:ss'))
+
+Note
+-----
+   - Warning: basic plan statistics not available. These are only collected when:
+       * hint 'gather_plan_statistics' is used for the statement or
+       * parameter 'statistics_level' is set to 'ALL', at session or system level
+
+SQL> Disconnected from Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0

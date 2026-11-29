@@ -1,0 +1,63 @@
+# tag:     c10_reference_plans
+# time:    2026-11-29 21:05:45 UTC
+# command: @plan cx51x5n20g44s
+
+SQL> SQL_ID	cx51x5n20g44s, child number 0
+-------------------------------------
+select l_shipmode, sum(case when o_orderpriority = '1-URGENT' or
+o_orderpriority = '2-HIGH' then 1 else 0 end) as high_line_count,
+sum(case when o_orderpriority <> '1-URGENT' and o_orderpriority <>
+'2-HIGH' then 1 else 0 end) as low_line_count from orders, lineitem
+where o_orderkey = l_orderkey and l_shipmode in ('SHIP', 'TRUCK') and
+l_commitdate < l_receiptdate and l_shipdate < l_commitdate and
+l_receiptdate >= date '1996-01-01' and l_receiptdate < date
+'1996-01-01' + interval '1' year group by l_shipmode order by l_shipmode
+
+Plan hash value: 3706227421
+
+--------------------------------------------------------------------------------------
+| Id  | Operation	    | Name     | E-Rows |  OMem |  1Mem | Used-Mem | Used-Tmp|
+--------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT    |	       |	|	|	|	   |	     |
+|   1 |  SORT GROUP BY	    |	       |      2 |  2048 |  2048 | 2048	(0)|	     |
+|*  2 |   HASH JOIN	    |	       |  32977 |    97M|  7454K|   89M (0)|	  47M|
+|   3 |    TABLE ACCESS FULL| ORDERS   |   1500K|	|	|	   |	     |
+|*  4 |    TABLE ACCESS FULL| LINEITEM |  32977 |	|	|	   |	     |
+--------------------------------------------------------------------------------------
+
+Outline Data
+-------------
+
+  /*+
+      BEGIN_OUTLINE_DATA
+      IGNORE_OPTIM_EMBEDDED_HINTS
+      OPTIMIZER_FEATURES_ENABLE('23.1.0')
+      DB_VERSION('23.1.0')
+      ALL_ROWS
+      OUTLINE_LEAF(@"SEL$1")
+      FULL(@"SEL$1" "ORDERS"@"SEL$1")
+      FULL(@"SEL$1" "LINEITEM"@"SEL$1")
+      LEADING(@"SEL$1" "ORDERS"@"SEL$1" "LINEITEM"@"SEL$1")
+      USE_HASH(@"SEL$1" "LINEITEM"@"SEL$1")
+      END_OUTLINE_DATA
+  */
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   2 - access("O_ORDERKEY"="L_ORDERKEY")
+   4 - filter(("L_RECEIPTDATE">=TO_DATE(' 1996-01-01 00:00:00', 'syyyy-mm-dd
+	      hh24:mi:ss') AND "L_SHIPDATE"<"L_COMMITDATE" AND
+	      "L_COMMITDATE"<"L_RECEIPTDATE" AND "L_RECEIPTDATE"<TO_DATE(' 1997-01-01
+	      00:00:00', 'syyyy-mm-dd hh24:mi:ss') AND "L_SHIPDATE"<TO_DATE(' 1997-01-01
+	      00:00:00', 'syyyy-mm-dd hh24:mi:ss') AND "L_COMMITDATE"<TO_DATE(' 1997-01-01
+	      00:00:00', 'syyyy-mm-dd hh24:mi:ss') AND INTERNAL_FUNCTION("L_SHIPMODE")))
+
+Note
+-----
+   - Warning: basic plan statistics not available. These are only collected when:
+       * hint 'gather_plan_statistics' is used for the statement or
+       * parameter 'statistics_level' is set to 'ALL', at session or system level
+
+SQL> Disconnected from Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0

@@ -1,0 +1,23 @@
+
+SQL*Plus: Release 23.0.0.0.0 - Production on Sun Nov 29 20:51:17 2026
+Version 23.8.0.25.04
+
+Copyright (c) 1982, 2025, Oracle.  All rights reserved.
+
+Last Successful login time: Sun Nov 29 2026 20:49:58 +00:00
+
+Connected to:
+Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0
+
+SQL> 
+PARAMETER
+----------------------------------------------------------------
+VALUE
+----------------------------------------------------------------
+Partitioning
+TRUE
+
+
+SQL> Disconnected from Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0

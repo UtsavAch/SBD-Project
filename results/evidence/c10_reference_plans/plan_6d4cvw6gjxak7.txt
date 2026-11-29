@@ -1,0 +1,88 @@
+# tag:     c10_reference_plans
+# time:    2026-11-29 21:05:44 UTC
+# command: @plan 6d4cvw6gjxak7
+
+SQL> SQL_ID	6d4cvw6gjxak7, child number 0
+-------------------------------------
+select * from (select c_custkey, c_name, sum(l_extendedprice * (1 -
+l_discount)) as revenue, c_acctbal, n_name, c_address, c_phone,
+c_comment from customer, orders, lineitem, nation where c_custkey =
+o_custkey and l_orderkey = o_orderkey and o_orderdate >= date
+'1993-10-01' and o_orderdate < date '1993-10-01' + interval '3' month
+and l_returnflag = 'R' and c_nationkey = n_nationkey group by
+c_custkey, c_name, c_acctbal, c_phone, n_name, c_address, c_comment
+order by revenue desc) where rownum <= 20
+
+Plan hash value: 1907313040
+
+---------------------------------------------------------------------------------------------
+| Id  | Operation		  | Name      | E-Rows |  OMem |  1Mem | Used-Mem | Used-Tmp|
+---------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT	  |	      |        |       |       |	  |	    |
+|*  1 |  COUNT STOPKEY		  |	      |        |       |       |	  |	    |
+|   2 |   VIEW			  |	      |  44751 |       |       |	  |	    |
+|*  3 |    SORT ORDER BY STOPKEY  |	      |  44751 | 22528 | 22528 |20480  (0)|	    |
+|*  4 |     HASH JOIN		  |	      |  44751 |  1250K|  1250K| 1523K (0)|	    |
+|   5 |      TABLE ACCESS FULL	  | NATION    |     25 |       |       |	  |	    |
+|*  6 |      HASH JOIN		  |	      |  44751 |    31M|  4324K|   35M (0)|	    |
+|   7 |       TABLE ACCESS FULL   | CUSTOMER  |    150K|       |       |	  |	    |
+|   8 |       VIEW		  | VW_GBC_17 |  44751 |       |       |	  |	    |
+|   9 |        HASH GROUP BY	  |	      |  44751 |  2344K|  1563K| 3609K (0)|	    |
+|* 10 | 	HASH JOIN	  |	      |  97237 |    87M|  8380K|   77M (1)|	 41M|
+|* 11 | 	 TABLE ACCESS FULL| LINEITEM  |   1999K|       |       |	  |	    |
+|* 12 | 	 TABLE ACCESS FULL| ORDERS    |  58028 |       |       |	  |	    |
+---------------------------------------------------------------------------------------------
+
+Outline Data
+-------------
+
+  /*+
+      BEGIN_OUTLINE_DATA
+      IGNORE_OPTIM_EMBEDDED_HINTS
+      OPTIMIZER_FEATURES_ENABLE('23.1.0')
+      DB_VERSION('23.1.0')
+      ALL_ROWS
+      OUTLINE_LEAF(@"SEL$5E73F581")
+      OUTLINE_LEAF(@"SEL$DB378AE1")
+      PLACE_GROUP_BY(@"SEL$2" ( "ORDERS"@"SEL$2"   "LINEITEM"@"SEL$2" ) 17)
+      OUTLINE_LEAF(@"SEL$1")
+      OUTLINE(@"SEL$7F38BF82")
+      OUTLINE(@"SEL$2")
+      NO_ACCESS(@"SEL$1" "from$_subquery$_001"@"SEL$1")
+      FULL(@"SEL$DB378AE1" "CUSTOMER"@"SEL$2")
+      NO_ACCESS(@"SEL$DB378AE1" "VW_GBC_17"@"SEL$7F38BF82")
+      FULL(@"SEL$DB378AE1" "NATION"@"SEL$2")
+      LEADING(@"SEL$DB378AE1" "CUSTOMER"@"SEL$2" "VW_GBC_17"@"SEL$7F38BF82"
+	      "NATION"@"SEL$2")
+      USE_HASH(@"SEL$DB378AE1" "VW_GBC_17"@"SEL$7F38BF82")
+      USE_HASH(@"SEL$DB378AE1" "NATION"@"SEL$2")
+      SWAP_JOIN_INPUTS(@"SEL$DB378AE1" "NATION"@"SEL$2")
+      FULL(@"SEL$5E73F581" "LINEITEM"@"SEL$2")
+      FULL(@"SEL$5E73F581" "ORDERS"@"SEL$2")
+      LEADING(@"SEL$5E73F581" "LINEITEM"@"SEL$2" "ORDERS"@"SEL$2")
+      USE_HASH(@"SEL$5E73F581" "ORDERS"@"SEL$2")
+      USE_HASH_AGGREGATION(@"SEL$5E73F581" GROUP_BY)
+      END_OUTLINE_DATA
+  */
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   1 - filter(ROWNUM<=20)
+   3 - filter(ROWNUM<=20)
+   4 - access("C_NATIONKEY"="N_NATIONKEY")
+   6 - access("C_CUSTKEY"="ITEM_1")
+  10 - access("L_ORDERKEY"="O_ORDERKEY")
+  11 - filter("L_RETURNFLAG"='R')
+  12 - filter(("O_ORDERDATE"<TO_DATE(' 1994-01-01 00:00:00', 'syyyy-mm-dd
+	      hh24:mi:ss') AND "O_ORDERDATE">=TO_DATE(' 1993-10-01 00:00:00', 'syyyy-mm-dd
+	      hh24:mi:ss')))
+
+Note
+-----
+   - Warning: basic plan statistics not available. These are only collected when:
+       * hint 'gather_plan_statistics' is used for the statement or
+       * parameter 'statistics_level' is set to 'ALL', at session or system level
+
+SQL> Disconnected from Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0

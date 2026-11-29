@@ -1,0 +1,24 @@
+# tag:     c10_reference_plans
+# time:    2026-11-29 21:05:42 UTC
+# command: @top_sql execs
+
+SQL> 
+SQL_ID		     PHV      EXECS	  ELA_S       CPU_S  ELA_MS_EXEC  CPU_MS_EXEC  GETS_EXEC  ROWS_EXEC SQL_TEXT
+------------- ---------- ---------- ----------- ----------- ------------ ------------ ---------- ---------- ------------------------------------------------------------------------------------------
+0sbbcuruzd66f 2239883476       8237	    0.2 	0.1	   0.026	0.013	       3	0.7 select /*+ rule */ bucket_cnt, row_cnt, cache_cnt, null_cnt, timestamp#, sample_size, mini
+acmvv4fhdc9zh  813480514       2786	    0.1 	0.1	   0.047	0.045	       4	1.0 select obj#,type#,ctime,mtime,stime, status, dataobj#, flags, oid$, spare1, spare2, spare3
+cw02u2twmbpm4 1560905180       2119	    0.1 	0.1	   0.056	0.057	      12	1.0 SELECT /*+ OPT_PARAM('_parallel_syspls_obey_force' 'false') */ COUNT(*) FROM SYS.COL_USAGE
+04kug40zbu4dm 4006480256       1688	    0.1 	0.1	   0.068	0.063	      14	0.0 select policy#, action# from aud_object_opt$ where object# = :1 and type = 2
+dkpbcdcp1bwpb 2013599597       1688	    0.0 	0.1	   0.023	0.037	       1	0.0 select policy#, action#, intcol# from sys.aud_objcol_opt$		where object# = :1
+4rg3vr6z5yw7m 1978163079       1564	    0.0 	0.0	   0.013	0.018	       2	1.0 select /* KSXM:FIND OWNER */ owner# from sys.obj$ where obj# = :objn
+0gwaa0289rasu  299250003       1433	    0.0 	0.0	   0.030	0.010	       6	2.1 select /*+ rule */ pos#,intcol#,col#,spare1,bo#,spare2,spare3 from icol$ where obj#=:1
+f3ww8rgva3hrs  477378112       1354	    0.1 	0.1	   0.058	0.052	       4	1.0 update /* KSXM:FLUSH COL */ sys.col_usage$ set		    equality_preds    = equali
+f6rzrh96swb4h 1388734953       1104	    0.0 	0.0	   0.009	0.000	       0	1.0 SELECT :B1
+ajyuz252n1fu6 3765558045       1073	    0.1 	0.1	   0.109	0.068	       4       15.9 select name,intcol#,segcol#,type#,length,nvl(precision#,0),decode(type#,2,nvl(scale,-127/*
+87gaftwrm2h68 1072382624       1022	    0.0 	0.0	   0.024	0.017	       3	1.0 select o.owner#,o.name,o.namespace,o.remoteowner,o.linkname,o.subname from obj$ o where o.
+bcrs02p63dr3w  956951527	954	    0.0 	0.0	   0.048	0.040	       0	0.0 SELECT idx_objn, nvl(idx_objd, 0) FROM vecsys.vector$index WHERE JSON_VALUE(idx_params, '$
+121ffmrc95v7g 2007068531	927	    0.3 	0.2	   0.271	0.259	       7	1.5 select i.obj#,i.ts#,i.file#,i.block#,i.intcols,i.type#,i.flags,i.property,i.pctfree$,i.ini
+53saa2zkr6wc3 3038981986	905	    0.0 	0.0	   0.016	0.002	       4	1.1 select intcol#,nvl(pos#,0),col#,nvl(spare1,0) from ccol$ where con#=:1
+9tgj4g8y4rwy8 3755742892	813	    0.0 	0.0	   0.034	0.039	       3	1.0 select type#,blocks,extents,minexts,maxexts,extsize,extpct,user#,iniexts,NVL(lists,65535),
+SQL> Disconnected from Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0

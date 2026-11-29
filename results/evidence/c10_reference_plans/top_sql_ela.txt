@@ -1,0 +1,24 @@
+# tag:     c10_reference_plans
+# time:    2026-11-29 21:05:41 UTC
+# command: @top_sql ela
+
+SQL> 
+SQL_ID		     PHV      EXECS	  ELA_S       CPU_S  ELA_MS_EXEC  CPU_MS_EXEC  GETS_EXEC  ROWS_EXEC SQL_TEXT
+------------- ---------- ---------- ----------- ----------- ------------ ------------ ---------- ---------- ------------------------------------------------------------------------------------------
+b39m8n96gxk7c	       0	  2	    4.5 	4.2	2262.141     2095.195	   87208	0.0 call dbms_autotask_prvt.run_autotask ( :0,:1 )
+ampw9ddqufjd3	       0	  2	    4.5 	4.2	2255.624     2089.156	   86983	1.0 begin /*KAPI:capture*/ dbms_auto_index_internal.capture_sts; end;
+c5yqcw5c1wn5w 1445457682	  2	    3.6 	3.0	1777.062     1475.596	  204884	7.0 select * from (select c_name, c_custkey, o_orderkey, o_orderdate, o_totalprice, sum(l_quan
+36vzwcqw6zr81 1445457682	  2	    3.4 	2.8	1679.505     1383.003	  204884	7.0 select * from (select c_name, c_custkey, o_orderkey, o_orderdate, o_totalprice, sum(l_quan
+71v7y96dmcupq 1907313040	  2	    2.6 	1.8	1320.167      904.013	  128454       20.0 select * from (select c_custkey, c_name, sum(l_extendedprice * (1 - l_discount)) as revenu
+86wjn8twgf8mt 4024282606	  1	    2.4 	2.2	2398.248     2186.677	  146106      175.0 select nation, o_year, sum(amount) as sum_profit from ( select n_name as nation, extract(y
+fhf8upax5cxsz	       0	  2	    2.3 	2.3	1152.750     1128.478	   15236	1.0 BEGIN sys.dbms_auto_report_internal.i_save_report (:rep_ref, :snap_id, :pr_class,
+5g3cfptrs2ky8  119192358	  1	    2.3 	2.3	2265.222     2255.884	  102429	4.0 select l_returnflag, l_linestatus, sum(l_quantity) as sum_qty, sum(l_extendedprice) as sum
+3z1cqw3m0srj9 2214834404	  1	    2.2 	2.1	2151.979     2142.552	  227931      100.0 select * from (select s_name, count(*) as numwait from supplier, lineitem l1, orders, nati
+8nxtbahqgxfjw  107359384	  1	    2.1 	1.2	2146.348     1216.817	  128667	5.0 select n_name, sum(l_extendedprice * (1 - l_discount)) as revenue from customer, orders, l
+0w26sk6t6gq98 1388734953	  2	    2.1 	2.1	1039.575     1030.861	    9057	1.0 SELECT XMLTYPE(DBMS_REPORT.GET_REPORT_WITH_SUMMARY(:B1 )) FROM DUAL
+gzmz63qmyshp5 3279049329	  2	    1.9 	1.9	 926.521      925.315	    5249	1.0 WITH MONITOR_DATA AS ( SELECT * FROM TABLE(GV$(CURSOR( SELECT USERENV('instance') AS INST_
+3cmkzt241wvu8 1445457682	  1	    1.8 	1.5	1769.493     1523.278	  204914	8.0 select * from (select c_name, c_custkey, o_orderkey, o_orderdate, o_totalprice, sum(l_quan
+d8u0uav2ajg1c 1655364669	  1	    1.6 	1.1	1635.915     1148.614	  128435       10.0 select * from (select l_orderkey, sum(l_extendedprice * (1 - l_discount)) as revenue, o_or
+4ycdphaudwadb 3397320869	  1	    1.5 	1.0	1456.340     1036.817	  106408	1.0 select 100.00 * sum(case when p_type like 'PROMO%' then l_extendedprice * (1 - l_discount)
+SQL> Disconnected from Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0
