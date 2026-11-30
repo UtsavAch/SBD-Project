@@ -567,3 +567,120 @@ root@c87595ab79d7:/work#
 
 Stopped Docker Conteiners
 Closed Terminal and Docker
+
+30/11/2026
+PS C:\Users\tiago\Desktop\Repositorios\SBD-Project> docker compose ps -a
+NAME         IMAGE                               COMMAND                  SERVICE   CREATED        STATUS                      PORTS
+sbd-lab      crossjoininov/sbd-workbench:6.1.1   "sleep infinity"         lab       25 hours ago   Exited (143) 24 hours ago   
+sbd-oracle   crossjoininov/sbd-oracle:26ai-lab   "container-entrypoin…"   oracle    25 hours ago   Exited (137) 24 hours ago   
+PS C:\Users\tiago\Desktop\Repositorios\SBD-Project> docker compose up -d --wait
+[+] up 2/2
+ ✔ Container sbd-oracle Healthy                                                                                                                                                                                      12.1s
+ ✔ Container sbd-lab    Healthy                                                                                                                                                                                       0.9s
+PS C:\Users\tiago\Desktop\Repositorios\SBD-Project> docker compose exec lab bash
+SBD — container de trabalho. Comandos: lab doctor | lab challenges | lab arm cNN | lab run | lab summary cNN | lab sql | lab check
+root@c87595ab79d7:/work# lab doctor
+ligação: oracle:1521/FREEPDB1
+  [OK] Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+  [OK] TPCC.WAREHOUSE: 10 linhas
+  [OK] TPCH.LINEITEM: 5999879 linhas
+  [OK] AWR: snapshot manual na PDB funciona
+  desafio ativo: c10
+  scripts aplicados: nenhum
+gerador de carga: OK
+SQL*Plus: OK
+root@c87595ab79d7:/work# lab summary c10
+Resumo do laboratório c10  (inclui a baseline pré-incidente)
+
+OLAP           n   total(s) média      dp   geomean(s) média
+reference      5           21.2     1.3        0.687
+diag           1           22.0     0.0        0.734
+root@c87595ab79d7:/work# echo "show parameter sga" | lab sql
+
+SQL*Plus: Release 23.0.0.0.0 - Production on Mon Nov 30 21:23:18 2026
+Version 23.8.0.25.04
+
+Copyright (c) 1982, 2025, Oracle.  All rights reserved.
+
+Last Successful login time: Mon Nov 30 2026 21:22:52 +00:00
+
+Connected to:
+Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0
+
+SQL> 
+NAME                                 TYPE        VALUE
+------------------------------------ ----------- ------------------------------
+allow_group_access_to_sga            boolean     FALSE
+lock_sga                             boolean     FALSE
+pre_page_sga                         boolean     TRUE
+sga_max_size                         big integer 1536M
+sga_min_size                         big integer 0
+sga_target                           big integer 0
+SQL> Disconnected from Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0
+root@c87595ab79d7:/work# echo "show parameter pga" | lab sql
+
+SQL*Plus: Release 23.0.0.0.0 - Production on Mon Nov 30 21:23:22 2026
+Version 23.8.0.25.04
+
+Copyright (c) 1982, 2025, Oracle.  All rights reserved.
+
+Last Successful login time: Mon Nov 30 2026 21:23:18 +00:00
+
+Connected to:
+Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0
+
+SQL> 
+NAME                                 TYPE        VALUE
+------------------------------------ ----------- ------------------------------
+pga_aggregate_limit                  big integer 2G
+pga_aggregate_target                 big integer 512M
+SQL> Disconnected from Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0
+root@c87595ab79d7:/work# 
+
+
+
+root@c87595ab79d7:/work# echo "show sga" | lab sql
+
+SQL*Plus: Release 23.0.0.0.0 - Production on Mon Nov 30 21:25:17 2026
+Version 23.8.0.25.04
+
+Copyright (c) 1982, 2025, Oracle.  All rights reserved.
+
+Last Successful login time: Mon Nov 30 2026 21:23:22 +00:00
+
+Connected to:
+Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0
+
+SQL> 
+Total System Global Area 1603375136 bytes
+Fixed Size                  5009440 bytes
+Variable Size             469762048 bytes
+Database Buffers         1124073472 bytes
+Redo Buffers                4530176 bytes
+SQL> Disconnected from Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0
+root@c87595ab79d7:/work# echo "show parameter db_cache_size" | lab sql
+
+SQL*Plus: Release 23.0.0.0.0 - Production on Mon Nov 30 21:25:21 2026
+Version 23.8.0.25.04
+
+Copyright (c) 1982, 2025, Oracle.  All rights reserved.
+
+Last Successful login time: Mon Nov 30 2026 21:25:17 +00:00
+
+Connected to:
+Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0
+
+SQL> 
+NAME                                 TYPE        VALUE
+------------------------------------ ----------- ------------------------------
+db_cache_size                        big integer 0
+SQL> Disconnected from Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0
+root@c87595ab79d7:/work# 
