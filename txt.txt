@@ -855,3 +855,6 @@ Ordem das runs (soma dos 22 tempos): r1 22.30  ->  r2 21.88  ->  r3 19.55  ->  r
 
 (guardado em results\evidence\c10_stats_reference.txt)
 PS C:\Users\tiago\Desktop\Repositorios\SBD-Project> 
+
+Stopped Docker Conteiners
+Closed Terminal and Docker
