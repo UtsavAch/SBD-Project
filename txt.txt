@@ -684,3 +684,174 @@ db_cache_size                        big integer 0
 SQL> Disconnected from Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
 Version 23.26.1.0.0
 root@c87595ab79d7:/work# 
+
+
+
+
+Abri os planos no VS Code, em results\evidence\c10_reference_plans\, e preenchi a tabela:
+
+Query	Ficheiro	              Tabela grande lida por inteiro	    E-Rows(estimado)	     Linhas da tabela	     leituras completas     %         Filtro
+Q1	plan_5g3cfptrs2ky8.txt				        LINEITEM                  5750K                     5 999 879             1                 95,8     L_SHIPDATE
+Q21	plan_3z1cqw3m0srj9.txt				        ORDERS                    500K                      1 500 000             1                 33,3     O_ORDERSTATUS
+                                          LINEITEM                  3039K                     5 999 879             2                 50,7     L_RECEIPTDATE e L_COMMITDATE
+                                          LINEITEM                  5999K                     5 999 879             2                 100      -
+Q5	plan_8nxtbahqgxfjw.txt				        LINEITEM                  5999K                     5 999 879             1                 100      -
+                                          ORDERS                    228K                      1 500 000             1                 15,2     O_ORDERDATE
+                                          CUSTOMER                  150K                      150 000               1                 100      -
+Q3	plan_d8u0uav2ajg1c.txt				        LINEITEM                  3197K                     5 999 879             1                 53,3     L_SHIPDATE
+                                          CUSTOMER                  30000                     150 000               1                 20,0     C_MKTSEGMENT
+                                          ORDERS                    736K                      1 500 000             1                 49,1     O_ORDERDATE
+Q18	plan_36vzwcqw6zr81.txt				        LINEITEM                  5999K                     5 999 879             2                 100      -
+                                          LINEITEM                  5999K                     5 999 879             2                 100      -
+Q9	plan_86wjn8twgf8mt.txt				        PARTSUPP                  800K                      800 000               1                 100      -
+                                          PART                      10000                     200 000               1                 5        P_NAME
+                                          LINEITEM                  5999K                     5 999 879             1                 100      -
+                                          ORDERS                    1500K                     1 500 000             1                 100      -
+Q10	plan_6d4cvw6gjxak7.txt				        CUSTOMER                  150K                      150 000               1                 100      -
+                                          LINEITEM                  1999K                     5 999 879             1                 33,3     L_RETURNFLAG
+                                          ORDERS                    58028                     1 500 000             1                 3,9      O_ORDERDATE
+Q12	plan_cx51x5n20g44s.txt				        ORDERS                    1500K                     1 500 000             1                 100      -
+                                          LINEITEM                  32977                     5 999 879             1                 0,55     L_RECEIPTDATE, L_SHIPDATE, L_COMMITDATE e L_SHIPMODE (o INTERNAL_FUNCTION é o IN ('SHIP','TRUCK')).
+
+Para cada plano:
+1. Procurei as linhas TABLE ACCESS FULL das tabelas grandes: LINEITEM (5 999 879 linhas), ORDERS (1 500 000), PARTSUPP (800 000) e algumas como CUSTOMER (150 000) e PART (200 000). Um plano pode ter mais do que uma.
+Q1: 
+|*  2 |   TABLE ACCESS FULL| LINEITEM |   5750K|       |       |	  |
+Q21: 
+|* 10 | 	  TABLE ACCESS FULL    | ORDERS    |	500K|	    |	    |	       |
+|* 16 | 	     TABLE ACCESS FULL | LINEITEM  |   3039K|	    |	    |	       |
+|  17 | 	 TABLE ACCESS FULL     | LINEITEM  |   5999K|	    |	    |	       |
+Q5:
+|  14 |       TABLE ACCESS FULL 	    | LINEITEM	|   5999K|	 |	 |	    |	      |
+|* 15 |      TABLE ACCESS FULL		    | ORDERS	|    228K|	 |	 |	    |	      |
+|  16 |     TABLE ACCESS FULL		    | CUSTOMER	|    150K|	 |	 |	    |	      |
+Q3:
+|*  6 |       TABLE ACCESS FULL  | LINEITEM  |	 3197K|       |       | 	 |	   |
+|*  9 | 	TABLE ACCESS FULL| CUSTOMER  |	30000 |       |       | 	 |	   |
+|* 10 | 	TABLE ACCESS FULL| ORDERS    |	  736K|       |       | 	 |	   |
+Q18:
+|  10 | 	  TABLE ACCESS FULL	   | LINEITEM	 |   5999K|	  |	  |	     |	       |
+|  15 |      TABLE ACCESS FULL		   | LINEITEM	 |   5999K|	  |	  |	     |	       |
+Q9:
+|   8 |       TABLE ACCESS FULL | PARTSUPP |	800K|	    |	    |	       |
+|* 10 |        TABLE ACCESS FULL| PART	   |  10000 |	    |	    |	       |
+|  11 |        TABLE ACCESS FULL| LINEITEM |   5999K|	    |	    |	       |
+|  12 |      TABLE ACCESS FULL	| ORDERS   |   1500K|	    |	    |	       |
+Q10:
+|   7 |       TABLE ACCESS FULL   | CUSTOMER  |    150K|       |       |	  |	    |
+|* 11 | 	 TABLE ACCESS FULL| LINEITEM  |   1999K|       |       |	  |	    |
+|* 12 | 	 TABLE ACCESS FULL| ORDERS    |  58028 |       |       |	  |	    |
+Q12:
+|   3 |    TABLE ACCESS FULL| ORDERS   |   1500K|	|	|	   |	     |
+|*  4 |    TABLE ACCESS FULL| LINEITEM |  32977 |	|	|	   |	     |
+
+2. Copiei o número da coluna E-Rows dessa linha. 
+Usa sempre o E-Rows da linha da própria tabela. Não usar o de um HASH JOIN nem o de um VIEW mais acima.
+
+3. Dividi pelas linhas da tabela e escrevi a percentagem.
+Q1: 
+5 750 000/5 999 879 = 0,9583526601119789
+Q21:
+500 000   / 1 500 000 = 0,3333333333333333
+3 039 000 / 5 999 879 = 0,5065102146226616
+5 999 000 / 5 999 879 = 0,9998534970455238
+Q5:
+5 999 000 / 5 999 879 = 0,9998534970455238
+228 000   / 1 500 000 = 0,152
+150 000   / 150 000 = 1
+Q3:
+3 197 000 / 5 999 879 = 0,5328440790222603
+30000     / 150 000   = 0,2
+736 000   / 1 500 000 = 0,4906666666666667
+Q18:
+5 999 000 / 5 999 879 = 0,9998534970455238
+5 999 000 / 5 999 879 = 0,9998534970455238
+Q9:
+800 000   / 800 000 = 1
+10 000    / 200 000 = 0,05
+5 999 000 / 5 999 879 = 0,9998534970455238
+1 500 000 / 1 500 000 = 1
+Q10:
+150 000   / 150 000 = 1
+1 999 000 / 5 999 879 = 0,3331733856632775
+58028     / 1 500 000 = 0,0386853333333333
+Q12:
+1 500 000 / 1 500 000 = 1
+32977     / 5 999 879 = 0,0054962775082631
+
+
+
+4. Num TABLE ACCESS FULL com * à frente, é a estimativa do que sobra depois do filtro que aparece em Predicate Information.
+Predicate Information (filtro) Só os TABLE ACCESS FULL com * têm filtro
+Q1: 
+2 - filter("L_SHIPDATE"<=TO_DATE(' 1998-08-16 00:00:00', 'syyyy-mm-dd hh24:mi:ss'))
+Q21: 
+10 - filter("O_ORDERSTATUS"='F')
+16 - filter("L1"."L_RECEIPTDATE">"L1"."L_COMMITDATE")
+Q5:
+15 - filter(("O_ORDERDATE">=TO_DATE(' 1997-01-01 00:00:00', 'syyyy-mm-dd hh24:mi:ss') AND "O_ORDERDATE"<TO_DATE(' 1998-01-01 00:00:00', 'syyyy-mm-dd hh24:mi:ss')))
+Q3:
+6 - filter("L_SHIPDATE">TO_DATE(' 1995-03-26 00:00:00', 'syyyy-mm-dd hh24:mi:ss'))
+9 - filter("C_MKTSEGMENT"='BUILDING')
+10 - filter("O_ORDERDATE"<TO_DATE(' 1995-03-26 00:00:00', 'syyyy-mm-dd hh24:mi:ss'))
+Q18:
+nenhum scan tem filtro. O único filtro do plano, SUM(L_QUANTITY)>315, está no HASH GROUP BY do Id 9, depois de ler a tabela inteira.
+Q9: 
+10 - filter("P_NAME" LIKE '%midnight%')
+Q10:
+11 - filter("L_RETURNFLAG"='R')
+12 - filter(("O_ORDERDATE"<TO_DATE(' 1994-01-01 00:00:00', 'syyyy-mm-dd hh24:mi:ss') AND "O_ORDERDATE">=TO_DATE(' 1993-10-01 00:00:00', 'syyyy-mm-dd hh24:mi:ss')))
+Q12:
+4 - filter(("L_RECEIPTDATE">=TO_DATE(' 1996-01-01 00:00:00', 'syyyy-mm-dd hh24:mi:ss') AND "L_SHIPDATE"<"L_COMMITDATE" AND "L_COMMITDATE"<"L_RECEIPTDATE" AND "L_RECEIPTDATE"<TO_DATE(' 1997-01-01 00:00:00', 'syyyy-mm-dd hh24:mi:ss') AND "L_SHIPDATE"<TO_DATE(' 1997-01-01 00:00:00', 'syyyy-mm-dd hh24:mi:ss') AND "L_COMMITDATE"<TO_DATE(' 1997-01-01 00:00:00', 'syyyy-mm-dd hh24:mi:ss') AND INTERNAL_FUNCTION("L_SHIPMODE")))
+
+
+Não listadas: as tabelas pequenas SUPPLIER, NATION e REGION.
+
+
+
+Criação do c10_stats.py
+
+O c10_stats.py, lê o results_olap.csv e calcula, por série e por query, n, média, desvio-padrão, mín, máx e IC 95 %, mais o total e a média geométrica. 
+Com duas séries compara-se e verifica-se o alvo de 30 %. Teste com as tuas 5 runs reference: dá 21,2 s de média e s de 1,3 s (iguais ao lab summary), 
+média geométrica 0,687 e soma das 22 queries 20,79 s. Teste no Linux, por isso vou confirmar que corre no Windows.
+
+PS C:\Users\tiago\Desktop\Repositorios\SBD-Project> python work\c10_stats.py reference --out results\evidence\c10_stats_reference.txt
+================================================================================================
+Série reference: n = 5 runs, 20261129-202821 .. 20261129-203015   (fonte: results/results_olap.csv)
+Parâmetros: vu=1 querysets=1 dop=2
+
+total                     n     média        s      mín      máx   IC95 ±
+soma 22 queries (s)       5    20.790    1.259   19.552   22.303    1.563
+total_s do lab (s)        5    21.200    1.304   20.000   23.000    1.619
+média geométrica (s)      5     0.687    0.049    0.634    0.752    0.060
+
+Alvo de 30 % de redução: soma <= 14.55 s; total_s <= 14.84 s; média geométrica <= 0.481 s
+
+query    média       s     mín     máx  IC95 ±  % total  % acum.
+Q1       2.340   0.016   2.312   2.352   0.020    11.3%    11.3%
+Q21      2.106   0.077   2.033   2.230   0.096    10.1%    21.4%
+Q5       2.038   0.377   1.437   2.366   0.468     9.8%    31.2%
+Q3       1.796   0.383   1.546   2.469   0.476     8.6%    39.8%
+Q18      1.791   0.129   1.661   2.002   0.161     8.6%    48.4%
+Q9       1.755   0.060   1.687   1.839   0.075     8.4%    56.9%
+Q10      1.180   0.166   1.062   1.456   0.206     5.7%    62.6%
+Q12      1.052   0.290   0.535   1.205   0.360     5.1%    67.6%
+Q8       0.905   0.090   0.831   1.004   0.112     4.4%    72.0%
+Q7       0.779   0.045   0.736   0.845   0.056     3.7%    75.7%
+Q13      0.711   0.006   0.703   0.720   0.008     3.4%    79.1%
+Q19      0.623   0.012   0.608   0.640   0.015     3.0%    82.1%
+Q4       0.605   0.038   0.580   0.672   0.047     2.9%    85.0%
+Q17      0.563   0.051   0.530   0.652   0.064     2.7%    87.7%
+Q16      0.531   0.025   0.495   0.564   0.031     2.6%    90.3%
+Q20      0.523   0.065   0.475   0.634   0.080     2.5%    92.8%
+Q14      0.417   0.077   0.375   0.554   0.095     2.0%    94.8%
+Q15      0.313   0.013   0.303   0.335   0.016     1.5%    96.3%
+Q6       0.277   0.035   0.247   0.337   0.043     1.3%    97.7%
+Q11      0.213   0.015   0.198   0.233   0.019     1.0%    98.7%
+Q22      0.155   0.029   0.137   0.205   0.036     0.7%    99.4%
+Q2       0.118   0.041   0.078   0.184   0.052     0.6%   100.0%
+
+Ordem das runs (soma dos 22 tempos): r1 22.30  ->  r2 21.88  ->  r3 19.55  ->  r4 20.54  ->  r5 19.67
+
+(guardado em results\evidence\c10_stats_reference.txt)
+PS C:\Users\tiago\Desktop\Repositorios\SBD-Project> 
