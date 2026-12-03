@@ -1,0 +1,69 @@
+
+SQL*Plus: Release 23.0.0.0.0 - Production on Thu Dec 3 19:34:38 2026
+Version 23.8.0.25.04
+
+Copyright (c) 1982, 2025, Oracle.  All rights reserved.
+
+Last Successful login time: Thu Dec 03 2026 19:28:27 +00:00
+
+Connected to:
+Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0
+
+SQL> ===== cursores do Q12 (um por plano) =====
+
+SQL_ID	      CHILD	    PHV      EXECS ELA_MS_EXEC GETS_EXEC READS_EXEC INVALIDATIONS LAST_ACT
+------------- ----- ----------- ---------- ----------- --------- ---------- ------------- --------
+cx51x5n20g44s	  0  3706227421 	 3	  1849	  125281     130705		1 19:29:13
+
+1 row selected.
+
+
+
+
+
+1 row selected.
+
+===== planos de todos os cursores deste sql_id =====
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID	cx51x5n20g44s, child number 0
+-------------------------------------
+select l_shipmode, sum(case when o_orderpriority = '1-URGENT' or
+o_orderpriority = '2-HIGH' then 1 else 0 end) as high_line_count,
+sum(case when o_orderpriority <> '1-URGENT' and o_orderpriority <>
+'2-HIGH' then 1 else 0 end) as low_line_count from orders, lineitem
+where o_orderkey = l_orderkey and l_shipmode in ('SHIP', 'TRUCK') and
+l_commitdate < l_receiptdate and l_shipdate < l_commitdate and
+l_receiptdate >= date '1996-01-01' and l_receiptdate < date
+'1996-01-01' + interval '1' year group by l_shipmode order by l_shipmode
+
+Plan hash value: 3706227421
+
+----------------------------------------------------------------------------------------
+| Id  | Operation	    | Name     | Rows  | Bytes |TempSpc| Cost (%CPU)| Time     |
+----------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT    |	       |       |       |       | 36817 (100)|	       |
+|   1 |  SORT GROUP BY	    |	       |     2 |   126 |       | 36817	 (1)| 00:00:02 |
+|*  2 |   HASH JOIN	    |	       | 32977 |  2028K|    48M| 36816	 (1)| 00:00:02 |
+|   3 |    TABLE ACCESS FULL| ORDERS   |  1500K|    31M|       |  6341	 (1)| 00:00:01 |
+|*  4 |    TABLE ACCESS FULL| LINEITEM | 32977 |  1320K|       | 27974	 (1)| 00:00:02 |
+----------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   2 - access("O_ORDERKEY"="L_ORDERKEY")
+   4 - filter(("L_RECEIPTDATE">=TO_DATE(' 1996-01-01 00:00:00', 'syyyy-mm-dd
+	      hh24:mi:ss') AND "L_SHIPDATE"<"L_COMMITDATE" AND "L_COMMITDATE"<"L_RECEIPTDATE"
+	      AND "L_RECEIPTDATE"<TO_DATE(' 1997-01-01 00:00:00', 'syyyy-mm-dd hh24:mi:ss')
+	      AND "L_SHIPDATE"<TO_DATE(' 1997-01-01 00:00:00', 'syyyy-mm-dd hh24:mi:ss') AND
+	      "L_COMMITDATE"<TO_DATE(' 1997-01-01 00:00:00', 'syyyy-mm-dd hh24:mi:ss') AND
+	      INTERNAL_FUNCTION("L_SHIPMODE")))
+
+
+34 rows selected.
+
+SQL> Disconnected from Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0

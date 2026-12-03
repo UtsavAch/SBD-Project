@@ -1,0 +1,106 @@
+
+SQL*Plus: Release 23.0.0.0.0 - Production on Thu Dec 3 19:28:27 2026
+Version 23.8.0.25.04
+
+Copyright (c) 1982, 2025, Oracle.  All rights reserved.
+
+Last Successful login time: Thu Dec 03 2026 19:28:07 +00:00
+
+Connected to:
+Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0
+
+SQL> 
+Session altered.
+
+Elapsed: 00:00:00.00
+
+MOMENTO
+-------------------
+2026-12-03 19:28:27
+
+1 row selected.
+
+Elapsed: 00:00:00.01
+===== ANTES do índice: Q12, 3 execuções =====
+
+L_SHIPMODE HIGH_LINE_COUNT LOW_LINE_COUNT
+---------- --------------- --------------
+SHIP		      6338	     9500
+TRUCK		      6219	     9572
+
+2 rows selected.
+
+Elapsed: 00:00:03.32
+
+L_SHIPMODE HIGH_LINE_COUNT LOW_LINE_COUNT
+---------- --------------- --------------
+SHIP		      6338	     9500
+TRUCK		      6219	     9572
+
+2 rows selected.
+
+Elapsed: 00:00:02.60
+
+L_SHIPMODE HIGH_LINE_COUNT LOW_LINE_COUNT
+---------- --------------- --------------
+SHIP		      6338	     9500
+TRUCK		      6219	     9572
+
+2 rows selected.
+
+Elapsed: 00:00:02.15
+----- plano da última execução (ANTES) ---- select * from table(dbms_xplan.display_cursor(format => 'TYPICAL'))
+===== A criar o índice =====
+
+Index created.
+
+Elapsed: 00:00:32.03
+
+SEGMENT_NAME																 MB	BLOCKS
+-------------------------------------------------------------------------------------------------------------------------------- ---------- ----------
+LINEITEM																808	103424
+LINEITEM_Q12_I1 															304	 38912
+
+2 rows selected.
+
+Elapsed: 00:00:00.10
+===== DEPOIS do índice: Q12, 3 execuções =====
+
+L_SHIPMODE HIGH_LINE_COUNT LOW_LINE_COUNT
+---------- --------------- --------------
+SHIP		      6338	     9500
+TRUCK		      6219	     9572
+
+2 rows selected.
+
+Elapsed: 00:00:01.19
+
+L_SHIPMODE HIGH_LINE_COUNT LOW_LINE_COUNT
+---------- --------------- --------------
+SHIP		      6338	     9500
+TRUCK		      6219	     9572
+
+2 rows selected.
+
+Elapsed: 00:00:02.21
+
+L_SHIPMODE HIGH_LINE_COUNT LOW_LINE_COUNT
+---------- --------------- --------------
+SHIP		      6338	     9500
+TRUCK		      6219	     9572
+
+2 rows selected.
+
+Elapsed: 00:00:02.18
+----- plano da última execução (DEPOIS) ---- select * from table(dbms_xplan.display_cursor(format => 'TYPICAL'))
+
+MOMENTO
+-------------------
+2026-12-03 19:29:13
+
+1 row selected.
+
+Elapsed: 00:00:00.00
+SQL> Disconnected from Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0

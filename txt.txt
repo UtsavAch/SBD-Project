@@ -1004,3 +1004,94 @@ docker stopped Conteiners
 closed terminals
 
 3/12/2026
+
+PS C:\Users\tiago\Desktop\Repositorios\SBD-Project> docker compose up -d --wait
+[+] up 2/2
+ ✔ Container sbd-oracle Healthy                                                                                                                                                                                      11.9s
+ ✔ Container sbd-lab    Healthy                                                                                                                                                                                       0.8s
+PS C:\Users\tiago\Desktop\Repositorios\SBD-Project> docker compose exec lab bash
+SBD — container de trabalho. Comandos: lab doctor | lab challenges | lab arm cNN | lab run | lab summary cNN | lab sql | lab check
+root@c87595ab79d7:/work# lab doctor
+ligação: oracle:1521/FREEPDB1
+  [OK] Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+  [OK] TPCC.WAREHOUSE: 10 linhas
+  [OK] TPCH.LINEITEM: 5999879 linhas
+  [OK] AWR: snapshot manual na PDB funciona
+  desafio ativo: c10
+  scripts aplicados: nenhum
+gerador de carga: OK
+SQL*Plus: OK
+root@c87595ab79d7:/work# 
+
+sed -i 's/\r$//' /work/mine/c10_q12_index1.sql
+mkdir -p /work/results/evidence/c10_exp
+echo '@/work/mine/c10_q12_index1.sql' | lab sql > /work/results/evidence/c10_exp/q12_index1.txt
+
+O resultado não mudou com o índice. As 3 execuções antes e as 3 depois dão os mesmos números (6338, 9500, 6219 e 9572), que somam 31 629, 
+igual ao count(*). A correção está preservada. 
+Custo do índice: 32,03 s a criar, 304 MB (38 912 blocos), contra 808 MB (103 424 blocos) da LINEITEM, ou seja, 37,6 % do tamanho da tabela.
+Tempos de cada execução:
+Antes do índice	3,32 s	2,60 s	2,15 s
+Depois do índice	1,19 s	2,21 s	2,18 s
+
+sed -i 's/\r$//' /work/mine/c10_q12_plans.sql
+echo '@/work/mine/c10_q12_plans.sql' | lab sql > /work/results/evidence/c10_exp/q12_index1_plans.txt
+
+Há um só cursor, com o PHV 3706227421, igual ao da baseline: TABLE ACCESS FULL da ORDERS, TABLE ACCESS FULL da LINEITEM e HASH JOIN.
+O otimizador não usou o índice. INVALIDATIONS = 1 e EXECS = 3 dizem que o cursor foi invalidado quando criamos o índice e foi reanalisado. 
+Os 3 tempos de "depois" correspondem ao plano novo, e o otimizador reconsiderou com o índice disponível e voltou a escolher a leitura completa.
+Com o mesmo plano, a 1.ª execução demorou 1,19 s e as outras duas cerca de 2,2 s. A variação entre execuções iguais é de quase 1 s, por isso um
+tempo isolado não prova ganho nem perda. O custo estimado pelo otimizador é 36 817 no total, com 27 974 na LINEITEM e 6 341 na ORDERS.
+
+
+As colunas que o Q12 usa da LINEITEM
+
+Para saber que colunas uma query precisa, percorremos o texto do SQL e registamos tudo o que pertence à tabela:
+
+Onde aparece no Q12	Colunas da LINEITEM
+Junção (o_orderkey = l_orderkey)	l_orderkey
+Filtros (WHERE)	l_shipmode, l_commitdate, l_receiptdate, l_shipdate
+SELECT e GROUP BY	l_shipmode
+
+São 5 colunas. O índice que criado tem 4, e falta l_orderkey.
+Com o índice 1, cada uma das ~31 mil linhas precisava de uma ida à tabela por causa do l_orderkey. 
+O otimizador pode ter achado isso mais caro do que ler a tabela inteira. 
+É uma hipótese e não uma prova, e o próximo passo serve para a testar.
+
+O índice 1 não tem l_orderkey; prevejo que, com ele no índice, o plano passe a INDEX RANGE SCAN sem acesso à tabela 
+e que o tempo desça. Se o plano continuar com TABLE ACCESS FULL, a hipótese está refutada.
+
+sed -i 's/\r$//' /work/mine/c10_q12_index2.sql
+echo '@/work/mine/c10_q12_index2.sql' | lab sql > /work/results/evidence/c10_exp/q12_index2.txt
+
+
+                        Antes (sem índice)   Depois (índice 2)
+Plano da LINEITEM	      TABLE ACCESS FULL	   INDEX RANGE SCAN, sem acesso à tabela
+PHV	                    3706227421	         508287479
+Custo total estimado	  36 817	             15 113 (−59 %)
+Custo da LINEITEM	      27 974	             6 269 (−78 %)
+Blocos lidos da memória	~125 300	           29 468 (−76 %)
+Blocos lidos do disco	  ~130 700	           28 088 (−79 %)
+
+Fontes: "antes" em q12_index1_plans.txt (média das 3 execuções e custos do plano) e 
+"depois" em q12_index2.txt. A linha dos blocos "depois" vem de uma única execução 
+com estatísticas. O custo do índice 2 é 36,23 s a criar e 344 MB (42,6 % da LINEITEM, 
+40 MB mais do que o índice 1). O resultado do Q12 manteve-se igual.
+
+A hipótese 2 está apoiada. A única diferença de estrutura foi acrescentar l_orderkey, 
+e o plano passou a usar o índice sem acesso à tabela.
+
+Comparar com a previsão:
+O INDEX RANGE SCAN sem acesso à tabela: confirmado.
+O NESTED LOOPS pela ORDERS_PK: não aconteceu, o HASH JOIN manteve-se.
+O limite de ganho dado pela ORDERS: a leitura completa da ORDERS gasta 22 859 dos 29 468 blocos (78 %).
+
+O tempo ainda não está provado. A 5.ª execução deu 1,83 s e a 6.ª (outro cursor, mesmo plano) 0,86 s, 
+e esta diferença de mais do dobro não dá para explicar. É uma anomalia aberta. Os tempos manuais não servem 
+como prova, e a prova do ganho em tempo será a série de lab runh com as 5 runs.
+
+A ORDERS tem 22 859 blocos em memória e 22 849 lidos do disco, enquanto o índice tem 6 609 blocos e 0 lidos do disco. 
+A pergunta GETS_EXEC ≈ READS_EXEC que ficou pendente (o que isto diz sobre?).
+
+o Q1 lê 98 % da LINEITEM. Um índice ajuda uma query que lê quase tudo? Que técnica da tabela "The toolbox" 
+(secção 7 do guia) serve a uma query que agrega quase tudo?
