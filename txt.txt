@@ -858,3 +858,149 @@ PS C:\Users\tiago\Desktop\Repositorios\SBD-Project>
 
 Stopped Docker Conteiners
 Closed Terminal and Docker
+
+1/12/2026
+PS C:\Users\tiago\Desktop\Repositorios\SBD-Project> docker compose up -d --wait
+[+] up 2/2
+ ✔ Container sbd-oracle Healthy                                                                                                                                                                                      17.1s
+ ✔ Container sbd-lab    Healthy                                                                                                                                                                                       0.8s
+PS C:\Users\tiago\Desktop\Repositorios\SBD-Project> 
+PS C:\Users\tiago\Desktop\Repositorios\SBD-Project> docker compose exec lab bash
+SBD — container de trabalho. Comandos: lab doctor | lab challenges | lab arm cNN | lab run | lab summary cNN | lab sql | lab check
+root@c87595ab79d7:/work# lab doctor
+ligação: oracle:1521/FREEPDB1
+  [OK] Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+  [OK] TPCC.WAREHOUSE: 10 linhas
+  [OK] TPCH.LINEITEM: 5999879 linhas
+  [OK] AWR: snapshot manual na PDB funciona
+  desafio ativo: c10
+  scripts aplicados: nenhum
+gerador de carga: OK
+SQL*Plus: OK
+root@c87595ab79d7:/work# lab summary c10
+Resumo do laboratório c10  (inclui a baseline pré-incidente)
+
+OLAP           n   total(s) média      dp   geomean(s) média
+reference      5           21.2     1.3        0.687
+diag           1           22.0     0.0        0.734
+root@c87595ab79d7:/work# 
+
+
+
+lab sql tpch
+
+Q1: plan_5g3cfptrs2ky8.txt
+SQL> set timing on
+SQL> select count(*) from lineitem where l_shipdate <= date '1998-08-16';
+
+  COUNT(*)
+----------
+   5882837
+
+Elapsed: 00:00:01.82
+SQL> exit
+
+Q1 · filtro L_SHIPDATE <= 1998-08-16
+Estimado (E-Rows): 5 750 000
+Real (count(*)): 5 882 837
+Diferença: 132 837 linhas = −2,26 %
+Tempo do count(*): 00:00:01.82 s
+
+Fração da tabela: estimada 95,8 %, real 98,0 % (5 882 837 / 5 999 879)
+
+O otimizador subestimou o Q1 em cerca de 2 %. Para este filtro, o E-Rows pode ser usado nas hipóteses sem grande risco.
+Escrever no log a conclusão, com uma frase sobre a que ponto a diferença importa para a escolha de uma estrutura.
+
+O count(*) demorou 1,82 s e o Q1 completo demora 2,34 s na baseline. Anotar no log o que isto sugere sobre onde está o tempo do Q1. 
+
+Q12: plan_cx51x5n20g44s.txt
+SQL> set timing on
+SQL> select count(*) from lineitem where l_shipmode in ('SHIP', 'TRUCK') and l_commitdate < l_receiptdate and l_shipdate < l_commitdate and l_receiptdate >= date '1996-01-01' and l_receiptdate < date '1996-01-01' + interval '1' year;
+
+  COUNT(*)
+----------
+     31629
+
+Elapsed: 00:00:00.76
+
+
+Q12 · filtro (("L_RECEIPTDATE">=TO_DATE(' 1996-01-01 00:00:00', 'syyyy-mm-dd
+	      hh24:mi:ss') AND "L_SHIPDATE"<"L_COMMITDATE" AND
+	      "L_COMMITDATE"<"L_RECEIPTDATE" AND "L_RECEIPTDATE"<TO_DATE(' 1997-01-01
+	      00:00:00', 'syyyy-mm-dd hh24:mi:ss') AND "L_SHIPDATE"<TO_DATE(' 1997-01-01
+	      00:00:00', 'syyyy-mm-dd hh24:mi:ss') AND "L_COMMITDATE"<TO_DATE(' 1997-01-01
+	      00:00:00', 'syyyy-mm-dd hh24:mi:ss') AND INTERNAL_FUNCTION("L_SHIPMODE")))
+Estimado (E-Rows): 32 977
+Real (count(*)): 31 629
+Diferença: 1348 linhas = +4,26 %
+Tempo do count(*): 00:00:00.76 s
+
+Se uma diferença de 2 % no Q1 e de 4 % no Q12 muda alguma coisa na escolha de uma estrutura, e porquê.
+O que achas que o tempo do count(*) do Q1 (1,82 s) sugere sobre onde está o tempo desse query, comparado com os 2,34 s da baseline.
+
+Q1 (L_SHIPDATE <= 1998-08-16): E-Rows 5 750 000 (95,8 %) vs. real 5 882 837 (98,0 %), diferença de -2,26 % (-132 837 linhas); 
+count(*) em 1,82 s face a 2,34 s na baseline. A diferença de ~2 % não altera a leitura massiva da tabela e só passa a importar para a escolha de estrutura 
+quando a diferença de estimativa cruza um limiar de seletividade ou de memória PGA que muda o plano ou o custo relativo entre estruturas.
+
+Q12 (filtro de datas, comparações de colunas e L_SHIPMODE): E-Rows 32 977 (~0,55 %) vs. real 31 629 (~0,53 %), diferença de +4,26 % (+1 348 linhas); 
+count(*) em 0,76 s (baseline 1,052 s). Diferenças de 2 % no Q1 e 4 % no Q12 não mudam a escolha de estrutura porque ambos mantêm o mesmo regime de seletividade 
+(muito baixa seletividade no Q1; seletividade muito elevada, ~0,5 %, no Q12).
+
+Tempo do Q1: como o count(*) do filtro leva 1,82 s em ~2,34 s de média na baseline, cerca de três quartos do tempo já estão na leitura e filtragem de quase toda a LINEITEM, 
+ficando o restante (~0,52 s) para as agregações/agrupamento/ordenação do Q1.
+
+Observação (ordem, estado pós-arranque e hipóteses concorrentes): o count(*) do Q1 (1,82 s) correu primeiro após o arranque dos contentores (docker compose up -d --wait) e o count(*) do Q12 (0,76 s) correu logo a seguir sobre a mesma LINEITEM. A explicação de que o Q12 foi mais rápido apenas por "aquecimento" da buffer cache é uma hipótese, não uma prova: a diferença pode também dever-se ao volume de trabalho (filtro muito menos seletivo no Q1, ~98,0 % das linhas, vs. ~0,53 % no Q12) e ao estado pós-arranque. Além disso, o facto de GETS_EXEC no Q1 ser quase igual a READS_EXEC mostra que há leituras de blocos fora de uma cache totalmente quente. Para separar estas hipóteses, vou recolher BUFFER_GETS e DISK_READS, testar execuções repetidas/em ordem inversa e comparar cenários cold vs. warm.
+
+### C10 · Q12 (sql_id cx51x5n20g44s) · 1/12 09:45
+Prova que tenho:
+- Baseline C10 (`reference`, n=5, `px_servers_executions=0`, `parallel_max_servers=1`): média 1,052 s (mín 0,535 s, máx 1,205 s; 5,1 % do tempo total das 22 queries; oscila entre 0,535 s e 1,205 s, exigindo várias medições antes/depois e análise da run 5 para validar ganho real).
+- Plano `plan_cx51x5n20g44s.txt`: `ORDERS` com `TABLE ACCESS FULL` (E-Rows 1 500 000, 100 % das 1 500 000 linhas) e `LINEITEM` com `TABLE ACCESS FULL` (E-Rows 32 977, ~0,55 % das 5 999 879 linhas), filtrada por `L_RECEIPTDATE` em 1996, `L_SHIPDATE < L_COMMITDATE < L_RECEIPTDATE` e `L_SHIPMODE IN ('SHIP', 'TRUCK')`.
+- Validação em SQL*Plus (`count(*)`): 31 629 linhas reais (+4,26 % face a E-Rows 32 977; ~0,53 % da `LINEITEM`) em 0,76 s.
+- `stats_tpch.txt`: `ORDERS_PK` existe na `ORDERS`.
+
+Estrutura candidata e porquê (mecanismo):
+- Índice composto B-tree na `LINEITEM` sobre `(L_RECEIPTDATE, L_SHIPMODE, L_SHIPDATE, L_COMMITDATE)` (avaliando incluir `L_ORDERKEY` se necessário para a junção).
+- Mecanismo: o *range scan* salta pela primeira coluna (`L_RECEIPTDATE` entre 1996-01-01 e 1997-01-01) e filtra as restantes colunas dentro desse intervalo. Para quantificar quantas entradas do índice são percorridas nesse intervalo, vou medir o `count(*)` / estimativa apenas do predicado `L_RECEIPTDATE` em 1996 (não os 0,53 % finais de todos os filtros combinados). Para justificar a ordem das colunas, vou usar a cardinalidade / `NUM_DISTINCT` e a seletividade de cada coluna nesse intervalo (comparando o intervalo em `L_RECEIPTDATE` com `L_SHIPMODE IN ('SHIP', 'TRUCK')` e com as comparações entre colunas `L_SHIPDATE < L_COMMITDATE < L_RECEIPTDATE`).
+
+O que prevejo que mude no plano:
+- O `TABLE ACCESS FULL` da `LINEITEM` (Id 4) muda para `INDEX RANGE SCAN` no índice composto (com ou sem `TABLE ACCESS BY INDEX ROWID` consoante as colunas cobertas).
+- Na operação do Id 2 (junção com `ORDERS`), com ~31,6 mil linhas vindas da `LINEITEM` e `ORDERS_PK` disponível, passa a ser viável uma junção `NESTED LOOPS` via `ORDERS_PK` em alternativa ao `HASH JOIN` atual, alterando o operador e/ou o custo e o volume de entrada da junção.
+
+O que prevejo que mude no tempo:
+- Prevejo reduzir o tempo médio da Q12 de 1,052 s para cerca de 0,65 s–0,75 s (medido em múltiplas execuções antes e depois, e enquadrando a dispersão entre 0,535 s e 1,205 s, incluindo a run 5), à custa de menor leitura de blocos na `LINEITEM` e de uma junção mais seletiva com `ORDERS`.
+
+Alternativa da "The toolbox":
+- Particionamento por intervalo (`RANGE`) em `L_RECEIPTDATE`: permite *partition pruning* na janela de 1996 sem o custo de manutenção de um índice composto amplo sobre toda a `LINEITEM`, mas tem granularidade mais larga do que um índice composto para restringir adicionalmente por `L_SHIPMODE`.
+
+Custo da estrutura (espaço, manutenção):
+- Vou medir diretamente o tempo de execução da criação do índice e o tamanho ocupado em `DBA_SEGMENTS` (`BYTES` / blocos).
+- A penalização em operações de escrita (`INSERT`, `UPDATE`, `DELETE`) é sobretudo teórica neste ambiente (réplica de leitura / benchmark sem carga de escrita contínua), embora exista em cenários com escrita na `LINEITEM`.
+
+O que refutaria a hipótese:
+- O otimizador manter `TABLE ACCESS FULL` na `LINEITEM` ou manter o mesmo plano sem melhoria de custo.
+- A média em múltiplas execuções pós-alteração não baixar consistentemente face à baseline de 1,052 s (fora da variabilidade normal de 0,535 s–1,205 s), por exemplo devido a leituras aleatórias excessivas (`TABLE ACCESS BY INDEX ROWID`) ou por o custo dominante permanecer na junção/leitura da `ORDERS`.
+
+
+SQL> set timing on
+SQL> select count(*) from lineitem where l_receiptdate >= date '1996-01-01' and l_receiptdate < date '1997-01-01';
+
+  COUNT(*)
+----------
+    911591
+
+Elapsed: 00:00:01.19
+
+Intervalo L_RECEIPTDATE em 1996: 911 591 linhas, 1,19 s
+- Fração da LINEITEM:                 911 591 / 5 999 879 = 0,1519348973537633
+- Fração destas que passam no Q12:    31 629 / 911 591 = 0,0346964812070325
+
+Com estes dois números, que quantidade de entradas do índice percorre o INDEX RANGE SCAN que propões, e o que isso muda na frase "evita varrer as ~6 milhões de linhas da tabela"?
+Mecanismo: o *range scan* liderado por `L_RECEIPTDATE` (1996-01-01 a 1997-01-01) percorre cerca de 911 591 entradas do índice (~15,19 % da `LINEITEM`), 
+das quais apenas 31 629 (~3,47 % do intervalo de 1996; ~0,53 % do total) passam nos restantes filtros. 
+Isto continua a evitar varrer as ~6 milhões de linhas da tabela por completo, mas o estreitamento inicial da chave é para ~911,6 mil entradas (e não diretamente para 31 629), 
+verificando as restantes condições dentro desse intervalo.
+
+docker stopped Conteiners
+closed terminals
+
+3/12/2026
