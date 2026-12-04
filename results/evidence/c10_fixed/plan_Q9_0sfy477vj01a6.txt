@@ -1,0 +1,49 @@
+# tag:     c10_fixed
+# query:   Q9
+# time:    2026-12-04 18:07:48 UTC
+# command: dbms_xplan.display_cursor('0sfy477vj01a6', ..., 'TYPICAL +OUTLINE +NOTE'), captured during a lab runh
+
+SQL_ID  0sfy477vj01a6, child number 0
+-------------------------------------
+select nation, o_year, sum(amount) as sum_profit from ( select n_name
+as nation, extract(year from o_orderdate) as o_year, l_extendedprice *
+(1 - l_discount) - ps_supplycost * l_quantity as amount from part,
+supplier, lineitem, partsupp, orders, nation where s_suppkey =
+l_suppkey and ps_suppkey = l_suppkey and ps_partkey = l_partkey and
+p_partkey = l_partkey and o_orderkey = l_orderkey and s_nationkey =
+n_nationkey and p_name like '%brown%') profit group by nation, o_year
+order by nation, o_year desc
+Plan hash value: 405430792
+----------------------------------------------------------------------------------------------------
+| Id  | Operation                      | Name              | Rows  | Bytes | Cost (%CPU)| Time     |
+----------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT               |                   |       |       |  4326 (100)|          |
+|   1 |  SORT GROUP BY                 |                   |   124 | 10044 |  4326   (1)| 00:00:01 |
+|*  2 |   HASH JOIN                    |                   | 80285 |  6350K|  4324   (1)| 00:00:01 |
+|*  3 |    TABLE ACCESS FULL           | PART              | 10000 |   380K|  1058   (1)| 00:00:01 |
+|   4 |    MAT_VIEW REWRITE ACCESS FULL| MV_Q9_PART_PROFIT |  1621K|    64M|  3263   (1)| 00:00:01 |
+----------------------------------------------------------------------------------------------------
+Outline Data
+-------------
+/*+
+BEGIN_OUTLINE_DATA
+IGNORE_OPTIM_EMBEDDED_HINTS
+OPTIMIZER_FEATURES_ENABLE('23.1.0')
+DB_VERSION('23.1.0')
+ALL_ROWS
+OUTLINE_LEAF(@"SEL$72400A57")
+REWRITE(@"SEL$F5BB74E1" "MV_Q9_PART_PROFIT")
+OUTLINE(@"SEL$F5BB74E1")
+MERGE(@"SEL$2" >"SEL$1")
+OUTLINE(@"SEL$1")
+OUTLINE(@"SEL$2")
+FULL(@"SEL$72400A57" "PART"@"SEL$2")
+FULL(@"SEL$72400A57" "MV_Q9_PART_PROFIT"@"SEL$4BD53BE1")
+LEADING(@"SEL$72400A57" "PART"@"SEL$2" "MV_Q9_PART_PROFIT"@"SEL$4BD53BE1")
+USE_HASH(@"SEL$72400A57" "MV_Q9_PART_PROFIT"@"SEL$4BD53BE1")
+END_OUTLINE_DATA
+*/
+Predicate Information (identified by operation id):
+---------------------------------------------------
+2 - access("P_PARTKEY"="MV_Q9_PART_PROFIT"."L_PARTKEY")
+3 - filter("P_NAME" LIKE '%brown%')

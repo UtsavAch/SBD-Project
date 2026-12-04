@@ -1,0 +1,41 @@
+# tag:     c10_fixed
+# query:   Q6
+# time:    2026-12-04 18:07:47 UTC
+# command: dbms_xplan.display_cursor('2askyu3p023rq', ..., 'TYPICAL +OUTLINE +NOTE'), captured during a lab runh
+
+SQL_ID  2askyu3p023rq, child number 0
+-------------------------------------
+select sum(l_extendedprice * l_discount) as revenue from lineitem where
+l_shipdate >= date '1995-01-01' and l_shipdate < date '1995-01-01' +
+interval '1' year and l_discount between 0.02 - 0.01 and 0.02 + 0.01
+and l_quantity < 24
+Plan hash value: 1285374266
+------------------------------------------------------------------------------------------------
+| Id  | Operation                     | Name           | Rows  | Bytes | Cost (%CPU)| Time     |
+------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT              |                |       |       |  1590 (100)|          |
+|   1 |  SORT AGGREGATE               |                |     1 |    20 |            |          |
+|*  2 |   MAT_VIEW REWRITE ACCESS FULL| MV_Q6_DISCOUNT | 34997 |   683K|  1590   (1)| 00:00:01 |
+------------------------------------------------------------------------------------------------
+Outline Data
+-------------
+/*+
+BEGIN_OUTLINE_DATA
+IGNORE_OPTIM_EMBEDDED_HINTS
+OPTIMIZER_FEATURES_ENABLE('23.1.0')
+DB_VERSION('23.1.0')
+ALL_ROWS
+OUTLINE_LEAF(@"SEL$0B2C7F74")
+REWRITE(@"SEL$1BDD8368" "MV_Q6_DISCOUNT")
+OUTLINE(@"SEL$1BDD8368")
+REWRITE(@"SEL$1" "MV_Q6_DISCOUNT")
+OUTLINE(@"SEL$1")
+FULL(@"SEL$0B2C7F74" "MV_Q6_DISCOUNT"@"SEL$179E0789")
+END_OUTLINE_DATA
+*/
+Predicate Information (identified by operation id):
+---------------------------------------------------
+2 - filter(("MV_Q6_DISCOUNT"."L_DISCOUNT"<=.03 AND "MV_Q6_DISCOUNT"."L_QUANTITY"<24
+AND "MV_Q6_DISCOUNT"."L_SHIPDATE">=TO_DATE(' 1995-01-01 00:00:00', 'syyyy-mm-dd
+hh24:mi:ss') AND "MV_Q6_DISCOUNT"."L_SHIPDATE"<TO_DATE(' 1996-01-01 00:00:00',
+'syyyy-mm-dd hh24:mi:ss') AND "MV_Q6_DISCOUNT"."L_DISCOUNT">=.01))

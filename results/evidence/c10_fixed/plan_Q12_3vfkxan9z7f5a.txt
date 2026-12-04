@@ -1,0 +1,45 @@
+# tag:     c10_fixed
+# query:   Q12
+# time:    2026-12-04 18:07:47 UTC
+# command: dbms_xplan.display_cursor('3vfkxan9z7f5a', ..., 'TYPICAL +OUTLINE +NOTE'), captured during a lab runh
+
+SQL_ID  3vfkxan9z7f5a, child number 0
+-------------------------------------
+select l_shipmode, sum(case when o_orderpriority = '1-URGENT' or
+o_orderpriority = '2-HIGH' then 1 else 0 end) as high_line_count,
+sum(case when o_orderpriority <> '1-URGENT' and o_orderpriority <>
+'2-HIGH' then 1 else 0 end) as low_line_count from orders, lineitem
+where o_orderkey = l_orderkey and l_shipmode in ('RAIL', 'REG AIR') and
+l_commitdate < l_receiptdate and l_shipdate < l_commitdate and
+l_receiptdate >= date '1997-01-01' and l_receiptdate < date
+'1997-01-01' + interval '1' year group by l_shipmode order by l_shipmode
+Plan hash value: 1721285494
+-------------------------------------------------------------------------------------------------
+| Id  | Operation                     | Name            | Rows  | Bytes | Cost (%CPU)| Time     |
+-------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT              |                 |       |       |    26 (100)|          |
+|   1 |  SORT GROUP BY                |                 |     2 |    50 |    26   (4)| 00:00:01 |
+|*  2 |   MAT_VIEW REWRITE ACCESS FULL| MV_Q12_SHIPMODE |   729 | 18225 |    25   (0)| 00:00:01 |
+-------------------------------------------------------------------------------------------------
+Outline Data
+-------------
+/*+
+BEGIN_OUTLINE_DATA
+IGNORE_OPTIM_EMBEDDED_HINTS
+OPTIMIZER_FEATURES_ENABLE('23.1.0')
+DB_VERSION('23.1.0')
+ALL_ROWS
+OUTLINE_LEAF(@"SEL$70F2BCF9")
+REWRITE(@"SEL$007BDEE1" "MV_Q12_SHIPMODE")
+OUTLINE(@"SEL$007BDEE1")
+REWRITE(@"SEL$1" "MV_Q12_SHIPMODE")
+OUTLINE(@"SEL$1")
+FULL(@"SEL$70F2BCF9" "MV_Q12_SHIPMODE"@"SEL$60955FAB")
+END_OUTLINE_DATA
+*/
+Predicate Information (identified by operation id):
+---------------------------------------------------
+2 - filter(("MV_Q12_SHIPMODE"."L_RECEIPTDATE">=TO_DATE(' 1997-01-01 00:00:00',
+'syyyy-mm-dd hh24:mi:ss') AND "MV_Q12_SHIPMODE"."L_RECEIPTDATE"<TO_DATE(' 1998-01-01
+00:00:00', 'syyyy-mm-dd hh24:mi:ss') AND INTERNAL_FUNCTION("MV_Q12_SHIPMODE"."L_SHIPMODE"
+)))

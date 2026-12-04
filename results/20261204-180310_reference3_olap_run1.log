@@ -1,0 +1,132 @@
+
+
+
+
+
+Value OLAP for OLAP:OLAP_user is the same as existing value OLAP, no change made
+
+Value OLAP for OLAP:OLAP_pass is the same as existing value OLAP, no change made
+
+Value 1 for OLAP:total_querysets is the same as existing value 1, no change made
+
+Value 2 for OLAP:degree_of_parallel is the same as existing value 2, no change made
+
+Value false for OLAP:raise_query_error is the same as existing value false, no change made
+
+Value false for OLAP:verbose is the same as existing value false, no change made
+
+Value false for OLAP:refresh_on is the same as existing value false, no change made
+
+OLAP Driver Script
+Script loaded, Type "print script" to view
+
+Worker 1 created - WAIT IDLE
+
+1 Virtual Users Created
+
+Worker 1:RUNNING
+
+Worker 1:DBVersion:
+
+Worker 1:Verifying the scale factor of the existing schema...
+
+Worker 1:Executing Query 14 (1 of 22)
+
+Worker 1:query 14 completed in 0.364 seconds
+
+Worker 1:Executing Query 2 (2 of 22)
+
+Worker 1:query 2 completed in 0.087 seconds
+
+Worker 1:Executing Query 9 (3 of 22)
+
+Worker 1:query 9 completed in 0.878 seconds
+
+Worker 1:Executing Query 20 (4 of 22)
+
+Worker 1:query 20 completed in 0.329 seconds
+
+Worker 1:Executing Query 6 (5 of 22)
+
+Worker 1:query 6 completed in 0.217 seconds
+
+Worker 1:Executing Query 17 (6 of 22)
+
+Worker 1:query 17 completed in 0.251 seconds
+
+Worker 1:Executing Query 18 (7 of 22)
+
+Worker 1:query 18 completed in 0.837 seconds
+
+Worker 1:Executing Query 8 (8 of 22)
+
+Worker 1:query 8 completed in 0.37 seconds
+
+Worker 1:Executing Query 21 (9 of 22)
+
+Worker 1:query 21 completed in 1.054 seconds
+
+Worker 1:Executing Query 13 (10 of 22)
+
+Worker 1:query 13 completed in 0.525 seconds
+
+Worker 1:Executing Query 3 (11 of 22)
+
+Worker 1:query 3 completed in 0.917 seconds
+
+Worker 1:Executing Query 22 (12 of 22)
+
+Worker 1:query 22 completed in 0.072 seconds
+
+Worker 1:Executing Query 16 (13 of 22)
+
+Worker 1:query 16 completed in 0.263 seconds
+
+Worker 1:Executing Query 4 (14 of 22)
+
+Worker 1:query 4 completed in 0.423 seconds
+
+Worker 1:Executing Query 11 (15 of 22)
+
+Worker 1:query 11 completed in 0.089 seconds
+
+Worker 1:Executing Query 15 (16 of 22)
+
+Worker 1:query 15 completed in 0.24 seconds
+
+Worker 1:Executing Query 1 (17 of 22)
+
+Worker 1:query 1 completed in 1.368 seconds
+
+Worker 1:Executing Query 10 (18 of 22)
+
+Worker 1:query 10 completed in 0.572 seconds
+
+Worker 1:Executing Query 19 (19 of 22)
+
+Worker 1:query 19 completed in 0.402 seconds
+
+Worker 1:Executing Query 5 (20 of 22)
+
+Worker 1:query 5 completed in 0.828 seconds
+
+Worker 1:Executing Query 7 (21 of 22)
+
+Worker 1:query 7 completed in 0.367 seconds
+
+Worker 1:Executing Query 12 (22 of 22)
+
+Worker 1:query 12 completed in 0.51 seconds
+
+Worker 1:Completed 1 query set(s) in 11 seconds
+
+Worker 1:Geometric mean of query times returning rows (22) is 0.38238
+
+Worker 1:FINISHED SUCCESS
+
+ALL VIRTUAL USERS COMPLETE
+
+OLAP Driver Script
+vudestroy success
+
+LAB: RUN FINISHED

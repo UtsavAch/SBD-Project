@@ -1,0 +1,60 @@
+# tag:     c10_fixed
+# query:   Q3
+# time:    2026-12-04 18:07:51 UTC
+# command: dbms_xplan.display_cursor('1psxxhxxynpp4', ..., 'TYPICAL +OUTLINE +NOTE'), captured during a lab runh
+
+SQL_ID  1psxxhxxynpp4, child number 0
+-------------------------------------
+select * from (select l_orderkey, sum(l_extendedprice * (1 -
+l_discount)) as revenue, o_orderdate, o_shippriority from customer,
+orders, lineitem where c_mktsegment = 'HOUSEHOLD' and c_custkey =
+o_custkey and l_orderkey = o_orderkey and o_orderdate < date
+'1995-03-24' and l_shipdate > date '1995-03-24' group by l_orderkey,
+o_orderdate, o_shippriority order by revenue desc, o_orderdate) where
+rownum <= 10
+Plan hash value: 1787450868
+-------------------------------------------------------------------------------------------------------------
+| Id  | Operation                 | Name                    | Rows  | Bytes |TempSpc| Cost (%CPU)| Time     |
+-------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT          |                         |       |       |       | 44867 (100)|          |
+|*  1 |  COUNT STOPKEY            |                         |       |       |       |            |          |
+|   2 |   VIEW                    |                         |   496K|    13M|       | 44867   (1)| 00:00:02 |
+|*  3 |    SORT ORDER BY STOPKEY  |                         |   496K|    28M|    34M| 44867   (1)| 00:00:02 |
+|   4 |     HASH GROUP BY         |                         |   496K|    28M|    34M| 44867   (1)| 00:00:02 |
+|*  5 |      HASH JOIN            |                         |   496K|    28M|    10M| 23454   (1)| 00:00:01 |
+|*  6 |       HASH JOIN           |                         |   218K|  7911K|       |  7192   (1)| 00:00:01 |
+|*  7 |        TABLE ACCESS FULL  | CUSTOMER                | 30000 |   468K|       |   854   (1)| 00:00:01 |
+|*  8 |        TABLE ACCESS FULL  | ORDERS                  |   735K|    14M|       |  6336   (1)| 00:00:01 |
+|*  9 |       INDEX FAST FULL SCAN| LINEITEM_PK_SK_SHIP_IDX |  3203K|    70M|       | 10445   (1)| 00:00:01 |
+-------------------------------------------------------------------------------------------------------------
+Outline Data
+-------------
+/*+
+BEGIN_OUTLINE_DATA
+IGNORE_OPTIM_EMBEDDED_HINTS
+OPTIMIZER_FEATURES_ENABLE('23.1.0')
+DB_VERSION('23.1.0')
+ALL_ROWS
+OUTLINE_LEAF(@"SEL$2")
+OUTLINE_LEAF(@"SEL$1")
+NO_ACCESS(@"SEL$1" "from$_subquery$_001"@"SEL$1")
+FULL(@"SEL$2" "CUSTOMER"@"SEL$2")
+FULL(@"SEL$2" "ORDERS"@"SEL$2")
+INDEX_FFS(@"SEL$2" "LINEITEM"@"SEL$2" ("LINEITEM"."L_PARTKEY" "LINEITEM"."L_SUPPKEY"
+"LINEITEM"."L_SHIPDATE" "LINEITEM"."L_ORDERKEY" "LINEITEM"."L_QUANTITY" "LINEITEM"."L_EXTENDEDPRICE"
+"LINEITEM"."L_DISCOUNT"))
+LEADING(@"SEL$2" "CUSTOMER"@"SEL$2" "ORDERS"@"SEL$2" "LINEITEM"@"SEL$2")
+USE_HASH(@"SEL$2" "ORDERS"@"SEL$2")
+USE_HASH(@"SEL$2" "LINEITEM"@"SEL$2")
+USE_HASH_AGGREGATION(@"SEL$2" GROUP_BY)
+END_OUTLINE_DATA
+*/
+Predicate Information (identified by operation id):
+---------------------------------------------------
+1 - filter(ROWNUM<=10)
+3 - filter(ROWNUM<=10)
+5 - access("L_ORDERKEY"="O_ORDERKEY")
+6 - access("C_CUSTKEY"="O_CUSTKEY")
+7 - filter("C_MKTSEGMENT"='HOUSEHOLD')
+8 - filter("O_ORDERDATE"<TO_DATE(' 1995-03-24 00:00:00', 'syyyy-mm-dd hh24:mi:ss'))
+9 - filter("L_SHIPDATE">TO_DATE(' 1995-03-24 00:00:00', 'syyyy-mm-dd hh24:mi:ss'))

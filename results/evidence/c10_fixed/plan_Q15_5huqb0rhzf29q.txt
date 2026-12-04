@@ -1,6 +1,6 @@
 # tag:     c10_fixed
 # query:   Q15
-# time:    2026-12-04 17:49:28 UTC
+# time:    2026-12-04 18:07:47 UTC
 # command: dbms_xplan.display_cursor('5huqb0rhzf29q', ..., 'TYPICAL +OUTLINE +NOTE'), captured during a lab runh
 
 SQL_ID  5huqb0rhzf29q, child number 0
@@ -20,7 +20,7 @@ Plan hash value: 1369278209
 |*  5 |    VIEW                      | REVENUE0                | 10000 |   292K| 10450   (1)| 00:00:01 |
 |   6 |     WINDOW BUFFER            |                         | 10000 |   205K| 10450   (1)| 00:00:01 |
 |   7 |      HASH GROUP BY           |                         | 10000 |   205K| 10450   (1)| 00:00:01 |
-|*  8 |       INDEX FAST FULL SCAN   | LINEITEM_PK_SK_SHIP_IDX |   221K|  4535K| 10446   (1)| 00:00:01 |
+|*  8 |       INDEX FAST FULL SCAN   | LINEITEM_PK_SK_SHIP_IDX |   216K|  4437K| 10446   (1)| 00:00:01 |
 --------------------------------------------------------------------------------------------------------
 Outline Data
 -------------
@@ -47,5 +47,5 @@ Predicate Information (identified by operation id):
 4 - access("S_SUPPKEY"="SUPPLIER_NO")
 filter("S_SUPPKEY"="SUPPLIER_NO")
 5 - filter("TOTAL_REVENUE"="ITEM_1")
-8 - filter(("L_SHIPDATE">=TO_DATE(' 1997-06-01 00:00:00', 'syyyy-mm-dd hh24:mi:ss') AND
-"L_SHIPDATE"<TO_DATE(' 1997-09-01 00:00:00', 'syyyy-mm-dd hh24:mi:ss')))
+8 - filter(("L_SHIPDATE"<TO_DATE(' 1994-04-01 00:00:00', 'syyyy-mm-dd hh24:mi:ss') AND
+"L_SHIPDATE">=TO_DATE(' 1994-01-01 00:00:00', 'syyyy-mm-dd hh24:mi:ss')))

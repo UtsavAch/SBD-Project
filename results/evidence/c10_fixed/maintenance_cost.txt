@@ -1,10 +1,11 @@
+  total 5.0 s, média geométrica 0.10964 s
 
-SQL*Plus: Release 23.0.0.0.0 - Production on Fri Dec 4 17:50:25 2026
+SQL*Plus: Release 23.0.0.0.0 - Production on Fri Dec 4 18:08:07 2026
 Version 23.8.0.25.04
 
 Copyright (c) 1982, 2025, Oracle.  All rights reserved.
 
-Last Successful login time: Fri Dec 04 2026 17:49:30 +00:00
+Last Successful login time: Fri Dec 04 2026 18:07:48 +00:00
 
 Connected to:
 Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
@@ -19,52 +20,58 @@ LINEITEM_PK_SK_SHIP_IDX      INDEX		       304
 LINEITEM_SK_OK_DATES_IDX     INDEX		       248
 MV_Q18_SUMQTY_IDX	     INDEX			34
 LINEITEM		     TABLE		       808
+MV_Q10_CUST_RETURNS	     TABLE			80
+MV_Q12_SHIPMODE 	     TABLE			.7
+MV_Q14_PROMO		     TABLE			.2
 MV_Q18_ORDER_QTY	     TABLE			29
 MV_Q1_LINEITEM_AGG	     TABLE			.3
 MV_Q5_NATION_REVENUE	     TABLE			 6
+MV_Q6_DISCOUNT		     TABLE			46
+MV_Q7_NATION_PAIRS	     TABLE		       136
+MV_Q9_PART_PROFIT	     TABLE			96
 
-8 rows selected.
+14 rows selected.
 
-Elapsed: 00:00:00.12
+Elapsed: 00:00:00.08
 SQL> SQL> === 2. Complete refresh time of each MV
-SQL> 
+SQL>   2    3    4    5    6  
 PL/SQL procedure successfully completed.
 
-Elapsed: 00:00:02.23
-SQL> 
-PL/SQL procedure successfully completed.
-
-Elapsed: 00:00:22.68
-SQL> 
-PL/SQL procedure successfully completed.
-
-Elapsed: 00:00:04.44
+Elapsed: 00:02:06.83
 SQL>   2  
 MVIEW_NAME															 STALENESS	     LAST_REF  REFRESH_S
 -------------------------------------------------------------------------------------------------------------------------------- ------------------- -------- ----------
 MV_Q1_LINEITEM_AGG														 FRESH		     COMPLETE	  1.9872
-MV_Q18_ORDER_QTY														 FRESH		     COMPLETE	 22.9824
-MV_Q5_NATION_REVENUE														 FRESH		     COMPLETE	  5.0112
+MV_Q18_ORDER_QTY														 FRESH		     COMPLETE	 27.0432
+MV_Q5_NATION_REVENUE														 FRESH		     COMPLETE	  3.9744
+MV_Q6_DISCOUNT															 FRESH		     COMPLETE	 15.0336
+MV_Q7_NATION_PAIRS														 FRESH		     COMPLETE	 27.9936
+MV_Q9_PART_PROFIT														 FRESH		     COMPLETE	 26.0064
+MV_Q10_CUST_RETURNS														 FRESH		     COMPLETE	 20.9952
+MV_Q12_SHIPMODE 														 FRESH		     COMPLETE	  1.9872
+MV_Q14_PROMO															 FRESH		     COMPLETE	  1.0368
 
-Elapsed: 00:00:00.09
+9 rows selected.
+
+Elapsed: 00:00:00.08
 SQL> SQL> === 3. DML cost of the LINEITEM indexes (60,000-row insert into a copy)
 SQL> 
 Table created.
 
-Elapsed: 00:00:00.22
+Elapsed: 00:00:00.25
 SQL> 
 Table altered.
 
-Elapsed: 00:00:00.04
+Elapsed: 00:00:00.03
 SQL> 
 Table created.
 
-Elapsed: 00:00:02.19
+Elapsed: 00:00:00.19
 SQL> SQL> --- 3a. copy with PK only
 SQL> 
 60000 rows created.
 
-Elapsed: 00:00:00.25
+Elapsed: 00:00:00.23
 SQL> 
 Commit complete.
 
@@ -89,7 +96,7 @@ SQL> SQL> --- 3b. copy with PK + the 3 indexes of the fix
 SQL> 
 60000 rows created.
 
-Elapsed: 00:00:00.76
+Elapsed: 00:00:00.61
 SQL> 
 Commit complete.
 
@@ -97,7 +104,7 @@ Elapsed: 00:00:00.00
 SQL> SQL> 
 Table dropped.
 
-Elapsed: 00:00:00.16
+Elapsed: 00:00:00.87
 SQL> 
 Table dropped.
 

@@ -1,0 +1,50 @@
+# tag:     c10_fixed
+# query:   Q7
+# time:    2026-12-04 18:07:47 UTC
+# command: dbms_xplan.display_cursor('3m0c7g9a733w1', ..., 'TYPICAL +OUTLINE +NOTE'), captured during a lab runh
+
+SQL_ID  3m0c7g9a733w1, child number 0
+-------------------------------------
+select supp_nation, cust_nation, l_year, sum(volume) as revenue from (
+select n1.n_name as supp_nation, n2.n_name as cust_nation, extract(year
+from l_shipdate) as l_year, l_extendedprice * (1 - l_discount) as
+volume from supplier, lineitem, orders, customer, nation n1, nation n2
+where s_suppkey = l_suppkey and o_orderkey = l_orderkey and c_custkey =
+o_custkey and s_nationkey = n1.n_nationkey and c_nationkey =
+n2.n_nationkey and ( (n1.n_name = 'IRAQ' and n2.n_name = 'ROMANIA') or
+(n1.n_name = 'ROMANIA' and n2.n_name = 'IRAQ')) and l_shipdate between
+date '1995-01-01' and date '1996-12-31') shipping group by supp_nation,
+cust_nation, l_year order by supp_nation, cust_nation, l_year
+Plan hash value: 3921741646
+----------------------------------------------------------------------------------------------------
+| Id  | Operation                     | Name               | Rows  | Bytes | Cost (%CPU)| Time     |
+----------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT              |                    |       |       |  4520 (100)|          |
+|   1 |  SORT GROUP BY                |                    |  1250 | 83750 |  4520   (1)| 00:00:01 |
+|*  2 |   MAT_VIEW REWRITE ACCESS FULL| MV_Q7_NATION_PAIRS |  1405 | 94135 |  4519   (1)| 00:00:01 |
+----------------------------------------------------------------------------------------------------
+Outline Data
+-------------
+/*+
+BEGIN_OUTLINE_DATA
+IGNORE_OPTIM_EMBEDDED_HINTS
+OPTIMIZER_FEATURES_ENABLE('23.1.0')
+DB_VERSION('23.1.0')
+ALL_ROWS
+OUTLINE_LEAF(@"SEL$A7FAE620")
+REWRITE(@"SEL$F5BB74E1" "MV_Q7_NATION_PAIRS")
+OUTLINE(@"SEL$F5BB74E1")
+MERGE(@"SEL$2" >"SEL$1")
+OUTLINE(@"SEL$1")
+OUTLINE(@"SEL$2")
+FULL(@"SEL$A7FAE620" "MV_Q7_NATION_PAIRS"@"SEL$4BED2D62")
+END_OUTLINE_DATA
+*/
+Predicate Information (identified by operation id):
+---------------------------------------------------
+2 - filter(("MV_Q7_NATION_PAIRS"."L_SHIPDATE">=TO_DATE(' 1995-01-01 00:00:00',
+'syyyy-mm-dd hh24:mi:ss') AND "MV_Q7_NATION_PAIRS"."L_SHIPDATE"<=TO_DATE(' 1996-12-31
+00:00:00', 'syyyy-mm-dd hh24:mi:ss') AND (("MV_Q7_NATION_PAIRS"."SUPP_NATION"='IRAQ' AND
+"MV_Q7_NATION_PAIRS"."CUST_NATION"='ROMANIA') OR
+("MV_Q7_NATION_PAIRS"."SUPP_NATION"='ROMANIA' AND
+"MV_Q7_NATION_PAIRS"."CUST_NATION"='IRAQ'))))

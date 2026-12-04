@@ -1,0 +1,41 @@
+# tag:     c10_fixed
+# query:   Q14
+# time:    2026-12-04 18:07:47 UTC
+# command: dbms_xplan.display_cursor('1gacn203fqhjf', ..., 'TYPICAL +OUTLINE +NOTE'), captured during a lab runh
+
+SQL_ID  1gacn203fqhjf, child number 0
+-------------------------------------
+select 100.00 * sum(case when p_type like 'PROMO%' then l_extendedprice
+* (1 - l_discount) else 0 end) / sum(l_extendedprice * (1 -
+l_discount)) as promo_revenue from lineitem, part where l_partkey =
+p_partkey and l_shipdate >= date '1994-06-01' and l_shipdate < date
+'1994-06-01' + interval '1' month
+Plan hash value: 2329854704
+----------------------------------------------------------------------------------------------
+| Id  | Operation                     | Name         | Rows  | Bytes | Cost (%CPU)| Time     |
+----------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT              |              |       |       |     7 (100)|          |
+|   1 |  SORT AGGREGATE               |              |     1 |    24 |            |          |
+|*  2 |   MAT_VIEW REWRITE ACCESS FULL| MV_Q14_PROMO |    31 |   744 |     7   (0)| 00:00:01 |
+----------------------------------------------------------------------------------------------
+Outline Data
+-------------
+/*+
+BEGIN_OUTLINE_DATA
+IGNORE_OPTIM_EMBEDDED_HINTS
+OPTIMIZER_FEATURES_ENABLE('23.1.0')
+DB_VERSION('23.1.0')
+ALL_ROWS
+OUTLINE_LEAF(@"SEL$7001EE6B")
+REWRITE(@"SEL$20BDD4B6" "MV_Q14_PROMO")
+OUTLINE(@"SEL$20BDD4B6")
+REWRITE(@"SEL$1" "MV_Q14_PROMO")
+OUTLINE(@"SEL$1")
+FULL(@"SEL$7001EE6B" "MV_Q14_PROMO"@"SEL$FB8C1940")
+END_OUTLINE_DATA
+*/
+Predicate Information (identified by operation id):
+---------------------------------------------------
+2 - filter(("MV_Q14_PROMO"."L_SHIPDATE"<TO_DATE(' 1994-07-01 00:00:00',
+'syyyy-mm-dd hh24:mi:ss') AND "MV_Q14_PROMO"."L_SHIPDATE">=TO_DATE(' 1994-06-01
+00:00:00', 'syyyy-mm-dd hh24:mi:ss')))

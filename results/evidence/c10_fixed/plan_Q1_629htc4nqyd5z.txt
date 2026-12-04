@@ -1,0 +1,30 @@
+# tag:     c10_fixed
+# query:   Q1
+# time:    2026-12-04 18:07:47 UTC
+# command: dbms_xplan.display_cursor('629htc4nqyd5z', ..., 'TYPICAL +OUTLINE +NOTE'), captured during a lab runh
+
+SQL_ID  629htc4nqyd5z, child number 0
+-------------------------------------
+select l_orderkey, sum(l_quantity) as sum_qty, count(*) as cnt from
+tpch.lineitem group  by l_orderkey
+Plan hash value: 1773397105
+---------------------------------------------------------------------------------------
+| Id  | Operation          | Name     | Rows  | Bytes |TempSpc| Cost (%CPU)| Time     |
+---------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT   |          |       |       |       | 39597 (100)|          |
+|   1 |  HASH GROUP BY     |          |  1479K|    12M|   114M| 39597   (1)| 00:00:02 |
+|   2 |   TABLE ACCESS FULL| LINEITEM |  6002K|    51M|       | 27911   (1)| 00:00:02 |
+---------------------------------------------------------------------------------------
+Outline Data
+-------------
+/*+
+BEGIN_OUTLINE_DATA
+IGNORE_OPTIM_EMBEDDED_HINTS
+OPTIMIZER_FEATURES_ENABLE('23.1.0')
+DB_VERSION('23.1.0')
+ALL_ROWS
+OUTLINE_LEAF(@"SEL$1")
+FULL(@"SEL$1" "LINEITEM"@"SEL$1")
+USE_HASH_AGGREGATION(@"SEL$1" GROUP_BY)
+END_OUTLINE_DATA
+*/

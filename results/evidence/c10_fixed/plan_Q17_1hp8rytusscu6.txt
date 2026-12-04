@@ -1,0 +1,50 @@
+# tag:     c10_fixed
+# query:   Q17
+# time:    2026-12-04 18:07:46 UTC
+# command: dbms_xplan.display_cursor('1hp8rytusscu6', ..., 'TYPICAL +OUTLINE +NOTE'), captured during a lab runh
+
+SQL_ID  1hp8rytusscu6, child number 0
+-------------------------------------
+select sum(l_extendedprice) / 7.0 as avg_yearly from lineitem, part
+where p_partkey = l_partkey and p_brand = 'Brand#43' and p_container =
+'JUMBO BAG' and l_quantity < ( select 0.2 * avg(l_quantity) from
+lineitem where l_partkey = p_partkey)
+Plan hash value: 3929594393
+-------------------------------------------------------------------------------------------------
+| Id  | Operation             | Name                    | Rows  | Bytes | Cost (%CPU)| Time     |
+-------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT      |                         |       |       |  1460 (100)|          |
+|   1 |  SORT AGGREGATE       |                         |     1 |    13 |            |          |
+|   2 |   VIEW                | VW_WIF_1                |  5944 | 77272 |  1460   (1)| 00:00:01 |
+|   3 |    WINDOW SORT        |                         |  5944 |   237K|  1460   (1)| 00:00:01 |
+|   4 |     NESTED LOOPS      |                         |  5944 |   237K|  1459   (1)| 00:00:01 |
+|*  5 |      TABLE ACCESS FULL| PART                    |   200 |  5400 |  1059   (1)| 00:00:01 |
+|*  6 |      INDEX RANGE SCAN | LINEITEM_PK_SK_SHIP_IDX |    30 |   420 |     2   (0)| 00:00:01 |
+-------------------------------------------------------------------------------------------------
+Outline Data
+-------------
+/*+
+BEGIN_OUTLINE_DATA
+IGNORE_OPTIM_EMBEDDED_HINTS
+OPTIMIZER_FEATURES_ENABLE('23.1.0')
+DB_VERSION('23.1.0')
+ALL_ROWS
+OUTLINE_LEAF(@"SEL$C73EDB9E")
+OUTLINE_LEAF(@"SEL$C15DFC48")
+UNNEST(@"SEL$2")
+OUTLINE(@"SEL$D99A5D2D")
+OUTLINE(@"SEL$2")
+OUTLINE(@"SEL$1")
+NO_ACCESS(@"SEL$C15DFC48" "VW_WIF_1"@"SEL$D99A5D2D")
+FULL(@"SEL$C73EDB9E" "PART"@"SEL$1")
+INDEX(@"SEL$C73EDB9E" "LINEITEM"@"SEL$1" ("LINEITEM"."L_PARTKEY" "LINEITEM"."L_SUPPKEY"
+"LINEITEM"."L_SHIPDATE" "LINEITEM"."L_ORDERKEY" "LINEITEM"."L_QUANTITY"
+"LINEITEM"."L_EXTENDEDPRICE" "LINEITEM"."L_DISCOUNT"))
+LEADING(@"SEL$C73EDB9E" "PART"@"SEL$1" "LINEITEM"@"SEL$1")
+USE_NL(@"SEL$C73EDB9E" "LINEITEM"@"SEL$1")
+END_OUTLINE_DATA
+*/
+Predicate Information (identified by operation id):
+---------------------------------------------------
+5 - filter(("P_CONTAINER"='JUMBO BAG' AND "P_BRAND"='Brand#43'))
+6 - access("P_PARTKEY"="L_PARTKEY")

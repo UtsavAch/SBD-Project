@@ -108,6 +108,97 @@ create index tpch.lineitem_pk_sk_ship_idx
   on tpch.lineitem(l_partkey, l_suppkey, l_shipdate, l_orderkey, l_quantity, l_extendedprice, l_discount);
 
 ---------------------------------------------------------------------------------------------
+-- Round 2 (towards 50%).  After M1-M5 the power test was 6.69 s (-32%).  Remaining time was in
+-- queries that scan LINEITEM to return a tiny result, each with a random date window.
+-- Same idea as M1: aggregate MV grouped by the column of the random filter, so the window
+-- becomes a filter on the MV.  Every SUM expression is written exactly as in the query, so
+-- that Oracle can match it (query rewrite matches expressions, it does not re-derive them).
+---------------------------------------------------------------------------------------------
+
+-- M6  Q6 (forecasting revenue change): random year, discount band and quantity limit.
+--     All three filter columns are kept as grouping columns (~1.5M rows vs 6M, 46 MB).
+create materialized view tpch.mv_q6_discount
+  build immediate refresh complete on demand enable query rewrite
+as
+select l_shipdate, l_discount, l_quantity,
+       sum(l_extendedprice * l_discount)   as revenue,
+       count(l_extendedprice * l_discount) as cnt_rev,
+       count(*)                            as cnt
+from   tpch.lineitem
+group  by l_shipdate, l_discount, l_quantity;
+
+-- M7  Q7 (volume shipping): random pair of nations; the query groups by extract(year from
+--     l_shipdate), which Oracle derives from the l_shipdate grouping column of the MV.
+create materialized view tpch.mv_q7_nation_pairs
+  build immediate refresh complete on demand enable query rewrite
+as
+select n1.n_name as supp_nation, n2.n_name as cust_nation, l_shipdate,
+       sum(l_extendedprice * (1 - l_discount))   as volume,
+       count(l_extendedprice * (1 - l_discount)) as cnt_vol,
+       count(*)                                  as cnt
+from   tpch.supplier, tpch.lineitem, tpch.orders, tpch.customer, tpch.nation n1, tpch.nation n2
+where  s_suppkey = l_suppkey and o_orderkey = l_orderkey and c_custkey = o_custkey
+and    s_nationkey = n1.n_nationkey and c_nationkey = n2.n_nationkey
+group  by n1.n_name, n2.n_name, l_shipdate;
+
+-- M8  Q9 (product type profit): p_name like '%color%' cannot be precomputed, so PART is NOT in
+--     the MV: the MV keeps l_partkey and Oracle joins PART to it (query delta join) to apply the
+--     filter.  The other 4 joins and the profit expression are precomputed (1.6M rows, 96 MB).
+create materialized view tpch.mv_q9_part_profit
+  build immediate refresh complete on demand enable query rewrite
+as
+select l_partkey, n_name, extract(year from o_orderdate) as o_year,
+       sum(l_extendedprice * (1 - l_discount) - ps_supplycost * l_quantity)   as amount,
+       count(l_extendedprice * (1 - l_discount) - ps_supplycost * l_quantity) as cnt_amt,
+       count(*)                                                                as cnt
+from   tpch.supplier, tpch.lineitem, tpch.partsupp, tpch.orders, tpch.nation
+where  s_suppkey = l_suppkey and ps_suppkey = l_suppkey and ps_partkey = l_partkey
+and    o_orderkey = l_orderkey and s_nationkey = n_nationkey
+group  by l_partkey, n_name, extract(year from o_orderdate);
+
+-- M9  Q10 (returned item reporting): random quarter of o_orderdate, l_returnflag = 'R'.
+--     Narrow MV per (customer, order date, flag); CUSTOMER and NATION (wide text columns) are
+--     joined to it by Oracle, not stored in it (80 MB instead of several hundred).
+create materialized view tpch.mv_q10_cust_returns
+  build immediate refresh complete on demand enable query rewrite
+as
+select o_custkey, o_orderdate, l_returnflag,
+       sum(l_extendedprice * (1 - l_discount))   as revenue,
+       count(l_extendedprice * (1 - l_discount)) as cnt_rev,
+       count(*)                                  as cnt
+from   tpch.orders, tpch.lineitem
+where  l_orderkey = o_orderkey
+group  by o_custkey, o_orderdate, l_returnflag;
+
+-- M10 Q12 (shipping modes): the two fixed column-to-column predicates are inside the MV
+--     (they are identical in every run); random ship modes and receipt year are grouping
+--     columns (~18K rows, 0.7 MB).
+create materialized view tpch.mv_q12_shipmode
+  build immediate refresh complete on demand enable query rewrite
+as
+select l_shipmode, l_receiptdate,
+       sum(case when o_orderpriority = '1-URGENT' or o_orderpriority = '2-HIGH' then 1 else 0 end)   as high_line_count,
+       sum(case when o_orderpriority <> '1-URGENT' and o_orderpriority <> '2-HIGH' then 1 else 0 end) as low_line_count,
+       count(*)                                                                                     as cnt
+from   tpch.orders, tpch.lineitem
+where  o_orderkey = l_orderkey and l_commitdate < l_receiptdate and l_shipdate < l_commitdate
+group  by l_shipmode, l_receiptdate;
+
+-- M11 Q14 (promotion effect): random month of l_shipdate; one row per ship date (~2.5K rows).
+create materialized view tpch.mv_q14_promo
+  build immediate refresh complete on demand enable query rewrite
+as
+select l_shipdate,
+       sum(case when p_type like 'PROMO%' then l_extendedprice * (1 - l_discount) else 0 end)   as promo_rev,
+       sum(l_extendedprice * (1 - l_discount))                                                  as rev,
+       count(case when p_type like 'PROMO%' then l_extendedprice * (1 - l_discount) else 0 end) as cnt_promo,
+       count(l_extendedprice * (1 - l_discount))                                                as cnt_rev,
+       count(*)                                                                                 as cnt
+from   tpch.lineitem, tpch.part
+where  l_partkey = p_partkey
+group  by l_shipdate;
+
+---------------------------------------------------------------------------------------------
 -- Statistics on the new structures (the optimizer chooses rewrite and indexes by cost)
 ---------------------------------------------------------------------------------------------
 -- MV_Q18: explicit HISTOGRAM on sum_qty.  Order totals are bell-shaped, so without a histogram
@@ -120,6 +211,12 @@ begin
   dbms_stats.gather_table_stats('TPCH', 'MV_Q18_ORDER_QTY',     cascade => true,
         method_opt => 'FOR ALL COLUMNS SIZE AUTO FOR COLUMNS SUM_QTY SIZE 254');
   dbms_stats.gather_table_stats('TPCH', 'MV_Q5_NATION_REVENUE', cascade => true);
+  dbms_stats.gather_table_stats('TPCH', 'MV_Q6_DISCOUNT',       cascade => true);
+  dbms_stats.gather_table_stats('TPCH', 'MV_Q7_NATION_PAIRS',   cascade => true);
+  dbms_stats.gather_table_stats('TPCH', 'MV_Q9_PART_PROFIT',    cascade => true);
+  dbms_stats.gather_table_stats('TPCH', 'MV_Q10_CUST_RETURNS',  cascade => true);
+  dbms_stats.gather_table_stats('TPCH', 'MV_Q12_SHIPMODE',      cascade => true);
+  dbms_stats.gather_table_stats('TPCH', 'MV_Q14_PROMO',         cascade => true);
 end;
 /
 

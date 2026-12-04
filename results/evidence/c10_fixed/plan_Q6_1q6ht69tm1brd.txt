@@ -1,0 +1,34 @@
+# tag:     c10_fixed
+# query:   Q6
+# time:    2026-12-04 18:07:46 UTC
+# command: dbms_xplan.display_cursor('1q6ht69tm1brd', ..., 'TYPICAL +OUTLINE +NOTE'), captured during a lab runh
+
+SQL_ID  1q6ht69tm1brd, child number 0
+-------------------------------------
+select l_shipdate, l_discount, l_quantity,        sum(l_extendedprice *
+l_discount)   as revenue,        count(l_extendedprice * l_discount) as
+cnt_rev,        count(*)                            as cnt from
+tpch.lineitem group  by l_shipdate, l_discount, l_quantity
+Plan hash value: 4258781841
+---------------------------------------------------------------------------------------------------------
+| Id  | Operation             | Name                    | Rows  | Bytes |TempSpc| Cost (%CPU)| Time     |
+---------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT      |                         |       |       |       | 26002 (100)|          |
+|   1 |  HASH GROUP BY        |                         |   694K|    13M|   183M| 26002   (1)| 00:00:02 |
+|   2 |   INDEX FAST FULL SCAN| LINEITEM_PK_SK_SHIP_IDX |  6002K|   114M|       | 10440   (1)| 00:00:01 |
+---------------------------------------------------------------------------------------------------------
+Outline Data
+-------------
+/*+
+BEGIN_OUTLINE_DATA
+IGNORE_OPTIM_EMBEDDED_HINTS
+OPTIMIZER_FEATURES_ENABLE('23.1.0')
+DB_VERSION('23.1.0')
+ALL_ROWS
+OUTLINE_LEAF(@"SEL$1")
+INDEX_FFS(@"SEL$1" "LINEITEM"@"SEL$1" ("LINEITEM"."L_PARTKEY" "LINEITEM"."L_SUPPKEY"
+"LINEITEM"."L_SHIPDATE" "LINEITEM"."L_ORDERKEY" "LINEITEM"."L_QUANTITY"
+"LINEITEM"."L_EXTENDEDPRICE" "LINEITEM"."L_DISCOUNT"))
+USE_HASH_AGGREGATION(@"SEL$1" GROUP_BY)
+END_OUTLINE_DATA
+*/

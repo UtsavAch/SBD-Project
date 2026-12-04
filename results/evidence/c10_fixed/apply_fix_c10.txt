@@ -1,34 +1,58 @@
 Materialized view created.
 
-Elapsed: 00:00:02.58
+Elapsed: 00:00:02.51
 
 Materialized view created.
 
-Elapsed: 00:00:02.18
+Elapsed: 00:00:02.36
 
 Index created.
 
-Elapsed: 00:00:00.62
+Elapsed: 00:00:00.64
 
 Materialized view created.
 
-Elapsed: 00:00:02.30
+Elapsed: 00:00:03.12
 
 Index created.
 
-Elapsed: 00:00:05.14
+Elapsed: 00:00:05.98
 
 Index created.
 
-Elapsed: 00:00:05.72
+Elapsed: 00:00:05.81
 
 Index created.
 
-Elapsed: 00:00:06.95
+Elapsed: 00:00:06.46
+
+Materialized view created.
+
+Elapsed: 00:00:04.19
+
+Materialized view created.
+
+Elapsed: 00:00:08.46
+
+Materialized view created.
+
+Elapsed: 00:00:09.80
+
+Materialized view created.
+
+Elapsed: 00:00:06.14
+
+Materialized view created.
+
+Elapsed: 00:00:01.98
+
+Materialized view created.
+
+Elapsed: 00:00:01.83
 
 PL/SQL procedure successfully completed.
 
-Elapsed: 00:00:02.33
+Elapsed: 00:00:05.92
 
 MVIEW_NAME
 --------------------------------------------------------------------------------
@@ -44,7 +68,37 @@ MV_Q5_NATION_REVENUE
 FRESH		    VALID		Y
 
 
-Elapsed: 00:00:00.03
+MVIEW_NAME
+--------------------------------------------------------------------------------
+STALENESS	    COMPILE_STATE	R
+------------------- ------------------- -
+MV_Q6_DISCOUNT
+FRESH		    VALID		Y
+
+MV_Q7_NATION_PAIRS
+FRESH		    VALID		Y
+
+MV_Q9_PART_PROFIT
+FRESH		    VALID		Y
+
+
+MVIEW_NAME
+--------------------------------------------------------------------------------
+STALENESS	    COMPILE_STATE	R
+------------------- ------------------- -
+MV_Q10_CUST_RETURNS
+FRESH		    VALID		Y
+
+MV_Q12_SHIPMODE
+FRESH		    VALID		Y
+
+MV_Q14_PROMO
+FRESH		    VALID		Y
+
+
+9 rows selected.
+
+Elapsed: 00:00:00.04
 
 SEGMENT_NAME
 --------------------------------------------------------------------------------
@@ -58,6 +112,20 @@ INDEX			  304
 
 LINEITEM_SK_OK_DATES_IDX
 INDEX			  248
+
+
+SEGMENT_NAME
+--------------------------------------------------------------------------------
+SEGMENT_TYPE		   MB
+------------------ ----------
+MV_Q10_CUST_RETURNS
+TABLE			   80
+
+MV_Q12_SHIPMODE
+TABLE			   .7
+
+MV_Q14_PROMO
+TABLE			   .2
 
 
 SEGMENT_NAME
@@ -81,8 +149,22 @@ SEGMENT_TYPE		   MB
 MV_Q5_NATION_REVENUE
 TABLE			    6
 
+MV_Q6_DISCOUNT
+TABLE			   46
 
-7 rows selected.
+MV_Q7_NATION_PAIRS
+TABLE			  136
 
-Elapsed: 00:00:00.09
+
+SEGMENT_NAME
+--------------------------------------------------------------------------------
+SEGMENT_TYPE		   MB
+------------------ ----------
+MV_Q9_PART_PROFIT
+TABLE			   96
+
+
+13 rows selected.
+
+Elapsed: 00:00:00.11
 fix_c10.sql aplicado.

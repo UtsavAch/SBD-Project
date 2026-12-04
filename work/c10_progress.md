@@ -1,68 +1,91 @@
 # C10: The report that never ends (progress notes)
 
-## Result (success criterion: total power-test time at least 30% below the baseline)
+## Final result (success criterion: total at least 30% below the baseline; 50% is excellent)
 
 Both series ran on a **clean database** (reset → `lab arm c10` → runs), back to back on 2026-12-04.
+Fix: `work/fix_c10.sql` (final version, 14 structures).
 
 | Phase | n | Totals per run (s), sum of the 22 query times | Mean | SD | 95% CI (t=2.776) | Geomean (mean of runs) |
 |---|---|---|---|---|---|---|
-| reference2 | 5 | 10.20, 9.89, 9.51, 10.10, 9.80 | **9.90** | 0.27 | ±0.34 | **0.3375** |
-| fixed2 | 5 | 8.48, 6.30, 6.15, 6.70, 5.81 | **6.69** | 1.05 | ±1.30 | **0.1784** |
-| change | | | **−32.4%** | | | **−47.1%** |
+| reference3 | 5 | 10.96, 10.14, 9.89, 9.71, 9.70 | **10.08** | 0.53 | ±0.65 | **0.3469** |
+| fixed3 | 5 | 4.81, 3.94, 3.89, 4.42, 3.83 | **4.18** | 0.43 | ±0.53 | **0.0913** |
+| change | | | **−58.6%** | | | **−73.7%** |
 
-- First `reference` series (2026-12-03): mean 10.21 s, geomean 0.356. reference2 agrees with it, so the baseline is reproducible.
-- Run 1 of `fixed2` (8.48 s) was the first run after the structures were built (cold). Runs 2 to 5: mean 6.24 s (−37%).
-- `lab summary c10` rounds the totals to whole seconds. Use the sum of the per-query times from `results_olap.csv` (or the .json files).
-- Config of every run: 1 VU, 1 query set, DOP 2 (no effect: Oracle Free has no parallel execution, see below).
+- 50% threshold = 5.04 s. The mean (4.18) **and every single fixed run** (max 4.81) are below it. Even the upper end of the 95% CI (4.71 s) is −53%.
+- The baselines agree: reference (2026-12-03) 10.21 s, reference2 9.90 s, reference3 10.08 s.
+- `lab summary c10` rounds totals to whole seconds, so use the sum of the per-query times from `results_olap.csv` (or the .json files).
+- Config of every run: 1 VU, 1 query set, DOP 2 (no effect: no parallel execution in Oracle Free).
 
-Other labels in `results_olap.csv` (keep them, do not use them for the result):
-- `diag`: plan-capture runs.
-- `dev`, `dev2`, `dev3`: test runs while designing the fix.
-- `fixed`: first fixed series. The Q18 MV was **not used** (no histogram, see M2), so Q18 took 1.95 s and the total was 8.07 s (−18%). Fixed by adding the histogram; this is the reason for `fixed2`.
+### History of the series (all kept in `results_olap.csv`)
+| Label | What | Mean total | vs its baseline |
+|---|---|---|---|
+| reference | first baseline | 10.21 | n/a |
+| fixed | round 1, Q18 MV **not used** (no histogram) | 8.07 | −18% (vs reference2) |
+| reference2 → fixed2 | round 1 (M1–M5) | 9.90 → 6.69 | −32.4% |
+| reference3 → fixed3 | round 2 (M1–M11), **final** | 10.08 → 4.18 | **−58.6%** |
+| diag, dev, dev2–dev5 | plan captures / design tests | n/a | do not use |
 
 ## Diagnosis (evidence: `results/evidence/c10_reference/plan_Q*.txt`)
-
 - All top queries do `TABLE ACCESS FULL` on LINEITEM (6M rows, 808 MB, ~102K blocks). Q18 and Q21 read it twice.
-- Full scans of LINEITEM are **direct path reads**: about 102K physical reads on every execution (autotrace), even when the query is repeated.
-- The **LINEITEM PK is (L_LINENUMBER, L_ORDERKEY)**, so no index starts with `l_orderkey`. Every join on the order key must scan.
-- `v$option`: **Parallel execution = FALSE** (the DOP 2 setting of the runs has no effect). Available: Partitioning, MV rewrite, Bitmap indexes, Basic and Advanced compression, In-Memory.
+- Full scans of LINEITEM are **direct path reads**: ~102K physical reads on every execution, even when the query is repeated.
+- **LINEITEM PK = (L_LINENUMBER, L_ORDERKEY)**, so no index starts with `l_orderkey`.
+- `v$option`: **Parallel execution = FALSE**. Available: Partitioning, MV rewrite, Bitmap indexes, compression, In-Memory.
+- Most queries scan millions of rows to return a few rows, and their random parameters are mostly **date windows** or a few low-cardinality values (nation, region, ship mode, discount).
 
-## Measures (`work/fix_c10.sql`)
+## Measures (`work/fix_c10.sql`), query time reference3 → fixed3
 
-| # | Structure | For | Why (from the plan) | Query before → after (ref2 → fixed2) |
+| # | Structure | For | Idea | Before → after (s) |
 |---|---|---|---|---|
-| M1 | MV `MV_Q1_LINEITEM_AGG` grouped by (l_shipdate, flag, status), query rewrite | Q1 | Full scan of 6M rows, filter keeps ~95%, 4-row result. An index cannot help. Grouping by date makes the MV work for the random date of every run. | Q1 1.341 → 0.005 s |
-| M2 | MV `MV_Q18_ORDER_QTY` (sum(l_quantity) per order) + index (sum_qty, l_orderkey) + **histogram on sum_qty** | Q18 | Subquery groups 6M rows into 1.5M orders to keep only a handful. MV = 1.5M pre-grouped rows. | Q18 0.775 → 0.060 s |
-| M3 | Join MV `MV_Q5_NATION_REVENUE` (o_orderdate, n_name, r_name) | Q5 | 6-table join, full scans, grouped into 25 nations. Region and year change every run, so they are kept as columns. | Q5 0.773 → 0.047 s |
-| M4 | Indexes `LINEITEM_SK_OK_DATES_IDX` (l_suppkey, l_orderkey, commit, receipt) and `LINEITEM_OK_SK_DATES_IDX` (l_orderkey, l_suppkey, commit, receipt) | Q21 | The plan did a MERGE JOIN CARTESIAN of NATION × 3M line items, then a second full scan. Now: nation → ~400 suppliers → index range scan; EXISTS/NOT EXISTS answered from the second index. | Q21 1.016 → 0.799 s (direct test 1.03 → 0.5) |
-| M5 | Index `LINEITEM_PK_SK_SHIP_IDX` (l_partkey, l_suppkey, l_shipdate, l_orderkey, l_quantity, l_extendedprice, l_discount) | Q9 (+Q17, Q19, Q8, Q3, Q20) | Q9 filter `p_name like '%x%'` cannot use an index, but a narrow covering index on LINEITEM is cheaper to read. `l_shipdate` is included for Q20. | Q9 0.753 → 0.735; **Q17 0.230 → 0.017; Q19 0.380 → 0.083; Q8 0.351 → 0.122; Q3 0.654 → 0.383** |
+| M1 | MV `MV_Q1_LINEITEM_AGG` (l_shipdate, flag, status) | Q1 | 95% of rows qualify, so an index is useless; pre-aggregate per day, random date = filter on MV | 1.332 → 0.004 |
+| M2 | MV `MV_Q18_ORDER_QTY` + index (sum_qty, l_orderkey) + **histogram on sum_qty** | Q18 | sum(l_quantity) per order precomputed | 0.821 → 0.070 |
+| M3 | MV `MV_Q5_NATION_REVENUE` (o_orderdate, n_name, r_name) | Q5 | 6-table join precomputed per day and nation | 0.716 → 0.057 |
+| M4 | 2 indexes (l_suppkey, l_orderkey, dates), (l_orderkey, l_suppkey, dates) | Q21 | start from the nation's ~400 suppliers (no cartesian); EXISTS checks from the index | 1.035 → 0.836 |
+| M5 | Index (l_partkey, l_suppkey, l_shipdate, l_orderkey, l_quantity, l_extendedprice, l_discount) | Q17, Q19, Q8, Q3, Q20 | covering index for joins on l_partkey | Q17 0.255 → 0.018, Q19 0.395 → 0.085, Q8 0.357 → 0.125, Q3 0.684 → 0.398 |
+| M6 | MV `MV_Q6_DISCOUNT` (l_shipdate, l_discount, l_quantity) | Q6 | all 3 random filters are grouping columns | 0.211 → 0.078 |
+| M7 | MV `MV_Q7_NATION_PAIRS` (supp nation, cust nation, l_shipdate) | Q7 | year derived from l_shipdate | 0.376 → 0.122 |
+| M8 | MV `MV_Q9_PART_PROFIT` (l_partkey, n_name, year), PART **not** in the MV | Q9 | Oracle joins PART to the MV to apply `p_name like '%x%'` | 0.792 → 0.195 |
+| M9 | MV `MV_Q10_CUST_RETURNS` (o_custkey, o_orderdate, l_returnflag) | Q10 | narrow MV; CUSTOMER/NATION text columns joined by Oracle | 0.531 → 0.128 |
+| M10 | MV `MV_Q12_SHIPMODE` (l_shipmode, l_receiptdate), fixed predicates inside | Q12 | the two CASE sums written exactly as in the query | 0.412 → 0.005 |
+| M11 | MV `MV_Q14_PROMO` (l_shipdate) | Q14 | promo and total revenue per day | 0.284 → 0.004 |
 
-Side effects seen (fixed2 vs ref2): Q6 +0.08 s and Q14 +0.18 s. Both switched to an INDEX FAST FULL SCAN of M5, which uses the buffer cache and is slower here than a direct-path table scan, even with fewer blocks. Q10 +0.28 s with an unchanged plan (still full scans). The invisible-index test showed the same slowdown with the indexes hidden, so it is not caused by M4/M5.
+Plans in `results/evidence/c10_fixed/plan_Q*.txt`: query rewrite is used by **Q1, Q5, Q6, Q7, Q9, Q10, Q12, Q14, Q18**.
+
+Not improved / side effects (fixed3 vs reference3):
+- Q13 +2% (no LINEITEM, `o_comment not like '%w1%w2%'` with random words): nothing to precompute.
+- Q20 +41% (0.30 → 0.43), Q2/Q11/Q15/Q16 +10–40% (small absolute values). Possible causes: nested loops through M5 with PART estimated at 1 row (Q20), and buffer cache pressure (more segments share the 1.1 GB cache; in a power test each query runs once, so its blocks are often not in the cache).
 
 ### Measures tested and rejected
-- **Basic compression of LINEITEM** (`alter table ... move online row store compress basic`): 102,917 → 68,141 blocks (−34%), but no gain in the power test (dev3: 6.1 to 7.8 s vs dev2: 6.3 to 6.9 s). The database is CPU-bound, and decompression costs CPU.
-- **Plain index on LINEITEM(l_orderkey)**: replaced by `LINEITEM_OK_SK_DATES_IDX` (same leading column).
-- **Narrow Q9 index without l_shipdate**: made **Q20 +124%** (nested loops with one table access per row, PART estimated at 1 row) and made the optimizer drop the Q18 MV. Hence l_shipdate in M5 and the Q18 MV index.
+- **Basic compression of LINEITEM**: −34% blocks, no gain (CPU-bound; decompression costs CPU).
+- **Plain index on LINEITEM(l_orderkey)**: replaced by the M4 index with the same leading column.
+- **Narrow Q9 index without l_shipdate**: Q20 +124% and the optimizer dropped the Q18 MV.
 - **Parallel query**: not available in Oracle Free.
 
 ## Maintenance cost (`results/evidence/c10_fixed/maintenance_cost.txt`, `apply_fix_c10.txt`)
 
-| Structure | Size (MB) | Build (s) | Complete refresh (s) |
-|---|---|---|---|
-| MV_Q1_LINEITEM_AGG | 0.3 | 2.6 | 2.0 |
-| MV_Q18_ORDER_QTY + MV_Q18_SUMQTY_IDX | 29 + 34 | 2.2 + 0.6 | 23.0 (atomic refresh = DELETE + INSERT of 1.5M rows, with the index maintained) |
-| MV_Q5_NATION_REVENUE | 6 | 2.3 | 5.0 |
-| LINEITEM_SK_OK_DATES_IDX | 248 | 5.1 | n/a |
-| LINEITEM_OK_SK_DATES_IDX | 248 | 5.7 | n/a |
-| LINEITEM_PK_SK_SHIP_IDX | 304 | 7.0 | n/a |
-| **Total** | **~870 MB** (LINEITEM itself: 808 MB) | **~36 s** (whole script) | |
+| Structure | Size (MB) | Build (s) |
+|---|---|---|
+| MV_Q1_LINEITEM_AGG | 0.3 | 2.5 |
+| MV_Q18_ORDER_QTY + MV_Q18_SUMQTY_IDX | 29 + 34 | 2.4 + 0.6 |
+| MV_Q5_NATION_REVENUE | 6 | 3.1 |
+| LINEITEM_SK_OK_DATES_IDX | 248 | 6.0 |
+| LINEITEM_OK_SK_DATES_IDX | 248 | 5.8 |
+| LINEITEM_PK_SK_SHIP_IDX | 304 | 6.5 |
+| MV_Q6_DISCOUNT | 46 | 4.2 |
+| MV_Q7_NATION_PAIRS | 136 | 8.5 |
+| MV_Q9_PART_PROFIT | 96 | 9.8 |
+| MV_Q10_CUST_RETURNS | 80 | 6.1 |
+| MV_Q12_SHIPMODE | 0.7 | 2.0 |
+| MV_Q14_PROMO | 0.2 | 1.8 |
+| **Total** | **~1,230 MB** (1.5× LINEITEM's 808 MB; user data is still far below the 12 GB limit) | **~65 s** (+ ~6 s statistics) |
 
-- **DML cost of the 3 LINEITEM indexes**: inserting 60,000 rows (1% of LINEITEM) into a copy of LINEITEM took 0.25 s with only the PK and 0.76 s with the 3 indexes (**≈3×**). This is optimistic, because the copy's indexes were small.
-- **MV freshness**: `REFRESH COMPLETE ON DEMAND` + `query_rewrite_integrity = ENFORCED`. After any change to the base tables, the MVs are STALE and Oracle stops using them (answers stay correct, speed goes back to baseline) until `dbms_mview.refresh`. This is acceptable for a replica refreshed by a batch; otherwise use FAST refresh with MV logs (extra cost on every DML).
+- **Complete refresh of all 9 MVs: 127 s** (Q7 28 s, Q18 27 s, Q9 26 s, Q10 21 s, Q6 15 s; the others under 5 s). An atomic complete refresh = DELETE + INSERT, so it is slower than the build.
+- **DML cost of the 3 LINEITEM indexes**: inserting 60,000 rows (1% of LINEITEM) into a copy took 0.23 s with only the PK and 0.87 s with the 3 indexes (**≈3.8×**).
+- **Freshness**: `REFRESH COMPLETE ON DEMAND` + `query_rewrite_integrity = ENFORCED`. After any change to the base tables, the MVs are STALE and Oracle stops using them: answers stay correct but performance goes back to the baseline until the next refresh (~2 min). This is acceptable for a replica refreshed by a nightly batch. For fresher data, use FAST refresh with MV logs (extra cost on every insert).
 
 ## Methodology notes (worth a paragraph in the report)
-- **sql_id changes every run**: HammerDB fills the TPC-H parameters with random values, so the text changes and so does the sql_id. Identify queries by their text and compare plans by **plan hash value**.
-- The TPCH cursors leave the shared pool soon after the run, so `@plan` afterwards says "cannot be found". The plans were captured *during* a diag run with `work/catch_plans.sql` (polling V$SQL from one session) and split with `work/c10/split_plans.py`.
-- Query rewrite is **cost-based**. A new index can make the optimizer stop using an MV (it happened twice with Q18). Always check the plans of all 22 queries after each change, not only the target query.
-- Direct per-query tests: `work/c10/timeq.sh` (autotrace: time, consistent gets, access paths).
-- Run-to-run noise on this laptop is ±10–20% per query. Only compare series measured back to back on a clean database.
+- **sql_id changes every run** (HammerDB randomises the parameters). Identify queries by text and compare plans by **plan hash value**.
+- TPCH cursors leave the shared pool quickly. Plans were captured *during* a diag run with `work/catch_plans.sql` and split with `work/c10/split_plans.py`.
+- **Query rewrite is cost-based.** New indexes made the optimizer drop the Q18 MV twice; the cause was a cardinality misestimate (no histogram). Check the plans of all 22 queries after every change.
+- **MV design rule used here**: group by the column of each random filter (dates, nation, ship mode, discount...), keep tables with unpredictable filters (PART for `like '%x%'`) or wide text columns (CUSTOMER) out of the MV and let Oracle join them, and write every aggregate expression exactly as in the query.
+- Run-to-run noise is ±10–20% per query, so only compare series measured back to back on a clean database.
+- Tools: `work/c10/timeq.sh` (time and gets for single queries), `work/c10/maintenance_cost.sql`.

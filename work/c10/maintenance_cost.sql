@@ -14,9 +14,12 @@ where  segment_name like 'MV_Q%' or segment_name like 'LINEITEM_%_IDX' or segmen
 order  by segment_type, segment_name;
 
 prompt === 2. Complete refresh time of each MV
-exec dbms_mview.refresh('MV_Q1_LINEITEM_AGG',   'C')
-exec dbms_mview.refresh('MV_Q18_ORDER_QTY',     'C')
-exec dbms_mview.refresh('MV_Q5_NATION_REVENUE', 'C')
+begin
+  for m in (select mview_name from user_mviews order by mview_name) loop
+    dbms_mview.refresh(m.mview_name, 'C');
+  end loop;
+end;
+/
 select mview_name, staleness, last_refresh_type, round(last_refresh_end_time - last_refresh_date, 6)*86400 as refresh_s
 from user_mviews;
 

@@ -1,0 +1,48 @@
+# tag:     c10_fixed
+# query:   Q12
+# time:    2026-12-04 18:07:46 UTC
+# command: dbms_xplan.display_cursor('4u82ym6cd1d69', ..., 'TYPICAL +OUTLINE +NOTE'), captured during a lab runh
+
+SQL_ID  4u82ym6cd1d69, child number 0
+-------------------------------------
+select l_shipmode, l_receiptdate,        sum(case when o_orderpriority
+= '1-URGENT' or o_orderpriority = '2-HIGH' then 1 else 0 end)   as
+high_line_count,        sum(case when o_orderpriority <> '1-URGENT' and
+o_orderpriority <> '2-HIGH' then 1 else 0 end) as low_line_count,
+count(*)
+as cnt from   tpch.orders, tpch.lineitem where
+o_orderkey = l_orderkey and l_commitdate < l_receiptdate and l_shipdate
+< l_commitdate group  by l_shipmode, l_receiptdate
+Plan hash value: 955224448
+----------------------------------------------------------------------------------------
+| Id  | Operation           | Name     | Rows  | Bytes |TempSpc| Cost (%CPU)| Time     |
+----------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT    |          |       |       |       | 48719 (100)|          |
+|   1 |  HASH GROUP BY      |          | 12632 |   777K|   116M| 48719   (1)| 00:00:02 |
+|*  2 |   HASH JOIN         |          |  1521K|    91M|    48M| 40496   (1)| 00:00:02 |
+|   3 |    TABLE ACCESS FULL| ORDERS   |  1500K|    31M|       |  6336   (1)| 00:00:01 |
+|*  4 |    TABLE ACCESS FULL| LINEITEM |  1521K|    59M|       | 27930   (1)| 00:00:02 |
+----------------------------------------------------------------------------------------
+Outline Data
+-------------
+/*+
+BEGIN_OUTLINE_DATA
+IGNORE_OPTIM_EMBEDDED_HINTS
+OPTIMIZER_FEATURES_ENABLE('23.1.0')
+DB_VERSION('23.1.0')
+ALL_ROWS
+OUTLINE_LEAF(@"SEL$1")
+FULL(@"SEL$1" "ORDERS"@"SEL$1")
+FULL(@"SEL$1" "LINEITEM"@"SEL$1")
+LEADING(@"SEL$1" "ORDERS"@"SEL$1" "LINEITEM"@"SEL$1")
+USE_HASH(@"SEL$1" "LINEITEM"@"SEL$1")
+USE_HASH_AGGREGATION(@"SEL$1" GROUP_BY)
+END_OUTLINE_DATA
+*/
+Predicate Information (identified by operation id):
+---------------------------------------------------
+2 - access("O_ORDERKEY"="L_ORDERKEY")
+4 - filter(("L_SHIPDATE"<"L_COMMITDATE" AND "L_COMMITDATE"<"L_RECEIPTDATE"))
+Note
+-----
+- this is an adaptive plan

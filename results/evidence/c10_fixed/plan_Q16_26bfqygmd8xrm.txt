@@ -1,0 +1,68 @@
+# tag:     c10_fixed
+# query:   Q16
+# time:    2026-12-04 18:07:51 UTC
+# command: dbms_xplan.display_cursor('26bfqygmd8xrm', ..., 'TYPICAL +OUTLINE +NOTE'), captured during a lab runh
+
+SQL_ID  26bfqygmd8xrm, child number 0
+-------------------------------------
+select p_brand, p_type, p_size, count(distinct ps_suppkey) as
+supplier_cnt from partsupp, part where p_partkey = ps_partkey and
+p_brand <> 'Brand#34' and p_type not like 'MEDIUM PLATED%' and p_size
+in (17, 10, 23, 42, 16, 19, 21, 36) and ps_suppkey not in ( select
+s_suppkey from supplier where s_comment like '%Customer%Complaints%')
+group by p_brand, p_type, p_size order by supplier_cnt desc, p_brand,
+p_type, p_size
+Plan hash value: 299067451
+--------------------------------------------------------------------------------------------------
+| Id  | Operation                  | Name        | Rows  | Bytes |TempSpc| Cost (%CPU)| Time     |
+--------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT           |             |       |       |       |  6632 (100)|          |
+|   1 |  SORT ORDER BY             |             | 15000 |   585K|  5864K|  6632   (1)| 00:00:01 |
+|   2 |   HASH GROUP BY            |             | 15000 |   585K|  5864K|  6632   (1)| 00:00:01 |
+|   3 |    VIEW                    | VM_NWVW_1   |   114K|  4485K|       |  5603   (1)| 00:00:01 |
+|   4 |     HASH GROUP BY          |             |   114K|    13M|    14M|  5603   (1)| 00:00:01 |
+|*  5 |      HASH JOIN RIGHT ANTI  |             |   114K|    13M|       |  2541   (1)| 00:00:01 |
+|*  6 |       TABLE ACCESS FULL    | SUPPLIER    |   500 | 34500 |       |    68   (0)| 00:00:01 |
+|*  7 |       HASH JOIN            |             |   120K|  5901K|    16M|  2473   (1)| 00:00:01 |
+|   8 |        INDEX FAST FULL SCAN| PARTSUPP_PK |   800K|  7031K|       |   540   (1)| 00:00:01 |
+|*  9 |        TABLE ACCESS FULL   | PART        | 30515 |  1221K|       |  1059   (1)| 00:00:01 |
+--------------------------------------------------------------------------------------------------
+Outline Data
+-------------
+/*+
+BEGIN_OUTLINE_DATA
+IGNORE_OPTIM_EMBEDDED_HINTS
+OPTIMIZER_FEATURES_ENABLE('23.1.0')
+DB_VERSION('23.1.0')
+ALL_ROWS
+OUTLINE_LEAF(@"SEL$A7604BCB")
+MERGE(@"SEL$5B2FBA14" >"SEL$C33C846D")
+OUTLINE_LEAF(@"SEL$E9BED4B4")
+OUTLINE(@"SEL$921C3F0D")
+OUTLINE(@"SEL$5B2FBA14")
+UNNEST(@"SEL$2")
+OUTLINE(@"SEL$C33C846D")
+OUTLINE(@"SEL$5771D262")
+TRANSFORM_DISTINCT_AGG(@"SEL$1")
+OUTLINE(@"SEL$2")
+OUTLINE(@"SEL$1")
+NO_ACCESS(@"SEL$E9BED4B4" "VM_NWVW_1"@"SEL$E9BED4B4")
+USE_HASH_AGGREGATION(@"SEL$E9BED4B4" GROUP_BY)
+INDEX_FFS(@"SEL$A7604BCB" "PARTSUPP"@"SEL$1" ("PARTSUPP"."PS_PARTKEY"
+"PARTSUPP"."PS_SUPPKEY"))
+FULL(@"SEL$A7604BCB" "PART"@"SEL$1")
+FULL(@"SEL$A7604BCB" "SUPPLIER"@"SEL$2")
+LEADING(@"SEL$A7604BCB" "PARTSUPP"@"SEL$1" "PART"@"SEL$1" "SUPPLIER"@"SEL$2")
+USE_HASH(@"SEL$A7604BCB" "PART"@"SEL$1")
+USE_HASH(@"SEL$A7604BCB" "SUPPLIER"@"SEL$2")
+SWAP_JOIN_INPUTS(@"SEL$A7604BCB" "SUPPLIER"@"SEL$2")
+USE_HASH_AGGREGATION(@"SEL$A7604BCB" GROUP_BY)
+END_OUTLINE_DATA
+*/
+Predicate Information (identified by operation id):
+---------------------------------------------------
+5 - access("PS_SUPPKEY"="S_SUPPKEY")
+6 - filter("S_COMMENT" LIKE '%Customer%Complaints%')
+7 - access("P_PARTKEY"="PS_PARTKEY")
+9 - filter((INTERNAL_FUNCTION("P_SIZE") AND "P_BRAND"<>'Brand#34' AND "P_TYPE" NOT
+LIKE 'MEDIUM PLATED%'))

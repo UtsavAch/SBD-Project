@@ -1,0 +1,106 @@
+
+SQL*Plus: Release 23.0.0.0.0 - Production on Fri Dec 4 17:50:25 2026
+Version 23.8.0.25.04
+
+Copyright (c) 1982, 2025, Oracle.  All rights reserved.
+
+Last Successful login time: Fri Dec 04 2026 17:49:30 +00:00
+
+Connected to:
+Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0
+
+SQL> SQL> SQL> SQL> SQL> SQL> SQL> SQL> SQL> SQL> === 1. Size of the structures
+SQL>   2    3    4  
+SEGMENT_NAME		     SEGMENT_TYPE		MB
+---------------------------- ------------------ ----------
+LINEITEM_OK_SK_DATES_IDX     INDEX		       248
+LINEITEM_PK_SK_SHIP_IDX      INDEX		       304
+LINEITEM_SK_OK_DATES_IDX     INDEX		       248
+MV_Q18_SUMQTY_IDX	     INDEX			34
+LINEITEM		     TABLE		       808
+MV_Q18_ORDER_QTY	     TABLE			29
+MV_Q1_LINEITEM_AGG	     TABLE			.3
+MV_Q5_NATION_REVENUE	     TABLE			 6
+
+8 rows selected.
+
+Elapsed: 00:00:00.12
+SQL> SQL> === 2. Complete refresh time of each MV
+SQL> 
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:02.23
+SQL> 
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:22.68
+SQL> 
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:04.44
+SQL>   2  
+MVIEW_NAME															 STALENESS	     LAST_REF  REFRESH_S
+-------------------------------------------------------------------------------------------------------------------------------- ------------------- -------- ----------
+MV_Q1_LINEITEM_AGG														 FRESH		     COMPLETE	  1.9872
+MV_Q18_ORDER_QTY														 FRESH		     COMPLETE	 22.9824
+MV_Q5_NATION_REVENUE														 FRESH		     COMPLETE	  5.0112
+
+Elapsed: 00:00:00.09
+SQL> SQL> === 3. DML cost of the LINEITEM indexes (60,000-row insert into a copy)
+SQL> 
+Table created.
+
+Elapsed: 00:00:00.22
+SQL> 
+Table altered.
+
+Elapsed: 00:00:00.04
+SQL> 
+Table created.
+
+Elapsed: 00:00:02.19
+SQL> SQL> --- 3a. copy with PK only
+SQL> 
+60000 rows created.
+
+Elapsed: 00:00:00.25
+SQL> 
+Commit complete.
+
+Elapsed: 00:00:00.00
+SQL> 
+Table truncated.
+
+Elapsed: 00:00:00.05
+SQL> SQL> 
+Index created.
+
+Elapsed: 00:00:00.01
+SQL> 
+Index created.
+
+Elapsed: 00:00:00.00
+SQL> 
+Index created.
+
+Elapsed: 00:00:00.00
+SQL> SQL> --- 3b. copy with PK + the 3 indexes of the fix
+SQL> 
+60000 rows created.
+
+Elapsed: 00:00:00.76
+SQL> 
+Commit complete.
+
+Elapsed: 00:00:00.00
+SQL> SQL> 
+Table dropped.
+
+Elapsed: 00:00:00.16
+SQL> 
+Table dropped.
+
+Elapsed: 00:00:00.02
+SQL> Disconnected from Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0
