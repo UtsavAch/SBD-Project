@@ -1,0 +1,47 @@
+# tag:     c10_fixed
+# query:   Q4
+# time:    2026-12-04 17:49:27 UTC
+# command: dbms_xplan.display_cursor('05burzzbuh660', ..., 'TYPICAL +OUTLINE +NOTE'), captured during a lab runh
+
+SQL_ID  05burzzbuh660, child number 0
+-------------------------------------
+select o_orderpriority, count(*) as order_count from orders where
+o_orderdate >= date '1993-05-01' and o_orderdate < date '1993-05-01' +
+interval '3' month and exists ( select * from lineitem where l_orderkey
+= o_orderkey and l_commitdate < l_receiptdate) group by o_orderpriority
+order by o_orderpriority
+Plan hash value: 957297703
+-----------------------------------------------------------------------------------------------------------
+| Id  | Operation              | Name                     | Rows  | Bytes |TempSpc| Cost (%CPU)| Time     |
+-----------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT       |                          |       |       |       | 19795 (100)|          |
+|   1 |  SORT GROUP BY         |                          |     5 |   260 |       | 19795   (1)| 00:00:01 |
+|*  2 |   HASH JOIN SEMI       |                          | 58028 |  2946K|  2384K| 19793   (1)| 00:00:01 |
+|*  3 |    TABLE ACCESS FULL   | ORDERS                   | 58028 |  1700K|       |  6336   (1)| 00:00:01 |
+|*  4 |    INDEX FAST FULL SCAN| LINEITEM_OK_SK_DATES_IDX |  3042K|    63M|       |  8443   (1)| 00:00:01 |
+-----------------------------------------------------------------------------------------------------------
+Outline Data
+-------------
+/*+
+BEGIN_OUTLINE_DATA
+IGNORE_OPTIM_EMBEDDED_HINTS
+OPTIMIZER_FEATURES_ENABLE('23.1.0')
+DB_VERSION('23.1.0')
+ALL_ROWS
+OUTLINE_LEAF(@"SEL$5DA710D3")
+UNNEST(@"SEL$2")
+OUTLINE(@"SEL$1")
+OUTLINE(@"SEL$2")
+FULL(@"SEL$5DA710D3" "ORDERS"@"SEL$1")
+INDEX_FFS(@"SEL$5DA710D3" "LINEITEM"@"SEL$2" ("LINEITEM"."L_ORDERKEY" "LINEITEM"."L_SUPPKEY"
+"LINEITEM"."L_COMMITDATE" "LINEITEM"."L_RECEIPTDATE"))
+LEADING(@"SEL$5DA710D3" "ORDERS"@"SEL$1" "LINEITEM"@"SEL$2")
+USE_HASH(@"SEL$5DA710D3" "LINEITEM"@"SEL$2")
+END_OUTLINE_DATA
+*/
+Predicate Information (identified by operation id):
+---------------------------------------------------
+2 - access("L_ORDERKEY"="O_ORDERKEY")
+3 - filter(("O_ORDERDATE"<TO_DATE(' 1993-08-01 00:00:00', 'syyyy-mm-dd hh24:mi:ss') AND
+"O_ORDERDATE">=TO_DATE(' 1993-05-01 00:00:00', 'syyyy-mm-dd hh24:mi:ss')))
+4 - filter("L_COMMITDATE"<"L_RECEIPTDATE")

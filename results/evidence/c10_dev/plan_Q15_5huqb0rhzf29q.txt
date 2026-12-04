@@ -1,0 +1,50 @@
+# tag:     c10_dev
+# query:   Q15
+# time:    2026-12-04 17:33:04 UTC
+# command: dbms_xplan.display_cursor('5huqb0rhzf29q', ..., 'TYPICAL +OUTLINE +NOTE'), captured during a lab runh
+
+SQL_ID  5huqb0rhzf29q, child number 0
+-------------------------------------
+select s_suppkey, s_name, s_address, s_phone, total_revenue from
+supplier, revenue0 where s_suppkey = supplier_no and total_revenue = (
+select max(total_revenue) from revenue0) order by s_suppkey
+Plan hash value: 2984680458
+--------------------------------------------------------------------------------------------
+| Id  | Operation                    | Name        | Rows  | Bytes | Cost (%CPU)| Time     |
+--------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT             |             |       |       | 28123 (100)|          |
+|   1 |  MERGE JOIN                  |             | 10000 |   996K| 28123   (1)| 00:00:02 |
+|   2 |   TABLE ACCESS BY INDEX ROWID| SUPPLIER    | 10000 |   703K|   210   (0)| 00:00:01 |
+|   3 |    INDEX FULL SCAN           | SUPPLIER_PK | 10000 |       |    21   (0)| 00:00:01 |
+|*  4 |   SORT JOIN                  |             | 10000 |   292K| 27913   (1)| 00:00:02 |
+|*  5 |    VIEW                      | REVENUE0    | 10000 |   292K| 27912   (1)| 00:00:02 |
+|   6 |     WINDOW BUFFER            |             | 10000 |   205K| 27912   (1)| 00:00:02 |
+|   7 |      HASH GROUP BY           |             | 10000 |   205K| 27912   (1)| 00:00:02 |
+|*  8 |       TABLE ACCESS FULL      | LINEITEM    |   221K|  4535K| 27908   (1)| 00:00:02 |
+--------------------------------------------------------------------------------------------
+Outline Data
+-------------
+/*+
+BEGIN_OUTLINE_DATA
+IGNORE_OPTIM_EMBEDDED_HINTS
+OPTIMIZER_FEATURES_ENABLE('23.1.0')
+DB_VERSION('23.1.0')
+ALL_ROWS
+OUTLINE_LEAF(@"SEL$2")
+OUTLINE_LEAF(@"SEL$1")
+INDEX(@"SEL$1" "SUPPLIER"@"SEL$1" ("SUPPLIER"."S_SUPPKEY"))
+NO_ACCESS(@"SEL$1" "REVENUE0"@"SEL$1")
+LEADING(@"SEL$1" "SUPPLIER"@"SEL$1" "REVENUE0"@"SEL$1")
+USE_MERGE(@"SEL$1" "REVENUE0"@"SEL$1")
+FULL(@"SEL$2" "LINEITEM"@"SEL$2")
+USE_HASH_AGGREGATION(@"SEL$2" GROUP_BY)
+END_OUTLINE_DATA
+*/
+Predicate Information (identified by operation id):
+---------------------------------------------------
+4 - access("S_SUPPKEY"="SUPPLIER_NO")
+filter("S_SUPPKEY"="SUPPLIER_NO")
+5 - filter("TOTAL_REVENUE"="ITEM_1")
+8 - filter(("L_SHIPDATE">=TO_DATE(' 1996-06-01 00:00:00', 'syyyy-mm-dd
+hh24:mi:ss') AND "L_SHIPDATE"<TO_DATE(' 1996-09-01 00:00:00', 'syyyy-mm-dd
+hh24:mi:ss')))

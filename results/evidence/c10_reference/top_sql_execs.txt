@@ -1,0 +1,24 @@
+# tag:     c10_reference
+# time:    2026-12-03 22:19:05 UTC
+# command: @top_sql execs
+
+SQL> 
+SQL_ID		     PHV      EXECS	  ELA_S       CPU_S  ELA_MS_EXEC  CPU_MS_EXEC  GETS_EXEC  ROWS_EXEC SQL_TEXT
+------------- ---------- ---------- ----------- ----------- ------------ ------------ ---------- ---------- ------------------------------------------------------------------------------------------
+0sbbcuruzd66f 2239883476       6815	    0.1 	0.1	   0.015	0.013	       3	0.8 select /*+ rule */ bucket_cnt, row_cnt, cache_cnt, null_cnt, timestamp#, sample_size, mini
+acmvv4fhdc9zh  813480514       2189	    0.1 	0.1	   0.033	0.033	       4	1.0 select obj#,type#,ctime,mtime,stime, status, dataobj#, flags, oid$, spare1, spare2, spare3
+53saa2zkr6wc3 3038981986       1947	    0.0 	0.0	   0.011	0.011	       4	1.1 select intcol#,nvl(pos#,0),col#,nvl(spare1,0) from ccol$ where con#=:1
+04kug40zbu4dm 4006480256       1528	    0.1 	0.1	   0.046	0.045	      14	0.0 select policy#, action# from aud_object_opt$ where object# = :1 and type = 2
+dkpbcdcp1bwpb 2013599597       1528	    0.0 	0.0	   0.016	0.016	       1	0.0 select policy#, action#, intcol# from sys.aud_objcol_opt$		where object# = :1
+0yn07bvqs30qj  866645418       1361	    0.0 	0.0	   0.018	0.018	       3	1.0 select pctfree_stg, pctused_stg, size_stg,initial_stg, next_stg, minext_stg, maxext_stg, m
+0gwaa0289rasu  299250003       1348	    0.0 	0.0	   0.018	0.018	       6	1.9 select /*+ rule */ pos#,intcol#,col#,spare1,bo#,spare2,spare3 from icol$ where obj#=:1
+87gaftwrm2h68 1072382624       1199	    0.0 	0.0	   0.017	0.018	       3	0.9 select o.owner#,o.name,o.namespace,o.remoteowner,o.linkname,o.subname from obj$ o where o.
+bcrs02p63dr3w  956951527       1107	    0.1 	0.1	   0.125	0.124	       2	0.0 SELECT idx_objn, nvl(idx_objd, 0) FROM vecsys.vector$index WHERE JSON_VALUE(idx_params, '$
+f6rzrh96swb4h 1388734953       1068	    0.0 	0.0	   0.020	0.021	       0	1.0 SELECT :B1
+2sxqgx5hx76qr 3312420081	937	    0.0 	0.0	   0.036	0.037	       2       14.6 select /*+ rule */ bucket, endpoint, col#, epvalue, epvalue_raw, ep_repeat_count, endpoint
+ajyuz252n1fu6 3765558045	936	    0.1 	0.1	   0.061	0.056	       4       15.4 select name,intcol#,segcol#,type#,length,nvl(precision#,0),decode(type#,2,nvl(scale,-127/*
+9tgj4g8y4rwy8 3755742892	936	    0.0 	0.0	   0.028	0.027	       3	1.0 select type#,blocks,extents,minexts,maxexts,extsize,extpct,user#,iniexts,NVL(lists,65535),
+121ffmrc95v7g 2007068531	833	    0.2 	0.2	   0.192	0.186	       7	1.6 select i.obj#,i.ts#,i.file#,i.block#,i.intcols,i.type#,i.flags,i.property,i.pctfree$,i.ini
+5u7g54s63p4ts 1946477951	823	    0.0 	0.0	   0.015	0.016	       2	1.0 select toid from type$ where package_obj#=:1 and typ_name=:2
+SQL> Disconnected from Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0

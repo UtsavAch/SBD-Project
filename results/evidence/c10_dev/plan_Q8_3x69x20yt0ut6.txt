@@ -1,0 +1,88 @@
+# tag:     c10_dev
+# query:   Q8
+# time:    2026-12-04 17:33:03 UTC
+# command: dbms_xplan.display_cursor('3x69x20yt0ut6', ..., 'TYPICAL +OUTLINE +NOTE'), captured during a lab runh
+
+SQL_ID  3x69x20yt0ut6, child number 0
+-------------------------------------
+select o_year, sum(case when nation = 'BRAZIL' then volume else 0 end)
+/ sum(volume) as mkt_share from ( select extract(year from o_orderdate)
+as o_year, l_extendedprice * (1 - l_discount) as volume, n2.n_name as
+nation from part, supplier, lineitem, orders, customer, nation n1,
+nation n2, region where p_partkey = l_partkey and s_suppkey = l_suppkey
+and l_orderkey = o_orderkey and o_custkey = c_custkey and c_nationkey =
+n1.n_nationkey and n1.n_regionkey = r_regionkey and r_name = 'AMERICA'
+and s_nationkey = n2.n_nationkey and o_orderdate between date
+'1995-01-01' and date '1996-12-31' and p_type = 'LARGE POLISHED TIN')
+all_nations group by o_year order by o_year
+Plan hash value: 1986809380
+--------------------------------------------------------------------------------------------------------
+| Id  | Operation                 | Name               | Rows  | Bytes |TempSpc| Cost (%CPU)| Time     |
+--------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT          |                    |       |       |       | 11783 (100)|          |
+|   1 |  SORT GROUP BY            |                    |   732 |   106K|       | 11783   (1)| 00:00:01 |
+|*  2 |   HASH JOIN               |                    |  2447 |   356K|       | 11782   (1)| 00:00:01 |
+|   3 |    TABLE ACCESS FULL      | NATION             |    25 |   725 |       |     3   (0)| 00:00:01 |
+|*  4 |    HASH JOIN              |                    |  2447 |   286K|       | 11779   (1)| 00:00:01 |
+|*  5 |     HASH JOIN             |                    |  2447 |   270K|       | 11711   (1)| 00:00:01 |
+|*  6 |      TABLE ACCESS FULL    | REGION             |     1 |    29 |       |     3   (0)| 00:00:01 |
+|*  7 |      HASH JOIN            |                    | 12236 |  1003K|       | 11708   (1)| 00:00:01 |
+|   8 |       TABLE ACCESS FULL   | NATION             |    25 |   150 |       |     3   (0)| 00:00:01 |
+|*  9 |       HASH JOIN           |                    | 12236 |   932K|       | 11705   (1)| 00:00:01 |
+|* 10 |        HASH JOIN          |                    | 12236 |   836K|  2440K| 10851   (1)| 00:00:01 |
+|  11 |         NESTED LOOPS      |                    | 39625 |  1973K|       |  3725   (1)| 00:00:01 |
+|* 12 |          TABLE ACCESS FULL| PART               |  1333 | 35991 |       |  1058   (1)| 00:00:01 |
+|* 13 |          INDEX RANGE SCAN | LINEITEM_Q9_PK_IDX |    30 |   720 |       |     2   (0)| 00:00:01 |
+|* 14 |         TABLE ACCESS FULL | ORDERS             |   456K|  8474K|       |  6336   (1)| 00:00:01 |
+|  15 |        TABLE ACCESS FULL  | CUSTOMER           |   150K|  1171K|       |   854   (1)| 00:00:01 |
+|  16 |     TABLE ACCESS FULL     | SUPPLIER           | 10000 | 70000 |       |    68   (0)| 00:00:01 |
+--------------------------------------------------------------------------------------------------------
+Outline Data
+-------------
+/*+
+BEGIN_OUTLINE_DATA
+IGNORE_OPTIM_EMBEDDED_HINTS
+OPTIMIZER_FEATURES_ENABLE('23.1.0')
+DB_VERSION('23.1.0')
+ALL_ROWS
+OUTLINE_LEAF(@"SEL$F5BB74E1")
+MERGE(@"SEL$2" >"SEL$1")
+OUTLINE(@"SEL$1")
+OUTLINE(@"SEL$2")
+FULL(@"SEL$F5BB74E1" "PART"@"SEL$2")
+INDEX(@"SEL$F5BB74E1" "LINEITEM"@"SEL$2" ("LINEITEM"."L_PARTKEY" "LINEITEM"."L_SUPPKEY"
+"LINEITEM"."L_ORDERKEY" "LINEITEM"."L_QUANTITY" "LINEITEM"."L_EXTENDEDPRICE"
+"LINEITEM"."L_DISCOUNT"))
+FULL(@"SEL$F5BB74E1" "ORDERS"@"SEL$2")
+FULL(@"SEL$F5BB74E1" "CUSTOMER"@"SEL$2")
+FULL(@"SEL$F5BB74E1" "N1"@"SEL$2")
+FULL(@"SEL$F5BB74E1" "REGION"@"SEL$2")
+FULL(@"SEL$F5BB74E1" "SUPPLIER"@"SEL$2")
+FULL(@"SEL$F5BB74E1" "N2"@"SEL$2")
+LEADING(@"SEL$F5BB74E1" "PART"@"SEL$2" "LINEITEM"@"SEL$2" "ORDERS"@"SEL$2" "CUSTOMER"@"SEL$2"
+"N1"@"SEL$2" "REGION"@"SEL$2" "SUPPLIER"@"SEL$2" "N2"@"SEL$2")
+USE_NL(@"SEL$F5BB74E1" "LINEITEM"@"SEL$2")
+USE_HASH(@"SEL$F5BB74E1" "ORDERS"@"SEL$2")
+USE_HASH(@"SEL$F5BB74E1" "CUSTOMER"@"SEL$2")
+USE_HASH(@"SEL$F5BB74E1" "N1"@"SEL$2")
+USE_HASH(@"SEL$F5BB74E1" "REGION"@"SEL$2")
+USE_HASH(@"SEL$F5BB74E1" "SUPPLIER"@"SEL$2")
+USE_HASH(@"SEL$F5BB74E1" "N2"@"SEL$2")
+SWAP_JOIN_INPUTS(@"SEL$F5BB74E1" "N1"@"SEL$2")
+SWAP_JOIN_INPUTS(@"SEL$F5BB74E1" "REGION"@"SEL$2")
+SWAP_JOIN_INPUTS(@"SEL$F5BB74E1" "N2"@"SEL$2")
+END_OUTLINE_DATA
+*/
+Predicate Information (identified by operation id):
+---------------------------------------------------
+2 - access("S_NATIONKEY"="N2"."N_NATIONKEY")
+4 - access("S_SUPPKEY"="L_SUPPKEY")
+5 - access("N1"."N_REGIONKEY"="R_REGIONKEY")
+6 - filter("R_NAME"='AMERICA')
+7 - access("C_NATIONKEY"="N1"."N_NATIONKEY")
+9 - access("O_CUSTKEY"="C_CUSTKEY")
+10 - access("L_ORDERKEY"="O_ORDERKEY")
+12 - filter("P_TYPE"='LARGE POLISHED TIN')
+13 - access("P_PARTKEY"="L_PARTKEY")
+14 - filter(("O_ORDERDATE">=TO_DATE(' 1995-01-01 00:00:00', 'syyyy-mm-dd hh24:mi:ss') AND
+"O_ORDERDATE"<=TO_DATE(' 1996-12-31 00:00:00', 'syyyy-mm-dd hh24:mi:ss')))

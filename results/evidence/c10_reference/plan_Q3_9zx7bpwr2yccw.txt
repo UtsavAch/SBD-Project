@@ -1,0 +1,69 @@
+# tag:     c10_reference
+# query:   Q3
+# time:    2026-12-03 22:46:55 UTC
+# command: dbms_xplan.display_cursor('9zx7bpwr2yccw', ..., 'TYPICAL +OUTLINE +NOTE'), captured during lab runh --label diag
+
+SQL_ID  9zx7bpwr2yccw, child number 0
+-------------------------------------
+select * from (select l_orderkey, sum(l_extendedprice * (1 -
+l_discount)) as revenue, o_orderdate, o_shippriority from customer,
+orders, lineitem where c_mktsegment = 'FURNITURE' and c_custkey =
+o_custkey and l_orderkey = o_orderkey and o_orderdate < date
+'1995-03-02' and l_shipdate > date '1995-03-02' group by l_orderkey,
+o_orderdate, o_shippriority order by revenue desc, o_orderdate) where
+rownum <= 10
+Plan hash value: 1655364669
+----------------------------------------------------------------------------------------------
+| Id  | Operation                | Name      | Rows  | Bytes |TempSpc| Cost (%CPU)| Time     |
+----------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT         |           |       |       |       | 56777 (100)|          |
+|*  1 |  COUNT STOPKEY           |           |       |       |       |            |          |
+|   2 |   VIEW                   |           |   493K|    13M|       | 56777   (1)| 00:00:03 |
+|*  3 |    SORT ORDER BY STOPKEY |           |   493K|    19M|    26M| 56777   (1)| 00:00:03 |
+|   4 |     HASH GROUP BY        |           |   493K|    19M|    26M| 56777   (1)| 00:00:03 |
+|*  5 |      HASH JOIN           |           |   493K|    19M|   108M| 40811   (1)| 00:00:02 |
+|*  6 |       TABLE ACCESS FULL  | LINEITEM  |  3255K|    71M|       | 27909   (1)| 00:00:02 |
+|   7 |       VIEW               | VW_GBF_11 |   214K|  3986K|       |  7192   (1)| 00:00:01 |
+|*  8 |        HASH JOIN         |           |   214K|  7763K|       |  7192   (1)| 00:00:01 |
+|*  9 |         TABLE ACCESS FULL| CUSTOMER  | 30000 |   468K|       |   854   (1)| 00:00:01 |
+|* 10 |         TABLE ACCESS FULL| ORDERS    |   721K|    14M|       |  6336   (1)| 00:00:01 |
+----------------------------------------------------------------------------------------------
+Outline Data
+-------------
+/*+
+BEGIN_OUTLINE_DATA
+IGNORE_OPTIM_EMBEDDED_HINTS
+OPTIMIZER_FEATURES_ENABLE('23.1.0')
+DB_VERSION('23.1.0')
+ALL_ROWS
+OUTLINE_LEAF(@"SEL$F63C9713")
+ELIM_GROUPBY(@"SEL$0792CB2E")
+OUTLINE_LEAF(@"SEL$AC243ED6")
+PLACE_GROUP_BY(@"SEL$2" ( "CUSTOMER"@"SEL$2"   "ORDERS"@"SEL$2" ) 11)
+OUTLINE_LEAF(@"SEL$1")
+OUTLINE(@"SEL$0792CB2E")
+ELIM_GROUPBY(@"SEL$9EF770E5")
+OUTLINE(@"SEL$2")
+OUTLINE(@"SEL$9EF770E5")
+OUTLINE(@"SEL$43BDAC76")
+NO_ACCESS(@"SEL$1" "from$_subquery$_001"@"SEL$1")
+FULL(@"SEL$AC243ED6" "LINEITEM"@"SEL$2")
+NO_ACCESS(@"SEL$AC243ED6" "VW_GBF_11"@"SEL$43BDAC76")
+LEADING(@"SEL$AC243ED6" "LINEITEM"@"SEL$2" "VW_GBF_11"@"SEL$43BDAC76")
+USE_HASH(@"SEL$AC243ED6" "VW_GBF_11"@"SEL$43BDAC76")
+USE_HASH_AGGREGATION(@"SEL$AC243ED6" GROUP_BY)
+FULL(@"SEL$F63C9713" "CUSTOMER"@"SEL$2")
+FULL(@"SEL$F63C9713" "ORDERS"@"SEL$2")
+LEADING(@"SEL$F63C9713" "CUSTOMER"@"SEL$2" "ORDERS"@"SEL$2")
+USE_HASH(@"SEL$F63C9713" "ORDERS"@"SEL$2")
+END_OUTLINE_DATA
+*/
+Predicate Information (identified by operation id):
+---------------------------------------------------
+1 - filter(ROWNUM<=10)
+3 - filter(ROWNUM<=10)
+5 - access("L_ORDERKEY"="ITEM_1")
+6 - filter("L_SHIPDATE">TO_DATE(' 1995-03-02 00:00:00', 'syyyy-mm-dd hh24:mi:ss'))
+8 - access("C_CUSTKEY"="O_CUSTKEY")
+9 - filter("C_MKTSEGMENT"='FURNITURE')
+10 - filter("O_ORDERDATE"<TO_DATE(' 1995-03-02 00:00:00', 'syyyy-mm-dd hh24:mi:ss'))

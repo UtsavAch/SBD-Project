@@ -1,0 +1,50 @@
+# tag:     c10_fixed
+# query:   Q12
+# time:    2026-12-04 17:49:27 UTC
+# command: dbms_xplan.display_cursor('3m06jdtx6s3j3', ..., 'TYPICAL +OUTLINE +NOTE'), captured during a lab runh
+
+SQL_ID  3m06jdtx6s3j3, child number 0
+-------------------------------------
+select l_shipmode, sum(case when o_orderpriority = '1-URGENT' or
+o_orderpriority = '2-HIGH' then 1 else 0 end) as high_line_count,
+sum(case when o_orderpriority <> '1-URGENT' and o_orderpriority <>
+'2-HIGH' then 1 else 0 end) as low_line_count from orders, lineitem
+where o_orderkey = l_orderkey and l_shipmode in ('TRUCK', 'MAIL') and
+l_commitdate < l_receiptdate and l_shipdate < l_commitdate and
+l_receiptdate >= date '1994-01-01' and l_receiptdate < date
+'1994-01-01' + interval '1' year group by l_shipmode order by l_shipmode
+Plan hash value: 3782958474
+--------------------------------------------------------------------------------
+| Id  | Operation           | Name     | Rows  | Bytes | Cost (%CPU)| Time     |
+--------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT    |          |       |       | 34272 (100)|          |
+|   1 |  SORT GROUP BY      |          |     2 |   126 | 34272   (1)| 00:00:02 |
+|*  2 |   HASH JOIN         |          | 11703 |   720K| 34271   (1)| 00:00:02 |
+|*  3 |    TABLE ACCESS FULL| LINEITEM | 11703 |   468K| 27933   (1)| 00:00:02 |
+|   4 |    TABLE ACCESS FULL| ORDERS   |  1500K|    31M|  6336   (1)| 00:00:01 |
+--------------------------------------------------------------------------------
+Outline Data
+-------------
+/*+
+BEGIN_OUTLINE_DATA
+IGNORE_OPTIM_EMBEDDED_HINTS
+OPTIMIZER_FEATURES_ENABLE('23.1.0')
+DB_VERSION('23.1.0')
+ALL_ROWS
+OUTLINE_LEAF(@"SEL$1")
+FULL(@"SEL$1" "LINEITEM"@"SEL$1")
+FULL(@"SEL$1" "ORDERS"@"SEL$1")
+LEADING(@"SEL$1" "LINEITEM"@"SEL$1" "ORDERS"@"SEL$1")
+USE_HASH(@"SEL$1" "ORDERS"@"SEL$1")
+END_OUTLINE_DATA
+*/
+Predicate Information (identified by operation id):
+---------------------------------------------------
+2 - access("O_ORDERKEY"="L_ORDERKEY")
+3 - filter(("L_RECEIPTDATE"<TO_DATE(' 1995-01-01 00:00:00',
+'syyyy-mm-dd hh24:mi:ss') AND "L_COMMITDATE"<TO_DATE(' 1995-01-01
+00:00:00', 'syyyy-mm-dd hh24:mi:ss') AND "L_SHIPDATE"<TO_DATE('
+1995-01-01 00:00:00', 'syyyy-mm-dd hh24:mi:ss') AND
+"L_SHIPDATE"<"L_COMMITDATE" AND "L_COMMITDATE"<"L_RECEIPTDATE" AND
+"L_RECEIPTDATE">=TO_DATE(' 1994-01-01 00:00:00', 'syyyy-mm-dd
+hh24:mi:ss') AND INTERNAL_FUNCTION("L_SHIPMODE")))

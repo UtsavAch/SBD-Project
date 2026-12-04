@@ -1,0 +1,58 @@
+# tag:     c10_dev
+# query:   Q12
+# time:    2026-12-04 17:33:03 UTC
+# command: dbms_xplan.display_cursor('8wmb5jn1dhb4z', ..., 'TYPICAL +OUTLINE +NOTE'), captured during a lab runh
+
+SQL_ID  8wmb5jn1dhb4z, child number 0
+-------------------------------------
+select l_shipmode, sum(case when o_orderpriority = '1-URGENT' or
+o_orderpriority = '2-HIGH' then 1 else 0 end) as high_line_count,
+sum(case when o_orderpriority <> '1-URGENT' and o_orderpriority <>
+'2-HIGH' then 1 else 0 end) as low_line_count from orders, lineitem
+where o_orderkey = l_orderkey and l_shipmode in ('REG AIR', 'SHIP') and
+l_commitdate < l_receiptdate and l_shipdate < l_commitdate and
+l_receiptdate >= date '1993-01-01' and l_receiptdate < date
+'1993-01-01' + interval '1' year group by l_shipmode order by l_shipmode
+Plan hash value: 1376789630
+----------------------------------------------------------------------------------
+| Id  | Operation             | Name     | Rows  | Bytes | Cost (%CPU)| Time     |
+----------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT      |          |       |       | 34271 (100)|          |
+|   1 |  SORT GROUP BY        |          |     2 |   130 | 34271   (1)| 00:00:02 |
+|*  2 |   HASH JOIN           |          |  5131 |   325K| 34270   (1)| 00:00:02 |
+|   3 |    VIEW               | VW_GBF_5 |  5131 |   215K| 27932   (1)| 00:00:02 |
+|   4 |     HASH GROUP BY     |          |  5131 |   205K| 27932   (1)| 00:00:02 |
+|*  5 |      TABLE ACCESS FULL| LINEITEM |  5131 |   205K| 27931   (1)| 00:00:02 |
+|   6 |    TABLE ACCESS FULL  | ORDERS   |  1500K|    31M|  6336   (1)| 00:00:01 |
+----------------------------------------------------------------------------------
+Outline Data
+-------------
+/*+
+BEGIN_OUTLINE_DATA
+IGNORE_OPTIM_EMBEDDED_HINTS
+OPTIMIZER_FEATURES_ENABLE('23.1.0')
+DB_VERSION('23.1.0')
+ALL_ROWS
+OUTLINE_LEAF(@"SEL$4AC824BE")
+OUTLINE_LEAF(@"SEL$7C2AEEB1")
+PLACE_GROUP_BY(@"SEL$1" ( "LINEITEM"@"SEL$1" ) 5)
+OUTLINE(@"SEL$3B519226")
+OUTLINE(@"SEL$1")
+NO_ACCESS(@"SEL$7C2AEEB1" "VW_GBF_5"@"SEL$3B519226")
+FULL(@"SEL$7C2AEEB1" "ORDERS"@"SEL$1")
+LEADING(@"SEL$7C2AEEB1" "VW_GBF_5"@"SEL$3B519226" "ORDERS"@"SEL$1")
+USE_HASH(@"SEL$7C2AEEB1" "ORDERS"@"SEL$1")
+FULL(@"SEL$4AC824BE" "LINEITEM"@"SEL$1")
+USE_HASH_AGGREGATION(@"SEL$4AC824BE" GROUP_BY)
+END_OUTLINE_DATA
+*/
+Predicate Information (identified by operation id):
+---------------------------------------------------
+2 - access("O_ORDERKEY"="ITEM_1")
+5 - filter(("L_COMMITDATE"<TO_DATE(' 1994-01-01 00:00:00',
+'syyyy-mm-dd hh24:mi:ss') AND "L_RECEIPTDATE"<TO_DATE(' 1994-01-01
+00:00:00', 'syyyy-mm-dd hh24:mi:ss') AND "L_SHIPDATE"<TO_DATE('
+1994-01-01 00:00:00', 'syyyy-mm-dd hh24:mi:ss') AND
+"L_SHIPDATE"<"L_COMMITDATE" AND "L_COMMITDATE"<"L_RECEIPTDATE" AND
+"L_RECEIPTDATE">=TO_DATE(' 1993-01-01 00:00:00', 'syyyy-mm-dd
+hh24:mi:ss') AND INTERNAL_FUNCTION("L_SHIPMODE")))

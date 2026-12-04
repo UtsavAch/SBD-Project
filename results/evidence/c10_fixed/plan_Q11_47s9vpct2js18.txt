@@ -1,0 +1,57 @@
+# tag:     c10_fixed
+# query:   Q11
+# time:    2026-12-04 17:49:28 UTC
+# command: dbms_xplan.display_cursor('47s9vpct2js18', ..., 'TYPICAL +OUTLINE +NOTE'), captured during a lab runh
+
+SQL_ID  47s9vpct2js18, child number 0
+-------------------------------------
+select ps_partkey, sum(ps_supplycost * ps_availqty) as value from
+partsupp, supplier, nation where ps_suppkey = s_suppkey and s_nationkey
+= n_nationkey and n_name = 'IRAN' group by ps_partkey having
+sum(ps_supplycost * ps_availqty) > ( select sum(ps_supplycost *
+ps_availqty) * 0.0001000000 from partsupp, supplier, nation where
+ps_suppkey = s_suppkey and s_nationkey = n_nationkey and n_name =
+'IRAN') order by value desc
+Plan hash value: 3034599735
+----------------------------------------------------------------------------------------------
+| Id  | Operation                 | Name     | Rows  | Bytes |TempSpc| Cost (%CPU)| Time     |
+----------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT          |          |       |       |       |  5450 (100)|          |
+|   1 |  SORT ORDER BY            |          | 32000 |   968K|  1392K|  5450   (1)| 00:00:01 |
+|*  2 |   VIEW                    | VW_WIF_1 | 32000 |   968K|       |  5173   (1)| 00:00:01 |
+|   3 |    WINDOW BUFFER          |          | 32000 |  1687K|       |  5173   (1)| 00:00:01 |
+|   4 |     HASH GROUP BY         |          | 32000 |  1687K|  2024K|  5173   (1)| 00:00:01 |
+|*  5 |      HASH JOIN            |          | 32000 |  1687K|       |  4747   (1)| 00:00:01 |
+|   6 |       TABLE ACCESS FULL   | SUPPLIER | 10000 | 70000 |       |    68   (0)| 00:00:01 |
+|   7 |       MERGE JOIN CARTESIAN|          |   800K|    35M|       |  4678   (1)| 00:00:01 |
+|*  8 |        TABLE ACCESS FULL  | NATION   |     1 |    29 |       |     3   (0)| 00:00:01 |
+|   9 |        BUFFER SORT        |          |   800K|    13M|       |  4675   (1)| 00:00:01 |
+|  10 |         TABLE ACCESS FULL | PARTSUPP |   800K|    13M|       |  4675   (1)| 00:00:01 |
+----------------------------------------------------------------------------------------------
+Outline Data
+-------------
+/*+
+BEGIN_OUTLINE_DATA
+IGNORE_OPTIM_EMBEDDED_HINTS
+OPTIMIZER_FEATURES_ENABLE('23.1.0')
+DB_VERSION('23.1.0')
+ALL_ROWS
+OUTLINE_LEAF(@"SEL$05CDE13D")
+OUTLINE_LEAF(@"SEL$58B2D213")
+OUTLINE(@"SEL$1")
+NO_ACCESS(@"SEL$58B2D213" "VW_WIF_1"@"SEL$58B2D213")
+FULL(@"SEL$05CDE13D" "NATION"@"SEL$1")
+FULL(@"SEL$05CDE13D" "PARTSUPP"@"SEL$1")
+FULL(@"SEL$05CDE13D" "SUPPLIER"@"SEL$1")
+LEADING(@"SEL$05CDE13D" "NATION"@"SEL$1" "PARTSUPP"@"SEL$1" "SUPPLIER"@"SEL$1")
+USE_MERGE_CARTESIAN(@"SEL$05CDE13D" "PARTSUPP"@"SEL$1")
+USE_HASH(@"SEL$05CDE13D" "SUPPLIER"@"SEL$1")
+SWAP_JOIN_INPUTS(@"SEL$05CDE13D" "SUPPLIER"@"SEL$1")
+USE_HASH_AGGREGATION(@"SEL$05CDE13D" GROUP_BY)
+END_OUTLINE_DATA
+*/
+Predicate Information (identified by operation id):
+---------------------------------------------------
+2 - filter("ITEM_1">"ITEM_3"*.0001)
+5 - access("S_NATIONKEY"="N_NATIONKEY" AND "PS_SUPPKEY"="S_SUPPKEY")
+8 - filter("N_NAME"='IRAN')

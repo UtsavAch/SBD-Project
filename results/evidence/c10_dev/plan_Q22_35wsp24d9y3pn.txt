@@ -1,0 +1,61 @@
+# tag:     c10_dev
+# query:   Q22
+# time:    2026-12-04 17:33:04 UTC
+# command: dbms_xplan.display_cursor('35wsp24d9y3pn', ..., 'TYPICAL +OUTLINE +NOTE'), captured during a lab runh
+
+SQL_ID  35wsp24d9y3pn, child number 0
+-------------------------------------
+select cntrycode, count(*) as numcust, sum(c_acctbal) as totacctbal
+from ( select substr(c_phone, 1, 2) as cntrycode, c_acctbal from
+customer where substr(c_phone, 1, 2) in ('24', '19', '33', '18', '16',
+'14', '34') and c_acctbal > ( select avg(c_acctbal) from customer where
+c_acctbal > 0.00 and substr(c_phone, 1, 2) in ('24', '19', '33', '18',
+'16', '14', '34')) and not exists ( select * from orders where
+o_custkey = c_custkey)) custsale group by cntrycode order by cntrycode
+Plan hash value: 2066112646
+----------------------------------------------------------------------------------
+| Id  | Operation             | Name     | Rows  | Bytes | Cost (%CPU)| Time     |
+----------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT      |          |       |       |  8049 (100)|          |
+|   1 |  SORT GROUP BY        |          |     1 |    32 |  8049   (1)| 00:00:01 |
+|*  2 |   HASH JOIN ANTI      |          |     5 |   160 |  7192   (1)| 00:00:01 |
+|*  3 |    TABLE ACCESS FULL  | CUSTOMER |   510 | 13770 |   854   (1)| 00:00:01 |
+|   4 |     SORT AGGREGATE    |          |     1 |    22 |            |          |
+|*  5 |      TABLE ACCESS FULL| CUSTOMER |  9264 |   199K|   856   (1)| 00:00:01 |
+|   6 |    TABLE ACCESS FULL  | ORDERS   |  1500K|  7324K|  6335   (1)| 00:00:01 |
+----------------------------------------------------------------------------------
+Outline Data
+-------------
+/*+
+BEGIN_OUTLINE_DATA
+IGNORE_OPTIM_EMBEDDED_HINTS
+OPTIMIZER_FEATURES_ENABLE('23.1.0')
+DB_VERSION('23.1.0')
+ALL_ROWS
+OUTLINE_LEAF(@"SEL$3")
+OUTLINE_LEAF(@"SEL$6B5772FB")
+UNNEST(@"SEL$4")
+OUTLINE(@"SEL$F5BB74E1")
+MERGE(@"SEL$2" >"SEL$1")
+OUTLINE(@"SEL$4")
+OUTLINE(@"SEL$1")
+OUTLINE(@"SEL$2")
+FULL(@"SEL$6B5772FB" "CUSTOMER"@"SEL$2")
+FULL(@"SEL$6B5772FB" "ORDERS"@"SEL$4")
+LEADING(@"SEL$6B5772FB" "CUSTOMER"@"SEL$2" "ORDERS"@"SEL$4")
+USE_HASH(@"SEL$6B5772FB" "ORDERS"@"SEL$4")
+PUSH_SUBQ(@"SEL$3")
+FULL(@"SEL$3" "CUSTOMER"@"SEL$3")
+END_OUTLINE_DATA
+*/
+Predicate Information (identified by operation id):
+---------------------------------------------------
+2 - access("O_CUSTKEY"="C_CUSTKEY")
+3 - filter(((SUBSTR("C_PHONE",1,2)='24' OR SUBSTR("C_PHONE",1,2)='19'
+OR SUBSTR("C_PHONE",1,2)='33' OR SUBSTR("C_PHONE",1,2)='18' OR
+SUBSTR("C_PHONE",1,2)='16' OR SUBSTR("C_PHONE",1,2)='14' OR
+SUBSTR("C_PHONE",1,2)='34') AND "C_ACCTBAL">))
+5 - filter(("C_ACCTBAL">0 AND (SUBSTR("C_PHONE",1,2)='24' OR
+SUBSTR("C_PHONE",1,2)='19' OR SUBSTR("C_PHONE",1,2)='33' OR
+SUBSTR("C_PHONE",1,2)='18' OR SUBSTR("C_PHONE",1,2)='16' OR
+SUBSTR("C_PHONE",1,2)='14' OR SUBSTR("C_PHONE",1,2)='34')))

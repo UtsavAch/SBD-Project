@@ -1,0 +1,85 @@
+# tag:     c10_reference
+# query:   Q5
+# time:    2026-12-03 22:46:55 UTC
+# command: dbms_xplan.display_cursor('51b6bk48wwg13', ..., 'TYPICAL +OUTLINE +NOTE'), captured during lab runh --label diag
+
+SQL_ID  51b6bk48wwg13, child number 0
+-------------------------------------
+select n_name, sum(l_extendedprice * (1 - l_discount)) as revenue from
+customer, orders, lineitem, supplier, nation, region where c_custkey =
+o_custkey and l_orderkey = o_orderkey and l_suppkey = s_suppkey and
+c_nationkey = s_nationkey and s_nationkey = n_nationkey and n_regionkey
+= r_regionkey and r_name = 'MIDDLE EAST' and o_orderdate >= date
+'1994-01-01' and o_orderdate < date '1994-01-01' + interval '1' year
+group by n_name order by revenue desc
+Plan hash value: 107359384
+---------------------------------------------------------------------------------------------------------
+| Id  | Operation                           | Name      | Rows  | Bytes |TempSpc| Cost (%CPU)| Time     |
+---------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT                    |           |       |       |       | 40227 (100)|          |
+|   1 |  SORT ORDER BY                      |           |    25 |  2050 |       | 40227   (1)| 00:00:02 |
+|   2 |   HASH GROUP BY                     |           |    25 |  2050 |       | 40227   (1)| 00:00:02 |
+|*  3 |    HASH JOIN                        |           |   185K|    14M|    15M| 40220   (1)| 00:00:02 |
+|*  4 |     HASH JOIN                       |           |   185K|    13M|    76M| 38469   (1)| 00:00:02 |
+|*  5 |      HASH JOIN                      |           |  1200K|    62M|       | 27992   (1)| 00:00:02 |
+|   6 |       VIEW                          | VW_GBF_46 |  2000 | 72000 |       |    74   (2)| 00:00:01 |
+|*  7 |        HASH JOIN                    |           |  2000 |   132K|       |    74   (2)| 00:00:01 |
+|   8 |         MERGE JOIN                  |           |     5 |   305 |       |     6  (17)| 00:00:01 |
+|*  9 |          TABLE ACCESS BY INDEX ROWID| REGION    |     1 |    29 |       |     2   (0)| 00:00:01 |
+|  10 |           INDEX FULL SCAN           | REGION_PK |     5 |       |       |     1   (0)| 00:00:01 |
+|* 11 |          SORT JOIN                  |           |    25 |   800 |       |     4  (25)| 00:00:01 |
+|  12 |           TABLE ACCESS FULL         | NATION    |    25 |   800 |       |     3   (0)| 00:00:01 |
+|  13 |         TABLE ACCESS FULL           | SUPPLIER  | 10000 | 70000 |       |    68   (0)| 00:00:01 |
+|  14 |       TABLE ACCESS FULL             | LINEITEM  |  6002K|   108M|       | 27909   (1)| 00:00:02 |
+|* 15 |      TABLE ACCESS FULL              | ORDERS    |   228K|  4237K|       |  6336   (1)| 00:00:01 |
+|  16 |     TABLE ACCESS FULL               | CUSTOMER  |   150K|  1171K|       |   854   (1)| 00:00:01 |
+---------------------------------------------------------------------------------------------------------
+Outline Data
+-------------
+/*+
+BEGIN_OUTLINE_DATA
+IGNORE_OPTIM_EMBEDDED_HINTS
+OPTIMIZER_FEATURES_ENABLE('23.1.0')
+DB_VERSION('23.1.0')
+ALL_ROWS
+OUTLINE_LEAF(@"SEL$B3F3D254")
+ELIM_GROUPBY(@"SEL$BF2B9283")
+OUTLINE_LEAF(@"SEL$CFC01426")
+PLACE_GROUP_BY(@"SEL$1" ( "SUPPLIER"@"SEL$1"   "NATION"@"SEL$1"   "REGION"@"SEL$1" ) 46)
+OUTLINE(@"SEL$BF2B9283")
+ELIM_GROUPBY(@"SEL$61666924")
+OUTLINE(@"SEL$1")
+OUTLINE(@"SEL$61666924")
+OUTLINE(@"SEL$0372A132")
+NO_ACCESS(@"SEL$CFC01426" "VW_GBF_46"@"SEL$0372A132")
+FULL(@"SEL$CFC01426" "LINEITEM"@"SEL$1")
+FULL(@"SEL$CFC01426" "ORDERS"@"SEL$1")
+FULL(@"SEL$CFC01426" "CUSTOMER"@"SEL$1")
+LEADING(@"SEL$CFC01426" "VW_GBF_46"@"SEL$0372A132" "LINEITEM"@"SEL$1" "ORDERS"@"SEL$1"
+"CUSTOMER"@"SEL$1")
+USE_HASH(@"SEL$CFC01426" "LINEITEM"@"SEL$1")
+USE_HASH(@"SEL$CFC01426" "ORDERS"@"SEL$1")
+USE_HASH(@"SEL$CFC01426" "CUSTOMER"@"SEL$1")
+USE_HASH_AGGREGATION(@"SEL$CFC01426" GROUP_BY)
+INDEX(@"SEL$B3F3D254" "REGION"@"SEL$1" ("REGION"."R_REGIONKEY"))
+FULL(@"SEL$B3F3D254" "NATION"@"SEL$1")
+FULL(@"SEL$B3F3D254" "SUPPLIER"@"SEL$1")
+LEADING(@"SEL$B3F3D254" "REGION"@"SEL$1" "NATION"@"SEL$1" "SUPPLIER"@"SEL$1")
+USE_MERGE(@"SEL$B3F3D254" "NATION"@"SEL$1")
+USE_HASH(@"SEL$B3F3D254" "SUPPLIER"@"SEL$1")
+END_OUTLINE_DATA
+*/
+Predicate Information (identified by operation id):
+---------------------------------------------------
+3 - access("C_CUSTKEY"="O_CUSTKEY" AND "C_NATIONKEY"="ITEM_1")
+4 - access("L_ORDERKEY"="O_ORDERKEY")
+5 - access("L_SUPPKEY"="ITEM_2")
+7 - access("S_NATIONKEY"="N_NATIONKEY")
+9 - filter("R_NAME"='MIDDLE EAST')
+11 - access("N_REGIONKEY"="R_REGIONKEY")
+filter("N_REGIONKEY"="R_REGIONKEY")
+15 - filter(("O_ORDERDATE"<TO_DATE(' 1995-01-01 00:00:00', 'syyyy-mm-dd hh24:mi:ss') AND
+"O_ORDERDATE">=TO_DATE(' 1994-01-01 00:00:00', 'syyyy-mm-dd hh24:mi:ss')))
+Note
+-----
+- this is an adaptive plan

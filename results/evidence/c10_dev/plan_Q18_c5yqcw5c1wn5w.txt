@@ -1,0 +1,71 @@
+# tag:     c10_dev
+# query:   Q18
+# time:    2026-12-04 17:33:03 UTC
+# command: dbms_xplan.display_cursor('c5yqcw5c1wn5w', ..., 'TYPICAL +OUTLINE +NOTE'), captured during a lab runh
+
+SQL_ID  c5yqcw5c1wn5w, child number 0
+-------------------------------------
+select * from (select c_name, c_custkey, o_orderkey, o_orderdate,
+o_totalprice, sum(l_quantity) from customer, orders, lineitem where
+o_orderkey in ( select l_orderkey from lineitem group by l_orderkey
+having sum(l_quantity) > 314) and c_custkey = o_custkey and o_orderkey
+= l_orderkey group by c_name, c_custkey, o_orderkey, o_orderdate,
+o_totalprice order by o_totalprice desc, o_orderdate) where rownum <=
+100
+Plan hash value: 2260102281
+----------------------------------------------------------------------------------------------------------------
+| Id  | Operation                           | Name             | Rows  | Bytes |TempSpc| Cost (%CPU)| Time     |
+----------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT                    |                  |       |       |       | 13175 (100)|          |
+|*  1 |  COUNT STOPKEY                      |                  |       |       |       |            |          |
+|   2 |   VIEW                              |                  | 85843 |  4023K|       | 13175   (1)| 00:00:01 |
+|*  3 |    SORT ORDER BY STOPKEY            |                  | 85843 |  5784K|  6744K| 13175   (1)| 00:00:01 |
+|*  4 |     HASH JOIN                       |                  | 85843 |  5784K|  4784K| 11778   (1)| 00:00:01 |
+|*  5 |      HASH JOIN                      |                  | 85843 |  3772K|  3944K| 10436   (1)| 00:00:01 |
+|*  6 |       HASH JOIN                     |                  | 85843 |  2934K|       |  7683   (1)| 00:00:01 |
+|   7 |        SORT UNIQUE                  |                  | 85843 |   838K|       |   998   (1)| 00:00:01 |
+|*  8 |         MAT_VIEW REWRITE ACCESS FULL| MV_Q18_ORDER_QTY | 85843 |   838K|       |   998   (1)| 00:00:01 |
+|   9 |        TABLE ACCESS FULL            | ORDERS           |  1500K|    35M|       |  6338   (1)| 00:00:01 |
+|  10 |       MAT_VIEW REWRITE ACCESS FULL  | MV_Q18_ORDER_QTY |  1500K|    14M|       |   996   (1)| 00:00:01 |
+|  11 |      TABLE ACCESS FULL              | CUSTOMER         |   150K|  3515K|       |   854   (1)| 00:00:01 |
+----------------------------------------------------------------------------------------------------------------
+Outline Data
+-------------
+/*+
+BEGIN_OUTLINE_DATA
+IGNORE_OPTIM_EMBEDDED_HINTS
+OPTIMIZER_FEATURES_ENABLE('23.1.0')
+DB_VERSION('23.1.0')
+ALL_ROWS
+OUTLINE_LEAF(@"SEL$1F073581")
+REWRITE(@"SEL$5EBAB39C" "MV_Q18_ORDER_QTY")
+OUTLINE_LEAF(@"SEL$1")
+OUTLINE(@"SEL$5EBAB39C")
+UNNEST(@"SEL$5A3AAE72")
+OUTLINE(@"SEL$D5593F96")
+REWRITE(@"SEL$2" "MV_Q18_ORDER_QTY")
+OUTLINE(@"SEL$5A3AAE72")
+REWRITE(@"SEL$3" "MV_Q18_ORDER_QTY")
+OUTLINE(@"SEL$2")
+OUTLINE(@"SEL$3")
+NO_ACCESS(@"SEL$1" "from$_subquery$_001"@"SEL$1")
+FULL(@"SEL$1F073581" "MV_Q18_ORDER_QTY"@"SEL$56190258")
+FULL(@"SEL$1F073581" "ORDERS"@"SEL$2")
+FULL(@"SEL$1F073581" "MV_Q18_ORDER_QTY"@"SEL$56190258")
+FULL(@"SEL$1F073581" "CUSTOMER"@"SEL$2")
+LEADING(@"SEL$1F073581" "MV_Q18_ORDER_QTY"@"SEL$56190258" "ORDERS"@"SEL$2"
+"MV_Q18_ORDER_QTY"@"SEL$56190258" "CUSTOMER"@"SEL$2")
+USE_HASH(@"SEL$1F073581" "ORDERS"@"SEL$2")
+USE_HASH(@"SEL$1F073581" "MV_Q18_ORDER_QTY"@"SEL$56190258")
+USE_HASH(@"SEL$1F073581" "CUSTOMER"@"SEL$2")
+SEMI_TO_INNER(@"SEL$1F073581" "MV_Q18_ORDER_QTY"@"SEL$56190258")
+END_OUTLINE_DATA
+*/
+Predicate Information (identified by operation id):
+---------------------------------------------------
+1 - filter(ROWNUM<=100)
+3 - filter(ROWNUM<=100)
+4 - access("C_CUSTKEY"="O_CUSTKEY")
+5 - access("O_ORDERKEY"="MV_Q18_ORDER_QTY"."L_ORDERKEY")
+6 - access("O_ORDERKEY"="MV_Q18_ORDER_QTY"."L_ORDERKEY")
+8 - filter("MV_Q18_ORDER_QTY"."SUM_QTY">314)

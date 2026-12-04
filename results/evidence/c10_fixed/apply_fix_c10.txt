@@ -1,0 +1,88 @@
+Materialized view created.
+
+Elapsed: 00:00:02.58
+
+Materialized view created.
+
+Elapsed: 00:00:02.18
+
+Index created.
+
+Elapsed: 00:00:00.62
+
+Materialized view created.
+
+Elapsed: 00:00:02.30
+
+Index created.
+
+Elapsed: 00:00:05.14
+
+Index created.
+
+Elapsed: 00:00:05.72
+
+Index created.
+
+Elapsed: 00:00:06.95
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:02.33
+
+MVIEW_NAME
+--------------------------------------------------------------------------------
+STALENESS	    COMPILE_STATE	R
+------------------- ------------------- -
+MV_Q1_LINEITEM_AGG
+FRESH		    VALID		Y
+
+MV_Q18_ORDER_QTY
+FRESH		    VALID		Y
+
+MV_Q5_NATION_REVENUE
+FRESH		    VALID		Y
+
+
+Elapsed: 00:00:00.03
+
+SEGMENT_NAME
+--------------------------------------------------------------------------------
+SEGMENT_TYPE		   MB
+------------------ ----------
+LINEITEM_OK_SK_DATES_IDX
+INDEX			  248
+
+LINEITEM_PK_SK_SHIP_IDX
+INDEX			  304
+
+LINEITEM_SK_OK_DATES_IDX
+INDEX			  248
+
+
+SEGMENT_NAME
+--------------------------------------------------------------------------------
+SEGMENT_TYPE		   MB
+------------------ ----------
+MV_Q18_ORDER_QTY
+TABLE			   29
+
+MV_Q18_SUMQTY_IDX
+INDEX			   34
+
+MV_Q1_LINEITEM_AGG
+TABLE			   .3
+
+
+SEGMENT_NAME
+--------------------------------------------------------------------------------
+SEGMENT_TYPE		   MB
+------------------ ----------
+MV_Q5_NATION_REVENUE
+TABLE			    6
+
+
+7 rows selected.
+
+Elapsed: 00:00:00.09
+fix_c10.sql aplicado.

@@ -1,0 +1,16 @@
+# tag:     c10_dev
+# query:   Q20
+# time:    2026-12-04 17:33:07 UTC
+# command: dbms_xplan.display_cursor('9c5ktxw73vxsb', ..., 'TYPICAL +OUTLINE +NOTE'), captured during a lab runh
+
+SQL_ID  9c5ktxw73vxsb, child number 0
+select s_name, s_address from supplier, nation where s_suppkey in (
+select ps_suppkey from partsupp where ps_partkey in ( select p_partkey
+from part where p_name like 'magenta%') and ps_availqty > ( select 0.5
+* sum(l_quantity) from lineitem where l_partkey = ps_partkey and
+l_suppkey = ps_suppkey and l_shipdate >= date '1996-01-01' and
+l_shipdate < date '1996-01-01' + interval '1' year)) and s_nationkey =
+n_nationkey and n_name = 'MOZAMBIQUE' order by s_name
+NOTE: cannot fetch plan for SQL_ID: 9c5ktxw73vxsb, CHILD_NUMBER: 0
+Please verify value of SQL_ID and CHILD_NUMBER;
+It could also be that the plan is no longer in cursor cache (check v$sql_plan)

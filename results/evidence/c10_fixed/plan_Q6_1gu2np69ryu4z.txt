@@ -1,0 +1,38 @@
+# tag:     c10_fixed
+# query:   Q6
+# time:    2026-12-04 17:49:28 UTC
+# command: dbms_xplan.display_cursor('1gu2np69ryu4z', ..., 'TYPICAL +OUTLINE +NOTE'), captured during a lab runh
+
+SQL_ID  1gu2np69ryu4z, child number 0
+-------------------------------------
+select sum(l_extendedprice * l_discount) as revenue from lineitem where
+l_shipdate >= date '1995-01-01' and l_shipdate < date '1995-01-01' +
+interval '1' year and l_discount between 0.05 - 0.01 and 0.05 + 0.01
+and l_quantity < 25
+Plan hash value: 2108501639
+-------------------------------------------------------------------------------------------------
+| Id  | Operation             | Name                    | Rows  | Bytes | Cost (%CPU)| Time     |
+-------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT      |                         |       |       | 10450 (100)|          |
+|   1 |  SORT AGGREGATE       |                         |     1 |    20 |            |          |
+|*  2 |   INDEX FAST FULL SCAN| LINEITEM_PK_SK_SHIP_IDX |   162K|  3179K| 10450   (1)| 00:00:01 |
+-------------------------------------------------------------------------------------------------
+Outline Data
+-------------
+/*+
+BEGIN_OUTLINE_DATA
+IGNORE_OPTIM_EMBEDDED_HINTS
+OPTIMIZER_FEATURES_ENABLE('23.1.0')
+DB_VERSION('23.1.0')
+ALL_ROWS
+OUTLINE_LEAF(@"SEL$1")
+INDEX_FFS(@"SEL$1" "LINEITEM"@"SEL$1" ("LINEITEM"."L_PARTKEY" "LINEITEM"."L_SUPPKEY"
+"LINEITEM"."L_SHIPDATE" "LINEITEM"."L_ORDERKEY" "LINEITEM"."L_QUANTITY"
+"LINEITEM"."L_EXTENDEDPRICE" "LINEITEM"."L_DISCOUNT"))
+END_OUTLINE_DATA
+*/
+Predicate Information (identified by operation id):
+---------------------------------------------------
+2 - filter(("L_QUANTITY"<25 AND "L_SHIPDATE">=TO_DATE(' 1995-01-01 00:00:00',
+'syyyy-mm-dd hh24:mi:ss') AND "L_SHIPDATE"<TO_DATE(' 1996-01-01 00:00:00', 'syyyy-mm-dd
+hh24:mi:ss') AND "L_DISCOUNT"<=.06 AND "L_DISCOUNT">=.04))

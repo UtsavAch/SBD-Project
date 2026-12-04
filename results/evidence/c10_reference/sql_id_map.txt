@@ -1,0 +1,23 @@
+# C10 baseline: TPC-H query -> sql_id mapping and plan files
+#
+# IMPORTANT: the sql_id of a TPC-H query is NOT stable between runs.
+# HammerDB fills each query with random substitution parameters on every run
+# (e.g. Q1 "interval '102' day", Q21 "n_name = 'MOROCCO'"), so the text changes,
+# and with it the sql_id. The plan hash value stays the same while the physical
+# design does not change (Q1: 119192358 in both captures).
+# => Identify queries by their TEXT, and compare plans by PLAN HASH VALUE.
+#
+# Capture: the cursors leave the shared pool soon after the run, so @plan
+# afterwards gives "cannot be found". The plans below were read from inside one
+# SQL*Plus session (PL/SQL loop polling V$SQL by text pattern every 50 ms, then
+# DBMS_XPLAN.DISPLAY_CURSOR) during one diagnostic run (lab runh --label diag),
+# 2026-12-03 22:46 UTC. Same schema and statistics as the 5 reference runs,
+# no structures added, so these are the baseline plans.
+#
+# Query  sql_id (that run)  plan hash   mean ref (s)  text pattern used               plan file
+Q1       bgucv49uwhg2m      119192358   1.328         select l_returnflag, l_linestatus  plan_Q1_bgucv49uwhg2m.txt
+Q21      56g2fxj0wd343      2214834404  1.027         as numwait                         plan_Q21_56g2fxj0wd343.txt
+Q18      c5yqcw5c1wn5w      1445457682  0.831         select c_name, c_custkey, o_orderkey plan_Q18_c5yqcw5c1wn5w.txt
+Q9       47x1pn1w7h97g      4024282606  0.815         as sum_profit                      plan_Q9_47x1pn1w7h97g.txt
+Q5       51b6bk48wwg13      107359384   0.712         select n_name, sum(... revenue     plan_Q5_51b6bk48wwg13.txt
+Q3       9zx7bpwr2yccw      1655364669  0.698         select l_orderkey, sum(...         plan_Q3_9zx7bpwr2yccw.txt   (6th, tied with Q5)

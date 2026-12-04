@@ -1,0 +1,98 @@
+# tag:     c10_dev
+# query:   Q21
+# time:    2026-12-04 17:33:04 UTC
+# command: dbms_xplan.display_cursor('4k5nagvtrz371', ..., 'TYPICAL +OUTLINE +NOTE'), captured during a lab runh
+
+SQL_ID  4k5nagvtrz371, child number 0
+-------------------------------------
+select * from (select s_name, count(*) as numwait from supplier,
+lineitem l1, orders, nation where s_suppkey = l1.l_suppkey and
+o_orderkey = l1.l_orderkey and o_orderstatus = 'F' and l1.l_receiptdate
+> l1.l_commitdate and exists ( select * from lineitem l2 where
+l2.l_orderkey = l1.l_orderkey and l2.l_suppkey <> l1.l_suppkey) and not
+exists ( select * from lineitem l3 where l3.l_orderkey = l1.l_orderkey
+and l3.l_suppkey <> l1.l_suppkey and l3.l_receiptdate >
+l3.l_commitdate) and s_nationkey = n_nationkey and n_name = 'EGYPT'
+group by s_name order by numwait desc, s_name) where rownum <= 100
+Plan hash value: 3775535590
+-----------------------------------------------------------------------------------------------------------------
+| Id  | Operation                    | Name                     | Rows  | Bytes |TempSpc| Cost (%CPU)| Time     |
+-----------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT             |                          |       |       |       | 29521 (100)|          |
+|*  1 |  COUNT STOPKEY               |                          |       |       |       |            |          |
+|   2 |   VIEW                       |                          |   100 |  3900 |       | 29521   (1)| 00:00:02 |
+|*  3 |    SORT ORDER BY STOPKEY     |                          |   100 |  2600 |       | 29521   (1)| 00:00:02 |
+|   4 |     HASH GROUP BY            |                          |   100 |  2600 |       | 29521   (1)| 00:00:02 |
+|   5 |      VIEW                    | VM_NWVW_2                |   100 |  2600 |       | 29519   (1)| 00:00:02 |
+|*  6 |       FILTER                 |                          |       |       |       |            |          |
+|   7 |        HASH GROUP BY         |                          |   100 | 17000 |       | 29519   (1)| 00:00:02 |
+|*  8 |         HASH JOIN            |                          |   176K|    28M|  6648K| 29516   (1)| 00:00:02 |
+|*  9 |          HASH JOIN           |                          | 43614 |  6133K|    15M|  9956   (1)| 00:00:01 |
+|* 10 |           TABLE ACCESS FULL  | ORDERS                   |   500K|  9765K|       |  6343   (1)| 00:00:01 |
+|  11 |           NESTED LOOPS       |                          |   121K|    14M|       |  2072   (1)| 00:00:01 |
+|* 12 |            HASH JOIN         |                          |   400 | 34400 |       |    71   (0)| 00:00:01 |
+|* 13 |             TABLE ACCESS FULL| NATION                   |     1 |    41 |       |     3   (0)| 00:00:01 |
+|  14 |             TABLE ACCESS FULL| SUPPLIER                 | 10000 |   439K|       |    68   (0)| 00:00:01 |
+|* 15 |            INDEX RANGE SCAN  | LINEITEM_SK_OK_DATES_IDX |   304 | 11552 |       |     5   (0)| 00:00:01 |
+|  16 |          INDEX FAST FULL SCAN| LINEITEM_OK_SK_DATES_IDX |  6002K|   148M|       |  8438   (1)| 00:00:01 |
+-----------------------------------------------------------------------------------------------------------------
+Outline Data
+-------------
+/*+
+BEGIN_OUTLINE_DATA
+IGNORE_OPTIM_EMBEDDED_HINTS
+OPTIMIZER_FEATURES_ENABLE('23.1.0')
+DB_VERSION('23.1.0')
+ALL_ROWS
+OUTLINE_LEAF(@"SEL$11CEEA77")
+MERGE(@"SEL$149C854E" >"SEL$EE0CE750")
+OUTLINE_LEAF(@"SEL$DD8F533F")
+OUTLINE_LEAF(@"SEL$1")
+OUTLINE(@"SEL$0173F284")
+OUTLINE(@"SEL$149C854E")
+OUTLINE(@"SEL$EE0CE750")
+UNNEST(@"SEL$25DD4228")
+OUTLINE(@"SEL$D7123D79")
+OUTLINE(@"SEL$90097707")
+OUTLINE(@"SEL$25DD4228")
+COALESCE_SQ(@"SEL$3")
+OUTLINE(@"SEL$2")
+OUTLINE(@"SEL$E747F067")
+COALESCE_SQ(@"SEL$4")
+OUTLINE(@"SEL$3")
+OUTLINE(@"SEL$4")
+NO_ACCESS(@"SEL$1" "from$_subquery$_001"@"SEL$1")
+NO_ACCESS(@"SEL$DD8F533F" "VM_NWVW_2"@"SEL$DD8F533F")
+USE_HASH_AGGREGATION(@"SEL$DD8F533F" GROUP_BY)
+FULL(@"SEL$11CEEA77" "NATION"@"SEL$2")
+FULL(@"SEL$11CEEA77" "SUPPLIER"@"SEL$2")
+INDEX(@"SEL$11CEEA77" "L1"@"SEL$2" ("LINEITEM"."L_SUPPKEY" "LINEITEM"."L_ORDERKEY"
+"LINEITEM"."L_COMMITDATE" "LINEITEM"."L_RECEIPTDATE"))
+FULL(@"SEL$11CEEA77" "ORDERS"@"SEL$2")
+INDEX_FFS(@"SEL$11CEEA77" "L3"@"SEL$4" ("LINEITEM"."L_ORDERKEY" "LINEITEM"."L_SUPPKEY"
+"LINEITEM"."L_COMMITDATE" "LINEITEM"."L_RECEIPTDATE"))
+LEADING(@"SEL$11CEEA77" "NATION"@"SEL$2" "SUPPLIER"@"SEL$2" "L1"@"SEL$2" "ORDERS"@"SEL$2" "L3"@"SEL$4")
+USE_HASH(@"SEL$11CEEA77" "SUPPLIER"@"SEL$2")
+USE_NL(@"SEL$11CEEA77" "L1"@"SEL$2")
+USE_HASH(@"SEL$11CEEA77" "ORDERS"@"SEL$2")
+USE_HASH(@"SEL$11CEEA77" "L3"@"SEL$4")
+SWAP_JOIN_INPUTS(@"SEL$11CEEA77" "ORDERS"@"SEL$2")
+USE_HASH_AGGREGATION(@"SEL$11CEEA77" GROUP_BY)
+END_OUTLINE_DATA
+*/
+Predicate Information (identified by operation id):
+---------------------------------------------------
+1 - filter(ROWNUM<=100)
+3 - filter(ROWNUM<=100)
+6 - filter(SUM(CASE  WHEN "L3"."L_RECEIPTDATE">"L3"."L_COMMITDATE" THEN 1 ELSE 0 END )=0)
+8 - access("L3"."L_ORDERKEY"="L1"."L_ORDERKEY")
+filter("L3"."L_SUPPKEY"<>"L1"."L_SUPPKEY")
+9 - access("O_ORDERKEY"="L1"."L_ORDERKEY")
+10 - filter("O_ORDERSTATUS"='F')
+12 - access("S_NATIONKEY"="N_NATIONKEY")
+13 - filter("N_NAME"='EGYPT')
+15 - access("S_SUPPKEY"="L1"."L_SUPPKEY")
+filter("L1"."L_RECEIPTDATE">"L1"."L_COMMITDATE")
+Note
+-----
+- this is an adaptive plan

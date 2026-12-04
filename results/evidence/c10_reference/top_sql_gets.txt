@@ -1,0 +1,24 @@
+# tag:     c10_reference
+# time:    2026-12-03 22:19:05 UTC
+# command: @top_sql gets
+
+SQL> 
+SQL_ID		     PHV      EXECS	  ELA_S       CPU_S  ELA_MS_EXEC  CPU_MS_EXEC  GETS_EXEC  ROWS_EXEC SQL_TEXT
+------------- ---------- ---------- ----------- ----------- ------------ ------------ ---------- ---------- ------------------------------------------------------------------------------------------
+0gd741ztqdpmn 2214834404	  1	    1.0 	1.0	1023.571     1022.267	  227936      100.0 select * from (select s_name, count(*) as numwait from supplier, lineitem l1, orders, nati
+51d9vs9vnuc1c 1445457682	  1	    0.8 	0.7	 771.505      723.921	  205029       11.0 select * from (select c_name, c_custkey, o_orderkey, o_orderdate, o_totalprice, sum(l_quan
+2g2kpsttxvvj1 4024282606	  1	    1.1 	1.0	1055.347     1005.281	  146237      175.0 select nation, o_year, sum(amount) as sum_profit from ( select n_name as nation, extract(y
+a1md06zgmfvru  308170006	  1	    0.4 	0.4	 361.827      360.801	  132518	2.0 select o_year, sum(case when nation = 'UNITED STATES' then volume else 0 end) / sum(volume
+fy8mqzp5xm1gd  381073592	  1	    0.4 	0.4	 368.394      368.192	  128664	4.0 select supp_nation, cust_nation, l_year, sum(volume) as revenue from ( select n1.n_name as
+0hwqq2vh3rs44  107359384	  1	    0.6 	0.5	 566.121      538.149	  128662	4.0 select n_name, sum(l_extendedprice * (1 - l_discount)) as revenue from customer, orders, l
+0fdd6kr176h51 1907313040	  1	    0.5 	0.5	 516.571      484.739	  128448       20.0 select * from (select c_custkey, c_name, sum(l_extendedprice * (1 - l_discount)) as revenu
+atkys40nvgqun 1655364669	  1	    0.8 	0.6	 753.750      632.288	  128438       10.0 select * from (select l_orderkey, sum(l_extendedprice * (1 - l_discount)) as revenue, o_or
+9ccgcnj2du2jf 3706227421	  1	    0.5 	0.4	 480.034      449.577	  125291	2.0 select l_shipmode, sum(case when o_orderpriority = '1-URGENT' or o_orderpriority = '2-HIGH
+gszcmx1tf9mdj  168290725	  1	    0.4 	0.4	 367.452      366.846	  125280	5.0 select o_orderpriority, count(*) as order_count from orders where o_orderdate >= date '199
+arknuj0du2ap4 1325858584	  1	    0.3 	0.3	 282.875      281.001	  119623       80.0 select s_name, s_address from supplier, nation where s_suppkey in ( select ps_suppkey from
+d6s07y8s33t92 3397320869	  1	    0.4 	0.4	 443.602      442.831	  107592	1.0 select sum(l_extendedprice* (1 - l_discount)) as revenue from lineitem, part where ( p_par
+7w8f1b9mw3kwr 3397320869	  1	    0.7 	0.6	 661.888      568.376	  106565	1.0 select 100.00 * sum(case when p_type like 'PROMO%' then l_extendedprice * (1 - l_discount)
+2kgxxmpb6czr1 3341365018	  1	    0.2 	0.2	 229.304      228.395	  106277	1.0 select sum(l_extendedprice) / 7.0 as avg_yearly from lineitem, part where p_partkey = l_pa
+5huqb0rhzf29q 2984680458	  1	    0.2 	0.2	 240.132      240.221	  102490	1.0  select s_suppkey, s_name, s_address, s_phone, total_revenue from supplier, revenue0 where
+SQL> Disconnected from Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0

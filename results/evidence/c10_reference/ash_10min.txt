@@ -1,0 +1,20 @@
+# tag:     c10_reference
+# time:    2026-12-03 22:19:05 UTC
+# command: @ash 10
+
+SQL> 
+SQL_ID	      EVENT					  SAMPLES    PCT
+------------- ---------------------------------------- ---------- ------
+7z3v8045ghrq3 ON CPU						2   16.7
+d6s07y8s33t92 ON CPU						1    8.3
+gszcmx1tf9mdj ON CPU						1    8.3
+atkys40nvgqun ON CPU						1    8.3
+93rts0zrvv6as ON CPU						1    8.3
+a1md06zgmfvru ON CPU						1    8.3
+2kgxxmpb6czr1 ON CPU						1    8.3
+2g2kpsttxvvj1 direct path read					1    8.3
+7w8f1b9mw3kwr ON CPU						1    8.3
+fy8mqzp5xm1gd ON CPU						1    8.3
+0gd741ztqdpmn ON CPU						1    8.3
+SQL> Disconnected from Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0

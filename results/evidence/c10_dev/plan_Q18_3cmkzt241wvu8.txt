@@ -1,0 +1,77 @@
+# tag:     c10_dev
+# query:   Q18
+# time:    2026-12-04 17:33:03 UTC
+# command: dbms_xplan.display_cursor('3cmkzt241wvu8', ..., 'TYPICAL +OUTLINE +NOTE'), captured during a lab runh
+
+SQL_ID  3cmkzt241wvu8, child number 0
+-------------------------------------
+select * from (select c_name, c_custkey, o_orderkey, o_orderdate,
+o_totalprice, sum(l_quantity) from customer, orders, lineitem where
+o_orderkey in ( select l_orderkey from lineitem group by l_orderkey
+having sum(l_quantity) > 313) and c_custkey = o_custkey and o_orderkey
+= l_orderkey group by c_name, c_custkey, o_orderkey, o_orderdate,
+o_totalprice order by o_totalprice desc, o_orderdate) where rownum <=
+100
+Plan hash value: 4008366995
+---------------------------------------------------------------------------------------------------------------
+| Id  | Operation                          | Name                     | Rows  | Bytes | Cost (%CPU)| Time     |
+---------------------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT                   |                          |       |       |  8712 (100)|          |
+|*  1 |  COUNT STOPKEY                     |                          |       |       |            |          |
+|   2 |   VIEW                             |                          |     4 |   228 |  8712   (2)| 00:00:01 |
+|*  3 |    SORT GROUP BY STOPKEY           |                          |     4 |   256 |  8712   (2)| 00:00:01 |
+|   4 |     NESTED LOOPS                   |                          |     4 |   256 |  8710   (2)| 00:00:01 |
+|   5 |      NESTED LOOPS                  |                          |     4 |   256 |  8710   (2)| 00:00:01 |
+|   6 |       NESTED LOOPS                 |                          |     1 |    55 |  8707   (2)| 00:00:01 |
+|   7 |        NESTED LOOPS                |                          |     1 |    31 |  8706   (2)| 00:00:01 |
+|   8 |         VIEW                       | VW_NSO_1                 |     1 |     6 |  8703   (2)| 00:00:01 |
+|*  9 |          HASH GROUP BY             |                          |     1 |     9 |  8703   (2)| 00:00:01 |
+|  10 |           INDEX FAST FULL SCAN     | LINEITEM_Q9_PK_IDX       |  6002K|    51M|  8605   (1)| 00:00:01 |
+|  11 |         TABLE ACCESS BY INDEX ROWID| ORDERS                   |     1 |    25 |     2   (0)| 00:00:01 |
+|* 12 |          INDEX UNIQUE SCAN         | ORDERS_PK                |     1 |       |     1   (0)| 00:00:01 |
+|  13 |        TABLE ACCESS BY INDEX ROWID | CUSTOMER                 |     1 |    24 |     1   (0)| 00:00:01 |
+|* 14 |         INDEX UNIQUE SCAN          | CUSTOMER_PK              |     1 |       |     0   (0)|          |
+|* 15 |       INDEX RANGE SCAN             | LINEITEM_OK_SK_DATES_IDX |     4 |       |     2   (0)| 00:00:01 |
+|  16 |      TABLE ACCESS BY INDEX ROWID   | LINEITEM                 |     4 |    36 |     3   (0)| 00:00:01 |
+---------------------------------------------------------------------------------------------------------------
+Outline Data
+-------------
+/*+
+BEGIN_OUTLINE_DATA
+IGNORE_OPTIM_EMBEDDED_HINTS
+OPTIMIZER_FEATURES_ENABLE('23.1.0')
+DB_VERSION('23.1.0')
+ALL_ROWS
+OUTLINE_LEAF(@"SEL$291F8F59")
+OUTLINE_LEAF(@"SEL$BE5C8E5F")
+UNNEST(@"SEL$3" UNNEST_SEMIJ_VIEW)
+OUTLINE_LEAF(@"SEL$1")
+OUTLINE(@"SEL$3")
+OUTLINE(@"SEL$2")
+NO_ACCESS(@"SEL$1" "from$_subquery$_013"@"SEL$1")
+NO_ACCESS(@"SEL$BE5C8E5F" "VW_NSO_1"@"SEL$BE5C8E5F")
+INDEX_RS_ASC(@"SEL$BE5C8E5F" "ORDERS"@"SEL$2" ("ORDERS"."O_ORDERKEY"))
+INDEX_RS_ASC(@"SEL$BE5C8E5F" "CUSTOMER"@"SEL$2" ("CUSTOMER"."C_CUSTKEY"))
+INDEX(@"SEL$BE5C8E5F" "LINEITEM"@"SEL$2" ("LINEITEM"."L_ORDERKEY" "LINEITEM"."L_SUPPKEY"
+"LINEITEM"."L_COMMITDATE" "LINEITEM"."L_RECEIPTDATE"))
+LEADING(@"SEL$BE5C8E5F" "VW_NSO_1"@"SEL$BE5C8E5F" "ORDERS"@"SEL$2" "CUSTOMER"@"SEL$2"
+"LINEITEM"@"SEL$2")
+USE_NL(@"SEL$BE5C8E5F" "ORDERS"@"SEL$2")
+USE_NL(@"SEL$BE5C8E5F" "CUSTOMER"@"SEL$2")
+USE_NL(@"SEL$BE5C8E5F" "LINEITEM"@"SEL$2")
+NLJ_BATCHING(@"SEL$BE5C8E5F" "LINEITEM"@"SEL$2")
+SEMI_TO_INNER(@"SEL$BE5C8E5F" "VW_NSO_1"@"SEL$BE5C8E5F")
+INDEX_FFS(@"SEL$291F8F59" "LINEITEM"@"SEL$3" ("LINEITEM"."L_PARTKEY" "LINEITEM"."L_SUPPKEY"
+"LINEITEM"."L_ORDERKEY" "LINEITEM"."L_QUANTITY" "LINEITEM"."L_EXTENDEDPRICE" "LINEITEM"."L_DISCOUNT"))
+USE_HASH_AGGREGATION(@"SEL$291F8F59" GROUP_BY)
+PUSH_HAVING_TO_GBY(@"SEL$291F8F59")
+END_OUTLINE_DATA
+*/
+Predicate Information (identified by operation id):
+---------------------------------------------------
+1 - filter(ROWNUM<=100)
+3 - filter(ROWNUM<=100)
+9 - filter(SUM("L_QUANTITY")>313)
+12 - access("O_ORDERKEY"="L_ORDERKEY")
+14 - access("C_CUSTKEY"="O_CUSTKEY")
+15 - access("O_ORDERKEY"="L_ORDERKEY")

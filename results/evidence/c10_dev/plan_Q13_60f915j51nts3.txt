@@ -1,0 +1,64 @@
+# tag:     c10_dev
+# query:   Q13
+# time:    2026-12-04 17:33:03 UTC
+# command: dbms_xplan.display_cursor('60f915j51nts3', ..., 'TYPICAL +OUTLINE +NOTE'), captured during a lab runh
+
+SQL_ID  60f915j51nts3, child number 0
+-------------------------------------
+select c_count, count(*) as custdist from ( select c_custkey,
+count(o_orderkey) as c_count from customer left outer join orders on
+c_custkey = o_custkey and o_comment not like '%express%packages%' group
+by c_custkey) c_orders group by c_count order by custdist desc, c_count
+desc
+Plan hash value: 695997212
+-------------------------------------------------------------------------------------------------
+| Id  | Operation                 | Name        | Rows  | Bytes |TempSpc| Cost (%CPU)| Time     |
+-------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT          |             |       |       |       | 14928 (100)|          |
+|   1 |  SORT ORDER BY            |             |   150K|  1904K|       | 14928   (1)| 00:00:01 |
+|   2 |   HASH GROUP BY           |             |   150K|  1904K|       | 14928   (1)| 00:00:01 |
+|   3 |    VIEW                   |             |   150K|  1904K|       | 14922   (1)| 00:00:01 |
+|   4 |     SORT GROUP BY NOSORT  |             |   150K|  3369K|       | 14922   (1)| 00:00:01 |
+|   5 |      MERGE JOIN OUTER     |             |   150K|  3369K|       | 14922   (1)| 00:00:01 |
+|   6 |       INDEX FULL SCAN     | CUSTOMER_PK |   150K|   732K|       |   289   (1)| 00:00:01 |
+|*  7 |       SORT JOIN           |             |   100K|  1770K|  5560K| 14633   (1)| 00:00:01 |
+|   8 |        VIEW               | VW_GBC_6    |   100K|  1770K|       | 14059   (1)| 00:00:01 |
+|   9 |         HASH GROUP BY     |             |   100K|  5507K|    87M| 14059   (1)| 00:00:01 |
+|* 10 |          TABLE ACCESS FULL| ORDERS      |  1425K|    76M|       |  6340   (1)| 00:00:01 |
+-------------------------------------------------------------------------------------------------
+Outline Data
+-------------
+/*+
+BEGIN_OUTLINE_DATA
+IGNORE_OPTIM_EMBEDDED_HINTS
+OPTIMIZER_FEATURES_ENABLE('23.1.0')
+DB_VERSION('23.1.0')
+ALL_ROWS
+OUTLINE_LEAF(@"SEL$60AF6C9A")
+OUTLINE_LEAF(@"SEL$45537901")
+PLACE_GROUP_BY(@"SEL$0CAB50B5" ( "ORDERS"@"SEL$2" ) 6)
+OUTLINE_LEAF(@"SEL$1")
+OUTLINE(@"SEL$C3745F96")
+OUTLINE(@"SEL$0CAB50B5")
+MERGE(@"SEL$1A566D0B" >"SEL$F52A8B21")
+OUTLINE(@"SEL$F52A8B21")
+ANSI_REARCH(@"SEL$3")
+OUTLINE(@"SEL$1A566D0B")
+ANSI_REARCH(@"SEL$2")
+OUTLINE(@"SEL$3")
+OUTLINE(@"SEL$2")
+NO_ACCESS(@"SEL$1" "C_ORDERS"@"SEL$1")
+USE_HASH_AGGREGATION(@"SEL$1" GROUP_BY)
+INDEX(@"SEL$45537901" "CUSTOMER"@"SEL$2" ("CUSTOMER"."C_CUSTKEY"))
+NO_ACCESS(@"SEL$45537901" "VW_GBC_6"@"SEL$C3745F96")
+LEADING(@"SEL$45537901" "CUSTOMER"@"SEL$2" "VW_GBC_6"@"SEL$C3745F96")
+USE_MERGE(@"SEL$45537901" "VW_GBC_6"@"SEL$C3745F96")
+FULL(@"SEL$60AF6C9A" "ORDERS"@"SEL$2")
+USE_HASH_AGGREGATION(@"SEL$60AF6C9A" GROUP_BY)
+END_OUTLINE_DATA
+*/
+Predicate Information (identified by operation id):
+---------------------------------------------------
+7 - access("C_CUSTKEY"="ITEM_1")
+filter("C_CUSTKEY"="ITEM_1")
+10 - filter("O_COMMENT" NOT LIKE '%express%packages%')

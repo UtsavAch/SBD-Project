@@ -1,0 +1,81 @@
+# tag:     c10_dev
+# query:   Q2
+# time:    2026-12-04 17:33:04 UTC
+# command: dbms_xplan.display_cursor('38ndnt18vzpdm', ..., 'TYPICAL +OUTLINE +NOTE'), captured during a lab runh
+
+SQL_ID  38ndnt18vzpdm, child number 0
+-------------------------------------
+select * from (select s_acctbal, s_name, n_name, p_partkey, p_mfgr,
+s_address, s_phone, s_comment from part, supplier, partsupp, nation,
+region where p_partkey = ps_partkey and s_suppkey = ps_suppkey and
+p_size = 48 and p_type like '%TIN' and s_nationkey = n_nationkey and
+n_regionkey = r_regionkey and r_name = 'AMERICA' and ps_supplycost = (
+select min(ps_supplycost) from partsupp, supplier, nation, region where
+p_partkey = ps_partkey and s_suppkey = ps_suppkey and s_nationkey =
+n_nationkey and n_regionkey = r_regionkey and r_name = 'AMERICA') order
+by s_acctbal desc, n_name, s_name, p_partkey) where rownum <= 100
+Plan hash value: 1974265156
+---------------------------------------------------------------------------------------------------
+| Id  | Operation                           | Name        | Rows  | Bytes | Cost (%CPU)| Time     |
+---------------------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT                    |             |       |       |  1734 (100)|          |
+|*  1 |  COUNT STOPKEY                      |             |       |       |            |          |
+|   2 |   VIEW                              |             |   158 | 30968 |  1734   (1)| 00:00:01 |
+|*  3 |    SORT ORDER BY STOPKEY            |             |   158 | 32864 |  1734   (1)| 00:00:01 |
+|*  4 |     VIEW                            | VW_WIF_1    |   158 | 32864 |  1733   (1)| 00:00:01 |
+|   5 |      WINDOW SORT                    |             |   158 | 45504 |  1733   (1)| 00:00:01 |
+|*  6 |       HASH JOIN                     |             |   158 | 45504 |  1732   (1)| 00:00:01 |
+|   7 |        TABLE ACCESS FULL            | NATION      |    25 |   800 |     3   (0)| 00:00:01 |
+|*  8 |        HASH JOIN                    |             |   792 |   198K|  1729   (1)| 00:00:01 |
+|   9 |         NESTED LOOPS                |             |   792 | 87912 |  1661   (1)| 00:00:01 |
+|  10 |          NESTED LOOPS               |             |   800 | 87912 |  1661   (1)| 00:00:01 |
+|  11 |           MERGE JOIN CARTESIAN      |             |   200 | 17000 |  1061   (1)| 00:00:01 |
+|* 12 |            TABLE ACCESS FULL        | REGION      |     1 |    29 |     3   (0)| 00:00:01 |
+|  13 |            BUFFER SORT              |             |   200 | 11200 |  1058   (1)| 00:00:01 |
+|* 14 |             TABLE ACCESS FULL       | PART        |   200 | 11200 |  1058   (1)| 00:00:01 |
+|* 15 |           INDEX RANGE SCAN          | PARTSUPP_PK |     4 |       |     2   (0)| 00:00:01 |
+|  16 |          TABLE ACCESS BY INDEX ROWID| PARTSUPP    |     4 |   104 |     3   (0)| 00:00:01 |
+|  17 |         TABLE ACCESS FULL           | SUPPLIER    | 10000 |  1416K|    68   (0)| 00:00:01 |
+---------------------------------------------------------------------------------------------------
+Outline Data
+-------------
+/*+
+BEGIN_OUTLINE_DATA
+IGNORE_OPTIM_EMBEDDED_HINTS
+OPTIMIZER_FEATURES_ENABLE('23.1.0')
+DB_VERSION('23.1.0')
+ALL_ROWS
+OUTLINE_LEAF(@"SEL$67993B87")
+OUTLINE_LEAF(@"SEL$734DE01F")
+UNNEST(@"SEL$3")
+OUTLINE_LEAF(@"SEL$1")
+OUTLINE(@"SEL$FC7685C0")
+OUTLINE(@"SEL$3")
+OUTLINE(@"SEL$2")
+NO_ACCESS(@"SEL$1" "from$_subquery$_001"@"SEL$1")
+NO_ACCESS(@"SEL$734DE01F" "VW_WIF_1"@"SEL$FC7685C0")
+FULL(@"SEL$67993B87" "REGION"@"SEL$2")
+FULL(@"SEL$67993B87" "PART"@"SEL$2")
+INDEX(@"SEL$67993B87" "PARTSUPP"@"SEL$2" ("PARTSUPP"."PS_PARTKEY" "PARTSUPP"."PS_SUPPKEY"))
+FULL(@"SEL$67993B87" "SUPPLIER"@"SEL$2")
+FULL(@"SEL$67993B87" "NATION"@"SEL$2")
+LEADING(@"SEL$67993B87" "REGION"@"SEL$2" "PART"@"SEL$2" "PARTSUPP"@"SEL$2"
+"SUPPLIER"@"SEL$2" "NATION"@"SEL$2")
+USE_MERGE_CARTESIAN(@"SEL$67993B87" "PART"@"SEL$2")
+USE_NL(@"SEL$67993B87" "PARTSUPP"@"SEL$2")
+NLJ_BATCHING(@"SEL$67993B87" "PARTSUPP"@"SEL$2")
+USE_HASH(@"SEL$67993B87" "SUPPLIER"@"SEL$2")
+USE_HASH(@"SEL$67993B87" "NATION"@"SEL$2")
+SWAP_JOIN_INPUTS(@"SEL$67993B87" "NATION"@"SEL$2")
+END_OUTLINE_DATA
+*/
+Predicate Information (identified by operation id):
+---------------------------------------------------
+1 - filter(ROWNUM<=100)
+3 - filter(ROWNUM<=100)
+4 - filter("VW_COL_9" IS NOT NULL)
+6 - access("N_REGIONKEY"="R_REGIONKEY" AND "S_NATIONKEY"="N_NATIONKEY")
+8 - access("S_SUPPKEY"="PS_SUPPKEY")
+12 - filter("R_NAME"='AMERICA')
+14 - filter(("P_SIZE"=48 AND "P_TYPE" LIKE '%TIN'))
+15 - access("P_PARTKEY"="PS_PARTKEY")
