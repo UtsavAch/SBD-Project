@@ -1095,3 +1095,5 @@ A pergunta GETS_EXEC ≈ READS_EXEC que ficou pendente (o que isto diz sobre?).
 
 o Q1 lê 98 % da LINEITEM. Um índice ajuda uma query que lê quase tudo? Que técnica da tabela "The toolbox" 
 (secção 7 do guia) serve a uma query que agrega quase tudo?
+
+4/12/2026
