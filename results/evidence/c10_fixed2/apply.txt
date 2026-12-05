@@ -1,0 +1,39 @@
+===== Q12: índice que cobre as colunas da LINEITEM usadas pela query =====
+SP2-0640: Not connected
+Help: https://docs.oracle.com/error-help/db/sp2-0640/
+===== Q12: estado e tamanho do índice =====
+SP2-0640: Not connected
+Help: https://docs.oracle.com/error-help/db/sp2-0640/
+SP2-0640: Not connected
+Help: https://docs.oracle.com/error-help/db/sp2-0640/
+===== Q1: privilégios para o TPCH criar a vista e usar o query rewrite =====
+SP2-0640: Not connected
+Help: https://docs.oracle.com/error-help/db/sp2-0640/
+===== Q1: vista materializada com query rewrite =====
+
+Materialized view created.
+
+Elapsed: 00:00:05.90
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.56
+===== Q1: estado e tamanho da vista =====
+
+MVIEW_NAME															 STALENESS	     R
+-------------------------------------------------------------------------------------------------------------------------------- ------------------- -
+MV_Q1																 FRESH		     Y
+
+Elapsed: 00:00:00.13
+
+LINHAS_NA_VISTA
+---------------
+	   3815
+
+Elapsed: 00:00:00.01
+
+SEGMENT_NAME																 MB	BLOCKS
+-------------------------------------------------------------------------------------------------------------------------------- ---------- ----------
+MV_Q1																	.38	    48
+
+Elapsed: 00:00:00.08
