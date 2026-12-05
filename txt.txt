@@ -1407,3 +1407,28 @@ mkdir -p /work/results/evidence/c10_exp
 echo '@/work/mine/c10_q1_mv.sql' | lab sql > /work/results/evidence/c10_exp/q1_mv.txt
 
 q1_mv.txt
+
+5/12/2026
+
+O que o q1_mv_v2.txt mostra
+	Antes	Depois
+Plano do Q1	TABLE ACCESS FULL da LINEITEM	MAT_VIEW REWRITE ACCESS FULL em MV_Q1
+PHV	119192358	870855948
+Custo estimado	28 108	14 (−99,95 %)
+Linhas lidas	5 999 879 (tabela)	3 815 (vista), cerca de 1 573 vezes menos
+Tempo manual, 3 execuções	5,63, 3,86 e 3,71 s	0,11, 0,01 e 0,00 s
+
+Resultados com 107, 60 e 120 dias de filtro: o plano com vista é o mesmo nas três, e o MINUS nos dois sentidos dá 0 linhas (resultado igual com e sem a vista). Custos da estrutura:
+
+Custo	Valor
+Criar (BUILD IMMEDIATE)	6,33 s
+Tamanho	0,38 MB (48 blocos), contra 808 MB da LINEITEM
+Refresh completo	8,20 s
+
+A vista continuou FRESH depois do refresh.
+
+O que escrever,
+Os tempos manuais não são prova. O "antes" (3,7 a 5,6 s) é mais lento do que a baseline (2,34 s), porque a base tinha acabado de arrancar. A prova do ganho em tempo é a série lab runh.
+A vista exige privilégios (create materialized view, create table, query rewrite ao TPCH). Primeiro falhou com ORA-01031 quando tentámos criá-la como SYSTEM. Regista isso como pré-requisito e como tentativa falhada.
+Frescura contra desempenho (a pergunta 2 do enunciado): aqui a base não tem escritas, por isso a vista nunca fica desatualizada, e não medimos o que acontece quando fica. Descrever o mecanismo (com a integridade por omissão, o Oracle ignora uma vista desatualizada e volta a ler a tabela) e marcar-lo como não medido.
+Parte 1 do script: o V$SQL estava vazio (a base foi reiniciada), por isso a data de 81 dias vem da execução anterior (q1_mv.txt).

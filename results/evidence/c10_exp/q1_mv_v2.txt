@@ -1,0 +1,342 @@
+
+SQL*Plus: Release 23.0.0.0.0 - Production on Sat Dec 5 10:11:22 2026
+Version 23.8.0.25.04
+
+Copyright (c) 1982, 2025, Oracle.  All rights reserved.
+
+Last Successful login time: Sat Dec 05 2026 10:11:02 +00:00
+
+Connected to:
+Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0
+
+SQL> 
+Session altered.
+
+Elapsed: 00:00:00.00
+
+MOMENTO
+-------------------
+2026-12-05 10:11:22
+
+1 row selected.
+
+Elapsed: 00:00:00.00
+===== 1. filtros de data do Q1 nas runs anteriores (V$SQL) =====
+
+no rows selected
+
+Elapsed: 00:00:00.08
+===== 2. ANTES da vista: Q1, 3 execuções =====
+
+L L    SUM_QTY SUM_BASE_PRICE SUM_DISC_PRICE SUM_CHARGE    AVG_QTY  AVG_PRICE	AVG_DISC COUNT_ORDER
+- - ---------- -------------- -------------- ---------- ---------- ---------- ---------- -----------
+A F   37773917	   5.6672E+10	  5.3839E+10 5.5990E+10  25.502446 38260.9713 .049984823     1481188
+N F	993650	   1487323793	  1412681793 1469247464 25.6544976 38400.3871 .050145874       38732
+N O   73451783	   1.1016E+11	  1.0465E+11 1.0884E+11 25.4942035 38234.0032 .049990861     2881117
+R F   37795859	   5.6675E+10	  5.3842E+10 5.5996E+10 25.5067209 38247.5467 .049988608     1481800
+
+4 rows selected.
+
+Elapsed: 00:00:05.63
+
+L L    SUM_QTY SUM_BASE_PRICE SUM_DISC_PRICE SUM_CHARGE    AVG_QTY  AVG_PRICE	AVG_DISC COUNT_ORDER
+- - ---------- -------------- -------------- ---------- ---------- ---------- ---------- -----------
+A F   37773917	   5.6672E+10	  5.3839E+10 5.5990E+10  25.502446 38260.9713 .049984823     1481188
+N F	993650	   1487323793	  1412681793 1469247464 25.6544976 38400.3871 .050145874       38732
+N O   73451783	   1.1016E+11	  1.0465E+11 1.0884E+11 25.4942035 38234.0032 .049990861     2881117
+R F   37795859	   5.6675E+10	  5.3842E+10 5.5996E+10 25.5067209 38247.5467 .049988608     1481800
+
+4 rows selected.
+
+Elapsed: 00:00:03.86
+
+L L    SUM_QTY SUM_BASE_PRICE SUM_DISC_PRICE SUM_CHARGE    AVG_QTY  AVG_PRICE	AVG_DISC COUNT_ORDER
+- - ---------- -------------- -------------- ---------- ---------- ---------- ---------- -----------
+A F   37773917	   5.6672E+10	  5.3839E+10 5.5990E+10  25.502446 38260.9713 .049984823     1481188
+N F	993650	   1487323793	  1412681793 1469247464 25.6544976 38400.3871 .050145874       38732
+N O   73451783	   1.1016E+11	  1.0465E+11 1.0884E+11 25.4942035 38234.0032 .049990861     2881117
+R F   37795859	   5.6675E+10	  5.3842E+10 5.5996E+10 25.5067209 38247.5467 .049988608     1481800
+
+4 rows selected.
+
+Elapsed: 00:00:03.71
+>>> plano da última execução (ANTES)
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID	5g3cfptrs2ky8, child number 0
+-------------------------------------
+select l_returnflag, l_linestatus, sum(l_quantity) as sum_qty,
+sum(l_extendedprice) as sum_base_price, sum(l_extendedprice * (1 -
+l_discount)) as sum_disc_price, sum(l_extendedprice * (1 - l_discount)
+* (1 + l_tax)) as sum_charge, avg(l_quantity) as avg_qty,
+avg(l_extendedprice) as avg_price, avg(l_discount) as avg_disc,
+count(*) as count_order from lineitem where l_shipdate <= date
+'1998-12-01' - interval '107' day (3) group by l_returnflag,
+l_linestatus order by l_returnflag, l_linestatus
+
+Plan hash value: 119192358
+
+-------------------------------------------------------------------------------
+| Id  | Operation	   | Name     | Rows  | Bytes | Cost (%CPU)| Time     |
+-------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT   |	      |       |       | 28108 (100)|	      |
+|   1 |  SORT GROUP BY	   |	      |     5 |   135 | 28108	(1)| 00:00:02 |
+|*  2 |   TABLE ACCESS FULL| LINEITEM |  5750K|   148M| 27953	(1)| 00:00:02 |
+-------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   2 - filter("L_SHIPDATE"<=TO_DATE(' 1998-08-16 00:00:00',
+	      'syyyy-mm-dd hh24:mi:ss'))
+
+
+27 rows selected.
+
+Elapsed: 00:00:00.46
+===== 3. privilégios e criação da vista, como TPCH =====
+
+Grant succeeded.
+
+Elapsed: 00:00:00.08
+Connected.
+
+Materialized view created.
+
+Elapsed: 00:00:06.33
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:00.60
+
+LINHAS_NA_VISTA
+---------------
+	   3815
+
+1 row selected.
+
+Elapsed: 00:00:00.00
+
+SEGMENT_NAME																 MB	BLOCKS
+-------------------------------------------------------------------------------------------------------------------------------- ---------- ----------
+MV_Q1																	.38	    48
+
+1 row selected.
+
+Elapsed: 00:00:00.12
+
+MVIEW_NAME STALENESS	R ULTIMO_R
+---------- ------------ - --------
+MV_Q1	   FRESH	Y 10:11:42
+
+1 row selected.
+
+Elapsed: 00:00:00.16
+Connected.
+
+Session altered.
+
+Elapsed: 00:00:00.00
+===== 4. DEPOIS da vista: Q1, 3 execuções =====
+
+L L    SUM_QTY SUM_BASE_PRICE SUM_DISC_PRICE SUM_CHARGE    AVG_QTY  AVG_PRICE	AVG_DISC COUNT_ORDER
+- - ---------- -------------- -------------- ---------- ---------- ---------- ---------- -----------
+A F   37773917	   5.6672E+10	  5.3839E+10 5.5990E+10  25.502446 38260.9713 .049984823     1481188
+N F	993650	   1487323793	  1412681793 1469247464 25.6544976 38400.3871 .050145874       38732
+N O   73451783	   1.1016E+11	  1.0465E+11 1.0884E+11 25.4942035 38234.0032 .049990861     2881117
+R F   37795859	   5.6675E+10	  5.3842E+10 5.5996E+10 25.5067209 38247.5467 .049988608     1481800
+
+4 rows selected.
+
+Elapsed: 00:00:00.11
+
+L L    SUM_QTY SUM_BASE_PRICE SUM_DISC_PRICE SUM_CHARGE    AVG_QTY  AVG_PRICE	AVG_DISC COUNT_ORDER
+- - ---------- -------------- -------------- ---------- ---------- ---------- ---------- -----------
+A F   37773917	   5.6672E+10	  5.3839E+10 5.5990E+10  25.502446 38260.9713 .049984823     1481188
+N F	993650	   1487323793	  1412681793 1469247464 25.6544976 38400.3871 .050145874       38732
+N O   73451783	   1.1016E+11	  1.0465E+11 1.0884E+11 25.4942035 38234.0032 .049990861     2881117
+R F   37795859	   5.6675E+10	  5.3842E+10 5.5996E+10 25.5067209 38247.5467 .049988608     1481800
+
+4 rows selected.
+
+Elapsed: 00:00:00.01
+
+L L    SUM_QTY SUM_BASE_PRICE SUM_DISC_PRICE SUM_CHARGE    AVG_QTY  AVG_PRICE	AVG_DISC COUNT_ORDER
+- - ---------- -------------- -------------- ---------- ---------- ---------- ---------- -----------
+A F   37773917	   5.6672E+10	  5.3839E+10 5.5990E+10  25.502446 38260.9713 .049984823     1481188
+N F	993650	   1487323793	  1412681793 1469247464 25.6544976 38400.3871 .050145874       38732
+N O   73451783	   1.1016E+11	  1.0465E+11 1.0884E+11 25.4942035 38234.0032 .049990861     2881117
+R F   37795859	   5.6675E+10	  5.3842E+10 5.5996E+10 25.5067209 38247.5467 .049988608     1481800
+
+4 rows selected.
+
+Elapsed: 00:00:00.00
+>>> plano da última execução (DEPOIS)
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID	5g3cfptrs2ky8, child number 0
+-------------------------------------
+select l_returnflag, l_linestatus, sum(l_quantity) as sum_qty,
+sum(l_extendedprice) as sum_base_price, sum(l_extendedprice * (1 -
+l_discount)) as sum_disc_price, sum(l_extendedprice * (1 - l_discount)
+* (1 + l_tax)) as sum_charge, avg(l_quantity) as avg_qty,
+avg(l_extendedprice) as avg_price, avg(l_discount) as avg_disc,
+count(*) as count_order from lineitem where l_shipdate <= date
+'1998-12-01' - interval '107' day (3) group by l_returnflag,
+l_linestatus order by l_returnflag, l_linestatus
+
+Plan hash value: 870855948
+
+---------------------------------------------------------------------------------------
+| Id  | Operation		      | Name  | Rows  | Bytes | Cost (%CPU)| Time     |
+---------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT	      |       |       |       |    14 (100)|	      |
+|   1 |  SORT GROUP BY		      |       |     5 |   310 |    14	(8)| 00:00:01 |
+|*  2 |   MAT_VIEW REWRITE ACCESS FULL| MV_Q1 |  3656 |   221K|    13	(0)| 00:00:01 |
+---------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   2 - filter("MV_Q1"."L_SHIPDATE"<=TO_DATE(' 1998-08-16 00:00:00',
+	      'syyyy-mm-dd hh24:mi:ss'))
+
+
+27 rows selected.
+
+Elapsed: 00:00:00.27
+===== 5. outras datas do filtro: 60 e 120 dias, uma execução e plano de cada =====
+
+L L    SUM_QTY SUM_BASE_PRICE SUM_DISC_PRICE SUM_CHARGE    AVG_QTY  AVG_PRICE	AVG_DISC COUNT_ORDER
+- - ---------- -------------- -------------- ---------- ---------- ---------- ---------- -----------
+A F   37773917	   5.6672E+10	  5.3839E+10 5.5990E+10  25.502446 38260.9713 .049984823     1481188
+N F	993650	   1487323793	  1412681793 1469247464 25.6544976 38400.3871 .050145874       38732
+N O   75504428	   1.1324E+11	  1.0757E+11 1.1188E+11  25.493525 38233.1949 .049995226     2961710
+R F   37795859	   5.6675E+10	  5.3842E+10 5.5996E+10 25.5067209 38247.5467 .049988608     1481800
+
+4 rows selected.
+
+Elapsed: 00:00:00.01
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID	152fwy0bz4tsb, child number 0
+-------------------------------------
+select l_returnflag, l_linestatus, sum(l_quantity) as sum_qty,
+sum(l_extendedprice) as sum_base_price, sum(l_extendedprice * (1 -
+l_discount)) as sum_disc_price, sum(l_extendedprice * (1 - l_discount)
+* (1 + l_tax)) as sum_charge, avg(l_quantity) as avg_qty,
+avg(l_extendedprice) as avg_price, avg(l_discount) as avg_disc,
+count(*) as count_order from lineitem where l_shipdate <= date
+'1998-12-01' - interval '60' day (3) group by l_returnflag,
+l_linestatus order by l_returnflag, l_linestatus
+
+Plan hash value: 870855948
+
+---------------------------------------------------------------------------------------
+| Id  | Operation		      | Name  | Rows  | Bytes | Cost (%CPU)| Time     |
+---------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT	      |       |       |       |    14 (100)|	      |
+|   1 |  SORT GROUP BY		      |       |     5 |   310 |    14	(8)| 00:00:01 |
+|*  2 |   MAT_VIEW REWRITE ACCESS FULL| MV_Q1 |  3727 |   225K|    13	(0)| 00:00:01 |
+---------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   2 - filter("MV_Q1"."L_SHIPDATE"<=TO_DATE(' 1998-10-02 00:00:00',
+	      'syyyy-mm-dd hh24:mi:ss'))
+
+
+27 rows selected.
+
+Elapsed: 00:00:00.06
+
+L L    SUM_QTY SUM_BASE_PRICE SUM_DISC_PRICE SUM_CHARGE    AVG_QTY  AVG_PRICE	AVG_DISC COUNT_ORDER
+- - ---------- -------------- -------------- ---------- ---------- ---------- ---------- -----------
+A F   37773917	   5.6672E+10	  5.3839E+10 5.5990E+10  25.502446 38260.9713 .049984823     1481188
+N F	993650	   1487323793	  1412681793 1469247464 25.6544976 38400.3871 .050145874       38732
+N O   72679128	   1.0900E+11	  1.0355E+11 1.0769E+11 25.4941133  38234.724 .049992255     2850820
+R F   37795859	   5.6675E+10	  5.3842E+10 5.5996E+10 25.5067209 38247.5467 .049988608     1481800
+
+4 rows selected.
+
+Elapsed: 00:00:00.01
+
+PLAN_TABLE_OUTPUT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID	fw2m2ffku3tk4, child number 0
+-------------------------------------
+select l_returnflag, l_linestatus, sum(l_quantity) as sum_qty,
+sum(l_extendedprice) as sum_base_price, sum(l_extendedprice * (1 -
+l_discount)) as sum_disc_price, sum(l_extendedprice * (1 - l_discount)
+* (1 + l_tax)) as sum_charge, avg(l_quantity) as avg_qty,
+avg(l_extendedprice) as avg_price, avg(l_discount) as avg_disc,
+count(*) as count_order from lineitem where l_shipdate <= date
+'1998-12-01' - interval '120' day (3) group by l_returnflag,
+l_linestatus order by l_returnflag, l_linestatus
+
+Plan hash value: 870855948
+
+---------------------------------------------------------------------------------------
+| Id  | Operation		      | Name  | Rows  | Bytes | Cost (%CPU)| Time     |
+---------------------------------------------------------------------------------------
+|   0 | SELECT STATEMENT	      |       |       |       |    14 (100)|	      |
+|   1 |  SORT GROUP BY		      |       |     5 |   310 |    14	(8)| 00:00:01 |
+|*  2 |   MAT_VIEW REWRITE ACCESS FULL| MV_Q1 |  3637 |   220K|    13	(0)| 00:00:01 |
+---------------------------------------------------------------------------------------
+
+Predicate Information (identified by operation id):
+---------------------------------------------------
+
+   2 - filter("MV_Q1"."L_SHIPDATE"<=TO_DATE(' 1998-08-03 00:00:00',
+	      'syyyy-mm-dd hh24:mi:ss'))
+
+
+27 rows selected.
+
+Elapsed: 00:00:00.05
+===== 6. correção: resultado com a vista menos resultado sem a vista (0 linhas = igual) =====
+
+SO_COM_VISTA
+------------
+	   0
+
+1 row selected.
+
+Elapsed: 00:00:04.07
+
+SO_SEM_VISTA
+------------
+	   0
+
+1 row selected.
+
+Elapsed: 00:00:03.50
+===== 7. custo de manutenção: refresh completo da vista, como TPCH =====
+Connected.
+
+PL/SQL procedure successfully completed.
+
+Elapsed: 00:00:08.20
+
+MVIEW_NAME STALENESS	ULTIMO_R
+---------- ------------ --------
+MV_Q1	   FRESH	10:11:52
+
+1 row selected.
+
+Elapsed: 00:00:00.19
+
+MOMENTO
+-------------------
+2026-12-05 10:12:00
+
+1 row selected.
+
+Elapsed: 00:00:00.00
+SQL> Disconnected from Oracle AI Database 26ai Free Release 23.26.1.0.0 - Develop, Learn, and Run for Free
+Version 23.26.1.0.0
