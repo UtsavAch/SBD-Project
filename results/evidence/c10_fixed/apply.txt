@@ -1,0 +1,19 @@
+===== Q12: índice que cobre as colunas da LINEITEM usadas pela query =====
+
+Index created.
+
+Elapsed: 00:00:34.37
+===== resultado: estado e tamanho do índice =====
+
+INDEX_NAME															 STATUS   VISIBILIT
+-------------------------------------------------------------------------------------------------------------------------------- -------- ---------
+LINEITEM_Q12_I2 														 VALID	  VISIBLE
+
+Elapsed: 00:00:00.03
+
+SEGMENT_NAME																 MB	BLOCKS
+-------------------------------------------------------------------------------------------------------------------------------- ---------- ----------
+LINEITEM_Q12_I2 															344	 44032
+
+Elapsed: 00:00:00.08
+fix_c10.sql aplicado.
